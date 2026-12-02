@@ -1,5 +1,15 @@
 'use strict';
 // Class and student edits use the existing versioned, atomic save and undo history.
+
+function legacyClassroomPage(){
+ return typeof starsPerRainbow!=='function'&&Object.keys(rosters).some(g=>{
+  const rule=extras.classroom?.[g],label=extras.classNames?.[g]||'';
+  return (rule?.starsPerRainbow??(/^4b$/i.test(label.normalize('NFKC').replace(/\s/g,''))?10:30))!==30;
+ });
+}
+const classToolsUsable=usable;
+usable=function(){if(legacyClassroomPage()){toast('這個頁面版本太舊，請使用 GitHub 網站；Google 備用頁須更新 Index.html 才能使用新比例。');return false}return classToolsUsable()};
+
 let gradeCreating=false,batchEntries=[],batchPhotos=[],batchLoading=false,batchToken=0,batchPreparedText='';
 document.body.insertAdjacentHTML('beforeend',`
 <dialog id="manage-class-dialog" aria-labelledby="manage-class-title"><div class="dialog-head"><h2 id="manage-class-title">管理班別</h2><button class="close" data-class-close aria-label="關閉">×</button></div><form id="rename-class-form"><label class="field">班別名稱<input id="class-name" required maxlength="30"></label><button class="primary">儲存名稱</button></form><hr><p id="class-delete-info"></p><p class="small">刪除班別會一併刪除班內學生及分數。共用禮物和已完成兌換紀錄會保留；本頁可按「撤銷」復原。</p><button id="delete-class" class="danger">刪除此班別</button></dialog>
@@ -7,6 +17,11 @@ document.body.insertAdjacentHTML('beforeend',`
 `);
 $$('[data-class-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function updateRosterControls(){
+ let warning=document.getElementById('legacy-classroom-warning');
+ if(legacyClassroomPage()){
+  if(!warning){warning=document.createElement('p');warning.id='legacy-classroom-warning';warning.className='panel';warning.setAttribute('role','alert');document.querySelector('.savebar').after(warning)}
+  warning.innerHTML='這個 Google 備用頁尚未支援本班的新集星比例，暫停修改以免扣錯星星。請開啟 <a href="https://j1mwyyzz430.github.io/star-team/" target="_top">最新版星星小隊</a>；如須使用 Google 備用頁，更新原專案的 Index.html 並部署新版本即可。';
+ }else warning?.remove();
  $('#add-grade').disabled=!loaded||conflict||gradeCreating||activeGradeKeys().length>=30;
  $('#batch-add').disabled=!loaded||conflict||!Object.hasOwn(rosters,grade)||students.length>=studentLimit();
  $('#manage-class').disabled=!loaded||conflict||!Object.hasOwn(rosters,grade);
@@ -41,7 +56,7 @@ $('#add-grade').onclick=()=>{
 };
 $('#grade-form').onsubmit=async e=>{e.preventDefault();await createGrade($('#new-grade').value)};
 $('#manage-class').onclick=()=>{if(!usable()||saving||!requireClassManagement())return;$('#class-name').value=grades[grade];$('#class-delete-info').textContent=grades[grade]+' · '+students.length+' 位學生';$('#manage-class-dialog').showModal()};
-$('#rename-class-form').onsubmit=e=>{e.preventDefault();if(!usable()||!requireClassManagement())return;const name=$('#class-name').value.trim(),issue=classNameIssue(name,grade);if(issue)return toast(issue);if(commit(()=>{extras.classNames={...extras.classNames,[grade]:name};markRosterVersion()})){$('#manage-class-dialog').close();toast('班別名稱已更新，正在儲存。')}};
+$('#rename-class-form').onsubmit=e=>{e.preventDefault();if(!usable()||!requireClassManagement())return;const name=$('#class-name').value.trim(),issue=classNameIssue(name,grade);if(issue)return toast(issue);if(commit(()=>{if(typeof ensureClassroom==='function')ensureClassroom();extras.classNames={...extras.classNames,[grade]:name};markRosterVersion()})){$('#manage-class-dialog').close();toast('班別名稱已更新，正在儲存。')}};
 function pendingFor(ids){return extras.receipts.some(r=>r.status==='pending'&&(r.grade||'p6')===grade&&ids.includes(r.studentId))}
 function rememberReceiptNames(ids){for(const r of extras.receipts)if((r.grade||'p6')===grade&&ids.includes(r.studentId)){r.studentName=students.find(s=>s.id===r.studentId)?.name||r.studentName||r.studentId;r.className=grades[grade]}}
 function deleteRosterStudents(ids){

@@ -66,3 +66,14 @@ console.log('PASS: custom class labels, stable IDs, 100-student limit, missing l
 const generated=fs.readFileSync(__dirname+'/../google-backend/Index.html','utf8');
 assert.equal(generated,h.replace('<head>','<head><base href="https://j1mwyyzz430.github.io/star-team/" target="_top">').replace('<base target="_top">',''));
 console.log('PASS: Google native-RPC fallback matches the current frontend and resolves relative assets from GitHub Pages.');
+
+// These additive fields round-trip through the existing deployed protocol; no schema migration.
+const classroomState=JSON.parse(JSON.stringify(created));
+classroomState.extras.classroom={p6:{starsPerRainbow:10,groups:[{id:'row-1',name:'測試第一行',studentIds:['s1']}]}};
+classroomState.extras.receipts=[{id:'classroom-r',grade:'p6',studentId:'s1',giftId:'g1',giftName:'禮物',cost:1,unit:'rainbow',exchangeRate:10,smallCost:10,time:'2026-12-02T00:00:00Z',status:'pending',kind:'redeem'}];
+const classroomSaved=ctx.starApi({method:'saveState',token:classToken,arg:{...classroomState,baseVersion:removed.version,opId:'classroom-1',clientVersion:2}});
+assert(!classroomSaved.error,classroomSaved.error);
+assert.deepEqual(JSON.parse(JSON.stringify(classroomSaved.extras.classroom)),classroomState.extras.classroom);
+assert.equal(classroomSaved.extras.receipts[0].smallCost,10);
+assert.equal(classroomSaved.rosters.p6[0].xp,created.rosters.p6[0].xp);
+console.log('PASS: existing backend preserves per-class rates, permanent group members and exact receipt charge without a redeploy or spreadsheet migration.');

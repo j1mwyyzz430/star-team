@@ -10,7 +10,7 @@ function setup(deduction=()=>{}){
  const audio={currentTime:2,resume:async()=>{},destination:{},decodeAudioData:async id=>{if(id==='bad')throw Error('bad sound');return {id}},
   createGain(){const g={gain:{value:1},connect(){},disconnect(){this.disconnected=true}};mixes.push(g);return g},
   createBufferSource(){const source={connect(m){this.mix=m},disconnect(){this.disconnected=true},start(at){this.started=at},stop(){this.stopped=true}};sources.push(source);return source}};
- const c={deduct:deduction,students:[],deductionSoundKey:'global:deduct',audioContext:audio,window:{},document:{hidden:false},studentSounds:new Map(),soundReady:Promise.resolve(),audioEnabled:true,grade:'p6',suppressRewardTone:false,soundKey:(g,id)=>g+':'+id,toast:m=>toasts.push(m),tone:level=>tones.push(level)};
+ const c={starsPerRainbow:()=>30,deduct:deduction,students:[],deductionSoundKey:'global:deduct',audioContext:audio,window:{},document:{hidden:false},studentSounds:new Map(),soundReady:Promise.resolve(),audioEnabled:true,grade:'p6',suppressRewardTone:false,soundKey:(g,id)=>g+':'+id,toast:m=>toasts.push(m),tone:level=>tones.push(level)};
  c.collectionAward=(...args)=>{awards.push(args);c.tone(1)};
  vm.createContext(c);vm.runInContext(player,c);return {c,audio,sources,mixes,tones,toasts,awards};
 }

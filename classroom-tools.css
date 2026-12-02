@@ -1,0 +1,14 @@
+.class-rate-panel{padding:18px;background:#f2edff;border-radius:16px;margin:16px 0}
+.class-rate-panel input{max-width:180px}
+#fixed-groups{margin-top:20px}
+.fixed-group{display:flex;flex-direction:column;gap:10px;min-width:0;border-top:5px solid #7050d5}
+.fixed-group h3,.fixed-group p{margin:0}.fixed-members{flex:1}
+.fixed-members .avatar,.assignment .avatar{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px;font-size:18px!important;border-width:2px!important}
+.fixed-members .pill{margin:4px;white-space:normal}.member-absent{opacity:.5}
+#fixed-groups-dialog,#seating-dialog{width:min(760px,calc(100% - 24px));max-height:90dvh;overflow:auto}
+.assignment-list{margin:20px 0;display:grid;gap:10px}
+.assignment{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #ded6ec;border-radius:12px}
+.assignment>span:not(.avatar){flex:1;min-width:0;overflow-wrap:anywhere}
+.assignment select{max-width:55%;min-height:44px;border:1px solid #c7b9da;border-radius:8px;padding:8px;background:white}
+.group-name-row{margin-bottom:10px}.group-name-row input{max-width:220px}
+@media(max-width:500px){.assignment{flex-wrap:wrap}.assignment select{flex-basis:100%;max-width:100%;width:100%}.group-name-row input{max-width:160px}}

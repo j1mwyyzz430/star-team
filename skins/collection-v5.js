@@ -1,4 +1,5 @@
 'use strict';
+function collectionStarRate(){return typeof starsPerRainbow==='function'?starsPerRainbow():30}
 // Collection progress is derived from saved XP. Rendering never spends stars,
 // changes XP, changes wheel odds, or writes separate unlock flags.
 const collectionBeasts=skins.filter(k=>k.tier===0&&!k.series).sort((a,b)=>a.level-b.level);
@@ -34,7 +35,7 @@ function collectionInlineAward(people){
  for(const s of people){
   if(!collectionCanPlay(s))continue;const card=document.getElementById('card-'+s.id);if(!card)continue;
   card.querySelector('.collection-inline-award')?.remove();
-  const kind=s.score%30===0?'rainbow':s.score%10===0?'big':'small',effect=document.createElement('div');
+  const kind=s.score%collectionStarRate()===0?'rainbow':(collectionStarRate()===30&&s.score%10===0)?'big':'small',effect=document.createElement('div');
   effect.className='collection-inline-award inline-'+kind;effect.dataset.studentId=s.id;effect.setAttribute('aria-hidden','true');
   const label=document.createElement('strong');label.textContent=kind==='rainbow'?'彩色星星！':kind==='big'?'大星星！':'＋1 ★';effect.append(label);
   for(let i=0;i<6;i++){const spark=document.createElement('i');spark.textContent='✦';spark.style.setProperty('--spark',i);effect.append(spark)}
@@ -43,7 +44,7 @@ function collectionInlineAward(people){
 }
 function collectionAward(before,after,ids){
  const changed=after.filter(s=>ids.includes(s.id)&&s.score>(before.find(b=>b.id===s.id)?.score??s.score));if(!changed.length)return;
- const priority=s=>s.score%30===0?3:s.score%10===0?2:1,highest=list=>list.reduce((a,b)=>priority(b)>priority(a)?b:a);
+ const priority=s=>s.score%collectionStarRate()===0?3:(collectionStarRate()===30&&s.score%10===0)?2:1,highest=list=>list.reduce((a,b)=>priority(b)>priority(a)?b:a);
  // A class award may include both locked and awakened students. Only the latter perform.
  const unlocked=changed.filter(collectionCanPlay),performers=unlocked.length?unlocked:changed;
  const s=highest(performers),kind=priority(s)===3?'rainbow':priority(s)===2?'big':'small';

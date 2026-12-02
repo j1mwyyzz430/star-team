@@ -7,7 +7,7 @@ $('#import-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  const sounds=data.sounds||[];if(!Array.isArray(sounds)||sounds.length>3001)throw Error('音訊備份格式錯誤');for(const r of sounds)if(typeof r.key!=='string'||(r.key!==deductionSoundKey&&(r.key.split(':').length!==2||!validClassId(r.key.split(':')[0])||!validStudentId(r.key.split(':')[1])))||typeof r.data!=='string'||r.data.length>500000||!/^data:audio\/(wav|x-wav);base64,[A-Za-z0-9+/=]+$/.test(r.data))throw Error('音訊格式錯誤');
  validateRosterData({...rosters,...data.rosters});
  if(!confirm('匯入備份中的班別、分數、禮物，以及 '+sounds.length+' 個本機音效？建議先匯出目前備份。'))return;
- if(!commit(()=>{rosters={...rosters,...copy(data.rosters)};if(!rosters[grade])grade=Object.keys(rosters)[0]||'';students=rosters[grade]||[];extras={...copy(data.extras),classNames:{...extras.classNames,...data.extras.classNames}}}))return;
+ if(!commit(()=>{rosters={...rosters,...copy(data.rosters)};if(!rosters[grade])grade=Object.keys(rosters)[0]||'';students=rosters[grade]||[];extras={...copy(data.extras),classroom:{...Object.fromEntries(Object.entries(extras.classroom||{}).filter(([g])=>!Object.hasOwn(data.rosters,g))),...copy(data.extras.classroom||{})},classNames:{...extras.classNames,...data.extras.classNames}}}))return;
  drawn=[];winner=null;groupIds=[];render();drawWheel();await flush();
  try{await soundReady;for(const r of sounds){const blob=await(await fetch(r.data)).blob(),row={key:r.key,blob};await soundStore('readwrite',s=>s.put(row));studentSounds.set(row.key,row)}}catch{toast('分數已匯入，但部分本機音效失敗；請重新上傳音效。');return}
  toast(dirty?'資料已載入本頁，請重試雲端儲存，勿關閉分頁。':'已匯入並儲存；音效保存在這部裝置。');

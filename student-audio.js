@@ -46,7 +46,7 @@ collectionAward=function(before,after,ids){
  suppressRewardTone=custom;try{soundAward(before,after,ids)}finally{suppressRewardTone=false}
  if(custom){
   const clips=soundReady.then(()=>changed.map(s=>studentSounds.get(soundKey(awardGrade,s.id))?.blob).filter(Boolean));
-  playStudentSounds(clips,{reward:true,level:changed.some(s=>s.score%10===0)?1:0});
+  playStudentSounds(clips,{reward:true,level:changed.some(s=>((typeof starsPerRainbow==='function'?starsPerRainbow():30)===30&&s.score%10===0)||s.score%(typeof starsPerRainbow==='function'?starsPerRainbow():30)===0)?1:0});
  }
 };
 // Only actual score deductions trigger the shared clip, once per action.
