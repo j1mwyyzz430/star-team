@@ -1,0 +1,32 @@
+[
+  {
+    "id": "m1-rail",
+    "name": "磁浮列車守衛",
+    "source": "skins/scene-original/m1-rail.webp",
+    "png": "m1-rail.png",
+    "width": 512,
+    "height": 512,
+    "pixelIdenticalToDecodedSource": true,
+    "sourceSHA256": "90753b91bc802d2e8f7a54df6aaff43a0c8b81c7e5b536575bc88156df3184a1"
+  },
+  {
+    "id": "m1-sonic",
+    "name": "音浪機靈",
+    "source": "skins/scene-original/m1-sonic.webp",
+    "png": "m1-sonic.png",
+    "width": 512,
+    "height": 512,
+    "pixelIdenticalToDecodedSource": true,
+    "sourceSHA256": "ae107709cf190a8b98a09ba8826ac0b03969c47ab9c34b6f325c821597de901a"
+  },
+  {
+    "id": "m1-emperor",
+    "name": "天穹機甲皇",
+    "source": "skins/scene-original/m1-emperor.webp",
+    "png": "m1-emperor.png",
+    "width": 512,
+    "height": 512,
+    "pixelIdenticalToDecodedSource": true,
+    "sourceSHA256": "0bf360936e5fd39ca0afffcc0fae78288da589d4f83bf80027633fb72a3fa0a6"
+  }
+]
