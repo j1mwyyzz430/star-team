@@ -63,13 +63,13 @@
 @keyframes collectionInlineSpark{0%{opacity:0;transform:translateY(15px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-75px) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.collection-inline-award{display:none}}
 
-.rail-card-motion {
+.mecha-card-motion {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
-.rail-card-motion video {
+.mecha-card-motion video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -79,10 +79,12 @@
   opacity: 0;
   transition: opacity 120ms ease;
 }
-.rail-card-motion video.is-visible { opacity: 1; }
-.rail-card-motion:has(.is-visible) ~ :is(.art-glint, .v3-foil, .skin-fx) { visibility: hidden; }
-.card:has(.rail-card-motion .is-visible).pop { animation: none; }
-.calm .rail-card-motion { display: none; }
+.mecha-card-motion video.is-visible { opacity: 1; }
+.fx-sonic .mecha-card-motion video { object-position: 82% top; }
+.fx-mecha .mecha-card-motion video { object-position: 86% top; }
+.mecha-card-motion:has(.is-visible) ~ :is(.art-glint, .v3-foil, .skin-fx) { visibility: hidden; }
+.card:has(.mecha-card-motion .is-visible).pop { animation: none; }
+.calm .mecha-card-motion { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rail-card-motion { display: none; }
+  .mecha-card-motion { display: none; }
 }

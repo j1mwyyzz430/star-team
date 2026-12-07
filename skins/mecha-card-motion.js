@@ -5,7 +5,7 @@
 
   const grid = document.getElementById('students');
   const wardrobe = document.getElementById('skin-dialog');
-  const railCard = '.card.fx-rail.awakened';
+  const animatedSkins = new Set(['m1-rail', 'm1-sonic', 'm1-emperor']);
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const observed = new Set();
   const players = new Map();
@@ -13,23 +13,29 @@
   const maxPlayingCards = 4;
   let renderedClass = grade;
 
-  function clip(name, loop) {
+  function animatedSkin(card) {
+    const skin = card.querySelector('.skin-fx')?.dataset.skin;
+    return card.classList.contains('awakened') && animatedSkins.has(skin) ? skin : null;
+  }
+
+  function clip(skin, name, loop) {
     const video = document.createElement('video');
-    video.className = `rail-card-${name}`;
+    video.className = `mecha-card-${name}`;
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
     video.loop = loop;
-    video.src = `./skins/motion/m1-rail-${name}.mp4`;
+    video.src = `./skins/motion/${skin}-${name}.mp4`;
     return video;
   }
 
   function createPlayer(card) {
-    const idle = clip('idle', true);
-    const score = clip('score', false);
+    const skin = animatedSkin(card);
+    const idle = clip(skin, 'idle', true);
+    const score = clip(skin, 'score', false);
     const media = document.createElement('div');
-    media.className = 'rail-card-motion';
+    media.className = 'mecha-card-motion';
     media.setAttribute('aria-hidden', 'true');
     media.append(idle, score);
     card.querySelector('.art-shade').before(media);
@@ -55,7 +61,7 @@
       score.classList.add('is-visible');
       idle.pause();
       clearTimeout(timeout);
-      timeout = setTimeout(finish, 2600);
+      timeout = setTimeout(finish, (score.duration - score.currentTime) * 1000 + 650);
     });
     score.addEventListener('ended', finish);
     score.addEventListener('error', finish);
@@ -107,9 +113,9 @@
   }
 
   function refresh() {
-    const next = new Set(grid.querySelectorAll(railCard));
-    const preview = wardrobe.open && wardrobe.querySelector(`#skin-preview-card${railCard}`);
-    if (preview) next.add(preview);
+    const next = new Set([...grid.children].filter(animatedSkin));
+    const preview = wardrobe.open && wardrobe.querySelector('#skin-preview-card');
+    if (preview && animatedSkin(preview)) next.add(preview);
     for (const card of observed) {
       if (next.has(card)) continue;
       observer.unobserve(card);
@@ -136,7 +142,7 @@
       } else {
         next.forEach((replacement, i) => {
           const card = current[i];
-          if (!players.has(card) || !replacement.matches(railCard)) {
+          if (!players.has(card) || animatedSkin(replacement) !== animatedSkin(card)) {
             card.replaceWith(replacement);
             return;
           }
@@ -170,6 +176,6 @@
   document.addEventListener('visibilitychange', () => updatePlayback());
   motionPreference.addEventListener('change', () => updatePlayback());
   document.getElementById('motion').addEventListener('click', () => updatePlayback());
-  window.railCardMotion = { renderRoster, refresh, playAwards };
+  window.mechaCardMotion = { renderRoster, refresh, playAwards };
   refresh();
 })();
