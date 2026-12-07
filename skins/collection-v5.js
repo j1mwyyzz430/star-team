@@ -22,18 +22,26 @@ renderWardrobe=function(){collectionOldWardrobe();const s=students.find(s=>s.id=
 };
 $('#skin-student').onchange=renderWardrobe;
 $('#collection-tabs').onclick=e=>{const b=e.target.closest('[data-collection]');if(!b)return;collectionTab=b.dataset.collection;$$('#collection-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderWardrobe()};
-openSkin=function(id){collectionOldOpen(id);const k=skins.find(k=>k.id===id),s=students.find(s=>s.id===$('#skin-student').value);if(!k||!s)return;const isMythic=k.tier===0;$('#collection-big-demo').hidden=!isMythic;$('#collection-super-demo').hidden=!isMythic;if(!isMythic)return;
+openSkin=function(id){collectionOldOpen(id);const k=skins.find(k=>k.id===id),s=students.find(s=>s.id===$('#skin-student').value);if(!k||!s)return;const isMythic=k.tier===0;$('#collection-big-demo').hidden=!isMythic;$('#collection-super-demo').hidden=!isMythic;if(!isMythic){window.railCardMotion?.refresh();return}
  const preview={...s,theme:id,xp:Math.max(s.xp??s.score,k.series?skinUnlockXp(k):xpAtLevel(100))};
  $('#skin-stage').innerHTML='<article id="skin-preview-card" class="card'+skinClass(preview)+'" style="'+skinStyle(preview)+'">'+skinLayer(preview)+'<div class="student-top">'+avatar(s)+'<strong class="student-name">'+esc(s.name)+'</strong></div><div class="preview-score">★ '+s.score+'</div><div class="preview-copy">完整專屬預覽 · 不會改分數或解鎖進度</div>'+skinLabel(preview)+'</article>';
  $('#skin-title').textContent=(k.series?'星核機甲 · ':'神獸覺醒 · ')+k.name;$('#skin-detail').textContent=collectionTitles[k.fx]+'：'+k.desc+'。裝備後，已解鎖的專屬效果會自動啟用。';$('#skin-notice').textContent='預覽展示完整演出；'+(k.series?(canEquip(s,k)?'機甲已解鎖。':skinUnlockLabel(k)+' 解鎖。'):'你已取得 '+collectionStage(s,k)+' / 3 項專屬。')+' 換裝、試播均不扣星星。';
+ window.railCardMotion?.refresh();
 };
-function collectionPreview(kind){const s=students.find(s=>s.id===$('#skin-student').value),k=skins.find(k=>k.id===previewSkinId);if(!s||!k)return;skinBurst($('#skin-preview-card'),{...s,theme:k.id});collectionPlay({...s,theme:k.id},kind,{preview:true,stage:3});}
+function collectionPreview(kind){
+ const s=students.find(s=>s.id===$('#skin-student').value),k=skins.find(k=>k.id===previewSkinId),card=$('#skin-preview-card');
+ if(!s||!k||!card)return;
+ if(kind==='small'&&window.railCardMotion?.playAwards([card]))return;
+ skinBurst(card,{...s,theme:k.id});collectionPlay({...s,theme:k.id},kind,{preview:true,stage:3});
+}
 $('#skin-demo').onclick=()=>collectionPreview('small');$('#collection-big-demo').onclick=()=>collectionPreview('big');$('#collection-super-demo').onclick=()=>collectionPreview('rainbow');
 // Classroom scoring stays inside the cards; full-screen scenes are explicit previews/wheel wins.
 function collectionInlineAward(people){
  if(motionReduced())return;
+ const cards=[];
  for(const s of people){
   if(!collectionCanPlay(s))continue;const card=document.getElementById('card-'+s.id);if(!card)continue;
+  cards.push(card);
   card.querySelector('.collection-inline-award')?.remove();
   const kind=s.score%collectionStarRate()===0?'rainbow':(collectionStarRate()===30&&s.score%10===0)?'big':'small',effect=document.createElement('div');
   effect.className='collection-inline-award inline-'+kind;effect.dataset.studentId=s.id;effect.setAttribute('aria-hidden','true');
@@ -41,6 +49,7 @@ function collectionInlineAward(people){
   for(let i=0;i<6;i++){const spark=document.createElement('i');spark.textContent='✦';spark.style.setProperty('--spark',i);effect.append(spark)}
   card.append(effect);setTimeout(()=>effect.remove(),1400);
  }
+ window.railCardMotion?.playAwards(cards);
 }
 function collectionAward(before,after,ids){
  const changed=after.filter(s=>ids.includes(s.id)&&s.score>(before.find(b=>b.id===s.id)?.score??s.score));if(!changed.length)return;

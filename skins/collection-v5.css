@@ -62,3 +62,27 @@
 @keyframes collectionInlineWords{0%{opacity:0;transform:translateY(10px) scale(.85)}22%,50%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-42px) scale(1)}}
 @keyframes collectionInlineSpark{0%{opacity:0;transform:translateY(15px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-75px) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.collection-inline-award{display:none}}
+
+.rail-card-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.rail-card-motion video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 76% top;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.rail-card-motion video.is-visible { opacity: 1; }
+.rail-card-motion:has(.is-visible) ~ :is(.art-glint, .v3-foil, .skin-fx) { visibility: hidden; }
+.card:has(.rail-card-motion .is-visible).pop { animation: none; }
+.calm .rail-card-motion { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rail-card-motion { display: none; }
+}
