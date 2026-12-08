@@ -45,7 +45,6 @@ function collectionInlineAward(people){
   card.querySelector('.collection-inline-award')?.remove();
   const kind=s.score%collectionStarRate()===0?'rainbow':(collectionStarRate()===30&&s.score%10===0)?'big':'small',effect=document.createElement('div');
   effect.className='collection-inline-award inline-'+kind;effect.dataset.studentId=s.id;effect.setAttribute('aria-hidden','true');
-  const label=document.createElement('strong');label.textContent=kind==='rainbow'?'彩色星星！':kind==='big'?'大星星！':'＋1 ★';effect.append(label);
   for(let i=0;i<6;i++){const spark=document.createElement('i');spark.textContent='✦';spark.style.setProperty('--spark',i);effect.append(spark)}
   card.append(effect);setTimeout(()=>effect.remove(),1400);
  }
