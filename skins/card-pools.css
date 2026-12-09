@@ -1,0 +1,17 @@
+#pools{max-width:1050px;margin:auto}
+#pool-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:#161927;color:white;min-height:clamp(210px,32vw,350px);display:grid;align-items:end;touch-action:pan-y;border:1px solid var(--accent)}
+#pool-hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#10101ee8,transparent 86%),var(--cover);background-size:cover;background-position:right center}
+.pool-copy{padding:clamp(20px,4vw,44px);text-shadow:0 2px 8px #050611}
+.pool-copy small,.pool-item small{font-weight:750;letter-spacing:.08em}.pool-copy h2{font-size:clamp(28px,5vw,55px);margin:.25em 0;color:white}.pool-copy p{margin:.4em 0 1em;color:#fff3cd}
+.pool-nav,.pool-actions{display:flex;gap:10px}.pool-nav button{border:1px solid #ffffff77;background:#182031bb;color:white;min-width:44px}
+#pool-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:12px}
+.pool-item{background:#172032;border-radius:15px;overflow:hidden;color:white;box-shadow:0 5px 16px #18142c28;border-top:3px solid var(--rank)}.rank-0{--rank:#99d9ff}.rank-1{--rank:#d3b5ff}.rank-2{--rank:#ffd578}.pool-item img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:right;display:block}.pool-item>div{padding:12px}.pool-item small{color:var(--rank)}.pool-item strong{display:block;margin:.45em 0}.pool-item button{font-size:.85em}
+#pool-dialog{width:min(92vw,480px);text-align:center;border:1px solid #aa9bb8;border-radius:22px;background:#13182b;color:white;padding:18px;--reveal:#e6cc97}#pool-dialog::backdrop{background:#070817cc}#pool-dialog h2{color:white;margin:.6em 0 .3em}.pool-actions{justify-content:center}
+#pool-stage{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:12px;aspect-ratio:16/9;background:radial-gradient(ellipse,#434067,#15182c 65%)}
+.pool-orbit,.pool-seal{position:absolute;display:grid;place-items:center;color:var(--reveal);border:1px solid currentColor}
+.pool-orbit{width:36%;aspect-ratio:1;border-radius:50%;outline:1px dashed currentColor;outline-offset:8px;box-shadow:0 0 26px #a78fbe55,inset 0 0 26px #a78fbe55}
+.pool-seal{height:58%;aspect-ratio:2/3;border:3px double currentColor;outline:1px solid currentColor;outline-offset:-8px;border-radius:8px;background:linear-gradient(125deg,#252944,#514266,#22273b);font-size:3rem;transform:rotate(7deg)}
+[data-phase="opening"] .pool-orbit{animation:poolOrbit 1.6s both}[data-phase="opening"] .pool-seal{animation:poolTurn 1.6s both}
+#pool-prize{width:100%;height:100%;object-fit:cover;z-index:1}
+@keyframes poolOrbit{70%{transform:rotate(160deg) scale(1.3)}100%{transform:rotate(220deg) scale(2.7);opacity:0}}
+@keyframes poolTurn{45%{transform:translateY(-5%) rotate(-7deg);box-shadow:0 0 30px var(--reveal)}100%{transform:perspective(500px) rotateY(270deg) scale(1.5);opacity:0}}
