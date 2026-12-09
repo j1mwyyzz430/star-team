@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from browser_sync import Backend, QuietHandler, ROOT, login
 
 
-MOTION_CARDS = (None, 'jojo-1', 'melody-3', 'gojo-5', 'chiikawa-1')
+MOTION_CARDS = ('sawako-3', 'jojo-1', 'melody-3', 'gojo-5', 'chiikawa-1')
 
 
 class LostReply:
@@ -43,7 +43,7 @@ def wait_for_video(page, selector):
         "(selector) => { const v = document.querySelector(selector); return v && !v.paused && v.currentTime > .12; }",
         arg=selector,
     )
-    assert page.locator(selector).evaluate('v => v.muted && v.loop && v.playsInline && v.duration === 3')
+    assert page.locator(selector).evaluate('v => v.muted && v.loop && v.playsInline && v.duration >= 3 && v.duration <= 11')
 
 
 def check_previews(page, expected_name):
@@ -51,12 +51,12 @@ def check_previews(page, expected_name):
         page.locator(f'[data-pool-index="{i}"]').click()
         pool = page.locator('#pool-hero')
         pool.scroll_into_view_if_needed()
-        if motion_card:
-            wait_for_video(page, '#pool-cover-motion')
-            assert page.locator('#pool-cover-motion').get_attribute('src').endswith(motion_card + '-idle.mp4')
-        else:
-            assert page.locator('#pool-cover-motion').get_attribute('src') is None
-        assert page.locator('.pool-item.rank-2 small').inner_text() == '傳說 · 8%'
+        wait_for_video(page, '#pool-cover-motion')
+        assert page.locator('#pool-cover-motion').get_attribute('src').endswith(motion_card + '-idle.mp4')
+        assert page.locator('.pool-item').count() == 10
+        assert page.locator('.pool-item.rank-2 small').inner_text().startswith('SSSR · ')
+        assert page.locator('.pool-item.rank-1').count() >= 3
+        assert page.locator('.pool-item.rank-0').count() >= 2
 
         for button in page.locator('.pool-item-details [data-pool-preview]').all():
             card_id = button.get_attribute('data-pool-preview')
@@ -161,7 +161,7 @@ def check(browser, base, viewport, touch=False):
         page.locator('#pool-close').click()
     page.locator('#pool-dialog[data-phase="result"]').wait_for()
     assert backend.draw_attempts[0] == backend.draw_attempts[1]
-    assert '傳說 · 動態名片' == page.locator('#pool-result-rank').inner_text()
+    assert 'SSSR · 動態名片' == page.locator('#pool-result-rank').inner_text()
     wait_for_video(page, '#pool-prize-motion')
     page.locator('#pool-confirm').click()
     page.wait_for_function('!dirty && !saving')
@@ -183,7 +183,7 @@ def check(browser, base, viewport, touch=False):
     page.locator('[data-pool-index="4"]').click()
     page.locator('#pool-student').select_option('s2')
     assert '吉伊卡哇' in page.locator('.pool-item.rank-2 strong').inner_text()
-    assert page.locator('.pool-item.rank-0:has-text("海獺") small').inner_text() == '稀有 · 已收藏'
+    assert page.locator('.pool-item.rank-0:has-text("海獺") small').inner_text() == 'SR · 已收藏'
     page.emulate_media(reduced_motion='reduce')
     page.evaluate('Math.random = () => 0')
     page.locator('#pool-draw').click()

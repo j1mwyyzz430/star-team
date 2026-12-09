@@ -9,7 +9,7 @@
  if (!preview) return;
  const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
- const rankColors = ['#9bdaff', '#d0b1ff', '#ffda80'];
+ const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
  const revealDelay = 1900;
  let index = 0, selectedClass, pending = null, previewId, revealTimer;
@@ -80,7 +80,7 @@
   const total = left.reduce((sum,c) => sum + weight(c), 0);
   section.style.setProperty('--pool-accent', theme.color);
   $('#pool-name').textContent = theme.name;
-  $('#pool-badge').textContent = top.clips ? '傳說 · 動態名片' : '傳說名片';
+  $('#pool-badge').textContent = top.clips ? 'SSSR · 動態名片' : 'SSSR 名片';
   $('#pool-feature').textContent = top.name;
   setArt(cover, top);
   themeButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -226,7 +226,7 @@
   showActions('完成','立即裝備');
   $('#pool-close').focus();
   syncMedia();
-  tone(card.rank === 2 ? 1 : 0);
+  tone(card.rank >= 1 ? 1 : 0);
  }
  dialog.style.setProperty('--opening-duration', revealDelay+'ms');
 

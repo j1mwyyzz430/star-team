@@ -137,9 +137,9 @@
 }
 #pool-draw span { display: block; font-size: .83rem; }
 #pool-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.rank-0 { --rank: #9bdaff; }
-.rank-1 { --rank: #d0b1ff; }
-.rank-2 { --rank: #ffda80; }
+.rank-0 { --rank: #c7a8ff; }
+.rank-1 { --rank: #ffda80; }
+.rank-2 { --rank: #ff92c8; }
 .pool-item {
   display: flex;
   flex-direction: column;
@@ -365,9 +365,13 @@
     linear-gradient(0deg,#081123bb,transparent 54%);
 }
 .card.pool-equipped .skin-label b { color: var(--rank); }
-.card.pool-equipped.rank-2 {
+.card.pool-equipped.rank-1 {
   border-color: #f6ce7abf;
   box-shadow: 0 0 0 1px #95662f77, 0 8px 26px #e1ac6750;
+}
+.card.pool-equipped.rank-2 {
+  border-color: #ff9fd0d9;
+  box-shadow: 0 0 0 1px #c8649e88, 0 8px 28px #ff8cc85c;
 }
 @media (max-width: 900px) {
   #pool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
