@@ -187,7 +187,7 @@ def check(browser, base, viewport, touch=False):
     page.emulate_media(reduced_motion='reduce')
     page.evaluate('Math.random = () => 0')
     page.locator('#pool-draw').click()
-    page.locator('#pool-confirm').click()
+    page.locator('#pool-stage').click()
     page.locator('#pool-dialog[data-phase="result"]').wait_for()
     assert page.locator('#pool-prize-motion').evaluate('v => v.paused')
     assert page.locator('#pool-prize').is_visible()

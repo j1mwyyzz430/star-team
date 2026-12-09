@@ -61,7 +61,7 @@ def main():
                 change_rate(page,7)
                 assert page.evaluate('rosters')==original
                 assert page.evaluate('starsPerRainbow()')==7
-                assert '顆換彩色星星' in page.locator('#card-s1 .progress-copy').inner_text()
+                assert '7 顆小星星' in page.locator('#star-legend').inner_text()
                 # Redeem from another class while viewing 4B: 30 paid, not 7.
                 page.locator('[data-tab=shop]').click();page.locator('[data-gift-student="p5:s1"]').click()
                 page.locator('[data-redeem]').first.click();saved(page)

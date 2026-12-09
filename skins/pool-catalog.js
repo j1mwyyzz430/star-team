@@ -1,6 +1,7 @@
 const cardPools = [
   {
     "name": "只想告訴你",
+    "subtitle": "KIMI NI TODOKE",
     "color": "#f3a5b7",
     "cards": [
       {
@@ -58,6 +59,7 @@ const cardPools = [
   },
   {
     "name": "JoJo 的奇妙冒險",
+    "subtitle": "JOJO'S BIZARRE ADVENTURE",
     "color": "#f1bc55",
     "cards": [
       {
@@ -115,6 +117,7 @@ const cardPools = [
   },
   {
     "name": "My Melody",
+    "subtitle": "MY MELODY · SANRIO",
     "color": "#ee97c1",
     "cards": [
       {
@@ -172,6 +175,7 @@ const cardPools = [
   },
   {
     "name": "五條悟",
+    "subtitle": "JUJUTSU KAISEN · GOJO",
     "color": "#b59af7",
     "cards": [
       {
@@ -229,6 +233,7 @@ const cardPools = [
   },
   {
     "name": "Chiikawa",
+    "subtitle": "CHIIKAWA · STARLIGHT",
     "color": "#8ed3ac",
     "cards": [
       {

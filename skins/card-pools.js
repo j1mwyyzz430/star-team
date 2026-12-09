@@ -80,10 +80,16 @@
   const total = left.reduce((sum,c) => sum + weight(c), 0);
   section.style.setProperty('--pool-accent', theme.color);
   $('#pool-name').textContent = theme.name;
+  $('#pool-subtitle').textContent = theme.subtitle || '';
   $('#pool-badge').textContent = top.clips ? 'SSSR · 動態名片' : 'SSSR 名片';
-  $('#pool-feature').textContent = top.name;
+  $('#pool-feature').textContent = '特選大獎：' + top.name;
   setArt(cover, top);
   themeButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+
+  const avatarEl = $('#pool-student-avatar');
+  if (avatarEl) avatarEl.innerHTML = s ? avatar(s) : '<span class="avatar">★</span>';
+  const drawsEl = $('#pool-draws-count');
+  if (drawsEl) drawsEl.textContent = s && starsPerRainbow() === 30 ? String(Math.floor(s.score / drawCost)) : '0';
 
   $('#pool-wallet').textContent = s
    ? '大星星 '+bigStarBalance(s)+' 顆 · 彩色星星 '+rainbowBalance(s)+' 顆 · 已收藏 '+(theme.cards.length-left.length)+'/'+theme.cards.length
@@ -288,6 +294,12 @@
    (s.poolCards ??= []).push(chosen.id);
   })) return;
   saveDraw();
+ };
+ $('#pool-stage').onclick = () => {
+  if (!dialog.open) return;
+  const phase = dialog.dataset.phase;
+  if (phase === 'confirm') $('#pool-confirm').click();
+  else if (phase === 'opening') reveal();
  };
  $('#pool-close').onclick = () => {
   if (dialog.dataset.phase === 'opening') reveal();
