@@ -74,6 +74,44 @@ def check_previews(page, expected_name):
             page.locator('#pool-preview').wait_for(state='hidden')
 
 
+def check_editor(page, backend):
+    page.reload()
+    page.wait_for_function('loaded && !loading')
+    editor = page.locator('#edit-dialog')
+    edit = page.locator('#card-s2 .edit')
+    edit.click()
+    assert editor.get_by_text('已收藏的主題卡', exact=True).is_visible()
+    assert editor.locator('[data-equip-draft="jojo-1"]').count() == 0
+    collected = editor.locator('[data-equip-draft="chiikawa-1"]')
+    assert collected.is_enabled() and '吉伊卡哇' in collected.inner_text()
+    assert collected.locator('.skin-art image').get_attribute('href').endswith('chiikawa-1.webp')
+    collected.click()
+    assert collected.get_attribute('aria-pressed') == 'true'
+    assert '吉伊卡哇' in editor.locator('#level-explain').inner_text()
+    assert backend.state['rosters']['p6'][1]['theme'] == 'm1-rail'
+    editor.locator('#edit-save').click()
+    page.wait_for_function('!dirty && !saving')
+    saved = backend.state['rosters']['p6'][1]
+    assert (saved['score'], saved['xp'], saved['theme'], saved['poolEquipped']) == (57, 6000, 'default', 'chiikawa-1')
+    assert saved['mechaUnlocks'] == ['m1-rail']
+    assert page.locator('#card-s2 .skin-art image').get_attribute('href').endswith('chiikawa-1.webp')
+
+    edit.click()
+    assert collected.get_attribute('aria-pressed') == 'true'
+    editor.locator('#edit-name').fill('學生編輯測試')
+    editor.locator('#edit-save').click()
+    page.wait_for_function('!dirty && !saving')
+    assert backend.state['rosters']['p6'][1]['poolEquipped'] == 'chiikawa-1'
+
+    edit.click()
+    editor.locator('[data-equip-draft="t0-inferno"]').click()
+    editor.locator('#edit-save').click()
+    page.wait_for_function('!dirty && !saving')
+    saved = backend.state['rosters']['p6'][1]
+    assert saved['theme'] == 't0-inferno' and 'poolEquipped' not in saved
+    assert (saved['score'], saved['xp'], saved['poolCards']) == (57, 6000, ['chiikawa-5', 'chiikawa-1'])
+
+
 def check(browser, base, viewport, touch=False):
     backend = PoolBackend()
     first = backend.state['rosters']['p6'][0]
@@ -157,6 +195,10 @@ def check(browser, base, viewport, touch=False):
     saved = backend.state['rosters']['p6'][1]
     assert (saved['score'], saved['xp'], saved['poolCards']) == (57, 6000, ['chiikawa-5', 'chiikawa-1'])
     assert '大星星 2 顆 · 彩色星星 1 顆' in page.locator('#pool-wallet').inner_text()
+    check_editor(page, backend)
+    page.locator('[data-tab="pools"]').click()
+    page.locator('[data-pool-index="4"]').click()
+    page.locator('#pool-student').select_option('s2')
     page.locator('[data-pool-equip="chiikawa-5"]').click()
     page.wait_for_function('!dirty && !saving')
     saved = backend.state['rosters']['p6'][1]
@@ -169,7 +211,7 @@ def check(browser, base, viewport, touch=False):
     assert '沒有大星星' in page.locator('#pool-hint').inner_text()
     assert not errors, errors
     context.close()
-    print(f"PASS {viewport['width']}px: previews, motion, wallet conversion, retry, equip and reload", flush=True)
+    print(f"PASS {viewport['width']}px: card draws, reload, student-editor equip and return to beast skins", flush=True)
 
 
 if __name__ == '__main__':

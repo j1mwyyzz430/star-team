@@ -60,6 +60,8 @@ body{background:linear-gradient(125deg,#d9c9ff 0%,#f7d0e5 50%,#ffde98 100%);min-
 .lucky-panel>div{min-width:0}.lucky-panel .shop-controls{display:block}.lucky-panel .shop-controls .field{min-width:0}
 .gift-student-groups{display:grid;gap:14px;margin:10px 0}.gift-student-group{min-width:0;border:1px solid #e5d9f2;border-radius:16px;padding:10px 12px}.gift-student-group legend{padding:0 7px;color:#563a7e;font-weight:800}.gift-student-grid{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}.gift-student-card{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 112px;min-height:145px;padding:9px 6px;border:2px solid #dfd6ee;background:#fff;scroll-snap-align:start}.gift-student-card .avatar{width:70px;height:70px;font-size:24px}.gift-student-card strong{font-size:15px;line-height:1.2;max-width:100px;overflow-wrap:anywhere}.gift-student-card small{font-size:13px;color:#586680}.gift-student-card[aria-pressed=true]{border-color:#6a40cc;background:#f3e9ff;box-shadow:0 0 0 3px #dbbbff!important}.gift-student-card:disabled{opacity:.5}
 @media(max-width:600px){.gift-student-card{flex-basis:100px}.gift-student-card .avatar{width:60px;height:60px}}
+.equip-group-title{grid-column:1/-1;margin:4px 2px 0;font-size:1rem}
+.equip-pool-name{display:block;padding:8px 8px 0;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere}
 </style><link rel="stylesheet" href="./class-tools.css?v=20261016-classes1"><link rel="stylesheet" href="./skins/effects-v3.css">
 <link rel="stylesheet" href="./skins/effects-v4.css"><link rel="stylesheet" href="./skins/collection-v5.css?v=20261209-pool2"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./focused-fixes.css"><link rel="stylesheet" href="./skins/awakening-scenes.css?v=20261120-scene1"><link rel="stylesheet" href="./classroom-tools.css?v=20261202-classroom1"></head><body><div class="wrap">
 <header><div class="brand"><div class="brand-icon" aria-hidden="true">★</div><div><h1 id="grade-title">六年級 · 星星小隊</h1><div class="small">每一份努力，都值得一顆星星。</div></div></div><div class="top-actions"><label class="grade-switch">選擇班別 <select id="grade-select" aria-label="切換班別"><option value="p4">四年級</option><option value="p5">五年級</option><option value="p6" selected>六年級</option></select></label><button id="add-grade">＋ 新增班別</button><button id="manage-class">管理班別</button><button id="motion" aria-pressed="true">動態：開</button><button id="sound" aria-pressed="true">音效：開</button><button id="fullscreen">全螢幕</button><button id="settings">設定</button></div></header>
@@ -188,7 +190,7 @@ async function flush(){if(!cloud||!loaded||saving||conflict||!dirty)return;savin
 function acceptCloud(data){validateClassroom(data.extras?.classroom,data.rosters);const previousGrade=grade;validateRosterData(data.rosters);validateClassNames(data.extras?.classNames,data.rosters);classManagement=data.capabilities?.classManagement===true;rosters=Object.fromEntries(Object.entries(data.rosters).map(([g,list])=>[g,list.map(s=>({...s,xp:s.xp??s.score,theme:s.theme??'default'}))]));if(!rosters[grade])grade=Object.keys(rosters)[0]||'';students=rosters[grade]||[];extras=migrateExtras(data.extras??{});reconcileRosterSelection(previousGrade);revision=data.version;history=[]}
 async function loadCloud(){if(loading||saving||giftBusy||spinning||wheelPreparing)return;loading=true;loaded=false;render();$('#sync').textContent='正在讀取雲端分數…';try{const data=await rpc('getState');acceptCloud(data);dirty=false;request=null;syncError=false;conflict=false;mutation=0;loaded=true;$('#retry').hidden=true;$('#reload').hidden=true;$('#sync').textContent='已自動儲存 · 已讀取最新分數';render();drawWheel()}catch(e){$('#sync').textContent='未能載入雲端分數：'+e.message;$('#reload').hidden=false}finally{loading=false}}
 function validate(a,g=grade){if(!Array.isArray(a)||a.length<0||a.length>100)throw Error('此班別學生人數不正確');if(new Set(a.map(s=>s.id)).size!==a.length)throw Error('學生編號重複');a.forEach((s,i)=>{if((s.xp!==undefined&&(!Number.isSafeInteger(s.xp)||s.xp<0||s.xp>99999999))||(s.theme!==undefined&&!['default','ocean','sunset','forest','galaxy','rainbow',...skins.map(k=>k.id)].includes(s.theme)))throw Error('等級資料不正確');if(!validStudentId(s.id)||typeof s.name!=='string'||!s.name.trim()||s.name.length>20||!Number.isInteger(s.score)||s.score<0||s.score>999999||typeof s.present!=='boolean'||typeof s.photo!=='string'||s.photo.length>45000||!validPoolCards(s)||!validMechaUnlocks(s.mechaUnlocks)||(s.photo&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.photo)&&!/^\/api\/photos\/(seed-s[1-8]|p4-seed-s[1-4]|[a-f0-9]{64})$/.test(s.photo)))throw Error('學生資料格式不正確')})}
-function openStudentEditor(index){if(!usable()||!Object.hasOwn(rosters,grade))return;const isNew=index===students.length;if(isNew&&students.length>=studentLimit()){toast('每班最多 '+studentLimit()+' 位學生。');return}editing=index;const s=isNew?{id:'s'+(index+1),name:'新學生',score:0,xp:0,theme:'default',photo:'',present:true}:students[index];if(!s)return;editXpTouched=false;photoDraft=s.photo;fillThemeOptions(s);$('#delete-student').hidden=isNew;$('#edit-heading').textContent=isNew?'新增學生':'學生資料';$('#edit-save').textContent=isNew?'加入學生':'儲存資料';$('#edit-name').value=isNew?'':s.name;$('#edit-score').value=s.score;$('#edit-xp').value=s.xp??s.score;$('#edit-present').checked=s.present;$('#edit-photo').value='';previewPhoto();updateXpPreview();$('#edit-dialog').showModal()}
+function openStudentEditor(index){if(!usable()||!Object.hasOwn(rosters,grade))return;const isNew=index===students.length;if(isNew&&students.length>=studentLimit()){toast('每班最多 '+studentLimit()+' 位學生。');return}editing=index;const s=isNew?{id:'s'+(index+1),name:'新學生',score:0,xp:0,theme:'default',photo:'',present:true}:students[index];if(!s)return;editXpTouched=false;photoDraft=s.photo;fillThemeOptions(s);$('#delete-student').hidden=isNew;$('#edit-heading').textContent=isNew?'新增學生':'學生資料';$('#edit-save').textContent=isNew?'加入學生':'儲存資料';$('#edit-name').value=isNew?'':s.name;$('#edit-score').value=s.score;$('#edit-xp').value=s.xp??s.score;$('#edit-present').checked=s.present;$('#edit-photo').value='';previewPhoto();updateXpPreview();$('#edit-dialog').showModal();$('#edit-skin-grid').scrollTop=0}
 $('#add-student').onclick=()=>openStudentEditor(students.length);
 $('#students').onclick=e=>{let a=e.target.closest('[data-add]'),sub=e.target.closest('[data-sub]'),edit=e.target.closest('[data-edit]');if(sub){deduct([sub.dataset.sub]);return}if(a){add([a.dataset.add]);return}if(edit)openStudentEditor(Number(edit.dataset.edit))};
 let editXpTouched=false;
@@ -197,7 +199,27 @@ $('#edit-xp').oninput=()=>{editXpTouched=true;updateXpPreview()};
 function previewPhoto(){$('#photo-preview').innerHTML=avatar({name:$('#edit-name').value,photo:photoDraft})}
 $('#remove-photo').onclick=()=>{photoDraft='';$('#edit-photo').value='';previewPhoto()};
 $('#edit-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024){toast('請選擇 20 MB 以下的 JPG、PNG 或 WebP 照片。');return}photoLoading=true;$('#edit-save').disabled=true;try{const url=URL.createObjectURL(f);let img=new Image();try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});let c=document.createElement('canvas');c.width=c.height=144;let ctx=c.getContext('2d'),side=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,144,144);photoDraft=c.toDataURL('image/jpeg',.75);if(photoDraft.length>45000)photoDraft=c.toDataURL('image/jpeg',.4);previewPhoto()}finally{URL.revokeObjectURL(url)}}catch(e){toast('照片無法讀取，請換另一張。')}finally{photoLoading=false;$('#edit-save').disabled=false}};
-$('#edit-form').onsubmit=e=>{e.preventDefault();if(photoLoading)return;const name=$('#edit-name').value.trim(),score=Number($('#edit-score').value),xp=Number($('#edit-xp').value);if(!name||!Number.isInteger(score)||score<0||score>999999||!Number.isSafeInteger(xp)||xp<0||xp>99999999)return;const previous=students[editing],isNew=!previous,oldScore=previous?.score??0,oldXp=previous?.xp??oldScore;const entry={name,score,xp:editXpTouched?xp:Math.min(99999999,oldXp+Math.max(0,score-oldScore)),theme:$('#edit-theme').value,present:$('#edit-present').checked,photo:photoDraft};const ok=commit(()=>{if(isNew)students.push({id:newStudentId(editing),...entry});else{rememberEquippedMecha(previous);if(previous.poolEquipped&&entry.theme===previous.poolEquipped)entry.theme='default';else delete previous.poolEquipped;Object.assign(previous,entry)}});if(ok){groupIds=[];$('#edit-dialog').close();drawWheel();renderGroups();toast(isNew?'學生已加入，正在儲存。':'學生資料已更新')}};
+$('#edit-form').onsubmit=e=>{
+ e.preventDefault();
+ if(photoLoading)return;
+ const name=$('#edit-name').value.trim(),score=Number($('#edit-score').value),xp=Number($('#edit-xp').value);
+ if(!name||!Number.isInteger(score)||score<0||score>999999||!Number.isSafeInteger(xp)||xp<0||xp>99999999)return;
+ const previous=students[editing],isNew=!previous,oldScore=previous?.score??0,oldXp=previous?.xp??oldScore;
+ const selected=$('#edit-theme').value,poolCard=poolCatalog.get(selected);
+ if(poolCard&&!canEquip(previous,poolCard)){toast('這位學生尚未收藏此名片。');return}
+ const entry={name,score,xp:editXpTouched?xp:Math.min(99999999,oldXp+Math.max(0,score-oldScore)),
+  theme:poolCard?'default':selected,present:$('#edit-present').checked,photo:photoDraft};
+ const ok=commit(()=>{
+  if(isNew)students.push({id:newStudentId(editing),...entry});
+  else{
+   rememberEquippedMecha(previous);
+   if(poolCard)previous.poolEquipped=poolCard.id;
+   else delete previous.poolEquipped;
+   Object.assign(previous,entry);
+  }
+ });
+ if(ok){groupIds=[];$('#edit-dialog').close();drawWheel();renderGroups();toast(isNew?'學生已加入，正在儲存。':'學生資料已更新')}
+};
 $('#all').onclick=()=>add(students.filter(s=>s.present).map(s=>s.id));$('#undo').onclick=()=>{if(!usable()||!history.length)return;const old=history.pop();rosters=old.rosters;grade=old.grade??grade;if(!rosters[grade])grade=Object.keys(rosters)[0]||'';students=rosters[grade]||[];extras=old.extras;drawn=[];winner=null;$('#winner-skin').innerHTML='';dirty=true;mutation++;groupIds=[];render();drawWheel();scheduleSave();toast('已撤銷上一次修改')};
 $('#forget-login').onclick=()=>{if(dirty||saving){toast('請先完成儲存，再忘記登入。');return}forgetPortableSession();location.reload()};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('#settings').onclick=()=>$('#settings-dialog').showModal();$('#help').onclick=()=>$('#help-dialog').showModal();$('#sound').onclick=()=>{audioEnabled=!audioEnabled;$('#sound').textContent='音效：'+(audioEnabled?'開':'關');$('#sound').setAttribute('aria-pressed',audioEnabled);tone()};$('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('此瀏覽器不支援全螢幕，可使用瀏覽器的全螢幕功能。')}};
@@ -267,9 +289,43 @@ const themes=[['default','原色小隊',1,null],['ocean','海洋藍',2,'#77d9ef'
 function levelOf(s){const xp=s.xp??s.score;let lo=1,hi=100;while(xp>=xpAtLevel(hi))hi*=2;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(xp>=xpAtLevel(mid))lo=mid;else hi=mid-1}const level=lo,floor=xpAtLevel(level),next=xpAtLevel(level+1);return {level,xp,next,progress:Math.min(100,100*(xp-floor)/(next-floor))}}
 function themeColor(s,i){return skinOf(s)?.color||themes.find(t=>t[0]===s.theme)?.[3]||colors[i%colors.length]}
 function levelMarkup(s){const l=levelOf(s);return '<div class="level-row"><span class="level-badge">Lv.'+l.level+'</span><span>'+l.xp+' 經驗 · '+('再 '+(l.next-l.xp)+' 升級')+'</span></div><div class="xp-track" aria-label="升級進度 '+Math.round(l.progress)+'%"><i style="width:'+l.progress+'%"></i></div>'}
-function equipMini(s,id,label){const k=skins.find(x=>x.id===id),l=levelOf(s);return '<div class="equip-mini card '+(k?skinClass({...s,theme:id}):'')+'" style="'+(k?skinStyle({theme:id}):'--skin-color:'+(themes.find(t=>t[0]===id)?.[3]||'#ffc949'))+'">'+(k?skinLayer({...s,theme:id}):'')+'<div class="equip-mini-top">'+avatar(s)+'<strong>'+esc(s.name)+'</strong></div><div class="equip-mini-score">'+s.score+' ★</div><div class="equip-mini-xp">Lv.'+l.level+' · '+l.xp+' 經驗</div><small class="equip-mini-label">'+label+'</small></div>'}
-function fillThemeOptions(s){const l=levelOf(s),current=$('#edit-theme');current.value=s.poolEquipped??s.theme??'default';$('#edit-skin-grid').innerHTML=themes.map(t=>'<button type="button" class="equip-option" data-equip-draft="'+t[0]+'" aria-pressed="'+(current.value===t[0])+'" '+(t[2]>l.level?'disabled':'')+'>'+equipMini(s,t[0],t[1])+'<small>'+(t[2]>l.level?'Lv.'+t[2]+' 解鎖':'可裝備')+'</small></button>').join('')+skins.map(k=>'<button type="button" class="equip-option" data-equip-draft="'+k.id+'" aria-pressed="'+(current.value===k.id)+'" '+(!canEquip(s,k)&&s.theme!==k.id?'disabled':'')+'>'+equipMini(s,k.id,'T'+k.tier+' · '+k.name)+'<small>'+(current.value===k.id?'✓ 已選擇':canEquip(s,k)?'點選裝備':skinUnlockLabel(k)+' 解鎖')+'</small></button>').join('');$('#level-explain').textContent='目前 Lv.'+l.level+' · 點選名片卡片預覽，再按「儲存資料」裝備。'}
-$('#edit-skin-grid').onclick=e=>{const b=e.target.closest('[data-equip-draft]');if(!b||b.disabled)return;$('#edit-theme').value=b.dataset.equipDraft;$$('#edit-skin-grid [data-equip-draft]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#level-explain').textContent='已選擇「'+(skins.find(k=>k.id===b.dataset.equipDraft)?.name||themes.find(t=>t[0]===b.dataset.equipDraft)?.[1])+'」，按「儲存資料」裝備。'};
+function equipMini(s,id,label){
+ const poolCard=poolCatalog.get(id),preview={...s,theme:poolCard?'default':id,poolEquipped:poolCard?.id};
+ const l=levelOf(s),style=skinStyle(preview)||'--skin-color:'+(themes.find(t=>t[0]===id)?.[3]||'#ffc949');
+ return `<div class="equip-mini card${skinClass(preview)}" style="${style}">
+ ${skinLayer(preview)}<div class="equip-mini-top">${avatar(s)}<strong>${esc(s.name)}</strong></div>
+ <div class="equip-mini-score">${s.score} ★</div><div class="equip-mini-xp">Lv.${l.level} · ${l.xp} 經驗</div>
+ ${label?'<small class="equip-mini-label">'+esc(label)+'</small>':''}</div>`;
+}
+function fillThemeOptions(s){
+ const l=levelOf(s),selected=skinOf(s)?.id??s.theme??'default';
+ $('#edit-theme').value=selected;
+ function option(id,label,status,enabled=true){
+  const pool=poolCatalog.has(id),active=selected===id;
+  return `<button type="button" class="equip-option" data-equip-draft="${id}" aria-pressed="${active}" ${enabled?'':'disabled'}>
+  ${equipMini(s,id,pool?'':label)}${pool?'<strong class="equip-pool-name">'+esc(label)+'</strong>':''}
+  <small>${active?'✓ 已選擇':esc(status)}</small></button>`;
+ }
+ const owned=[...poolCatalog.values()].filter(card=>canEquip(s,card));
+ const poolOptions=owned.map(card=>option(card.id,card.name,poolRanks[card.rank]+(card.clips?' · 動態':''))).join('');
+ const standardOptions=themes.map(([id,name,level])=>option(id,name,level>l.level?'Lv.'+level+' 解鎖':'可裝備',level<=l.level)).join('');
+ const skinOptions=skins.map(k=>{
+  const unlocked=canEquip(s,k);
+  return option(k.id,'T'+k.tier+' · '+k.name,unlocked?'點選裝備':skinUnlockLabel(k)+' 解鎖',unlocked||s.theme===k.id);
+ }).join('');
+ $('#edit-skin-grid').innerHTML=(owned.length?
+  '<h3 class="equip-group-title">已收藏的主題卡</h3>'+poolOptions+'<h3 class="equip-group-title">其他名片</h3>':'')
+  +standardOptions+skinOptions;
+ $('#level-explain').textContent='目前 Lv.'+l.level+' · 點選名片卡片預覽，再按「儲存資料」裝備。';
+}
+$('#edit-skin-grid').onclick=e=>{
+ const b=e.target.closest('[data-equip-draft]');
+ if(!b||b.disabled)return;
+ const id=b.dataset.equipDraft,name=poolCatalog.get(id)?.name??skins.find(k=>k.id===id)?.name??themes.find(t=>t[0]===id)?.[1];
+ $('#edit-theme').value=id;
+ $$('#edit-skin-grid [data-equip-draft]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ $('#level-explain').textContent='已選擇「'+name+'」，按「儲存資料」裝備。';
+};
 let motionOn=true;try{motionOn=localStorage.getItem('star-motion-v2')!=='off'}catch{}
 function motionReduced(){return !motionOn||matchMedia('(prefers-reduced-motion: reduce)').matches}
 function setMotion(){document.documentElement.classList.toggle('calm',!motionOn);$('#motion').textContent='動態：'+(motionOn?'開':'關');$('#motion').setAttribute('aria-pressed',String(motionOn))}
@@ -377,6 +433,7 @@ function skinUnlockXp(k){return k.unlockXp??xpAtLevel(k.level)}
 function skinUnlockLabel(k){return k.bigStarCost?k.bigStarCost+' 顆大星星':'Lv.'+k.level}
 function canEquip(s,k){
  if(!s||!k)return false;
+ if(k.pool)return s.poolCards?.includes(k.id)??false;
  if(!k.bigStarCost)return (s.xp??s.score??0)>=skinUnlockXp(k);
  return s.mechaUnlocks===undefined?s.theme===k.id:s.mechaUnlocks.includes(k.id);
 }
