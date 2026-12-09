@@ -36,7 +36,8 @@ def run(browser, base, width, height, fallback=False):
     if width==1280:
         template=backend.state['rosters']['p6'][0]
         backend.state['rosters']['p6']=[{**template,'id':f's{i+1}','name':f'全班測試{i}',
-            'xp':0 if i==5 else 10000,'score':999999 if i==7 else 12,'present':i!=6} for i in range(8)]
+            'xp':0 if i==5 else 10000,'theme':'t0-inferno',
+            'score':999999 if i==7 else 12,'present':i!=6} for i in range(8)]
     context.route('https://script.google.com/**',backend.route)
     page=context.new_page();page.set_default_timeout(10000); errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

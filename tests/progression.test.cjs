@@ -4,8 +4,14 @@ const fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const collection=fs.readFileSync(__dirname+'/../skins/collection-v5.js','utf8');
 const ctx=vm.createContext({});
-const names=['xpAtLevel','levelOf','skinOf','skinUnlockXp','skinUnlockLabel','canEquip','levelMarkup'];
-vm.runInContext(html.match(/const skins=\[.*?\];/)[0]+'\n'+names.map(name=>html.match(new RegExp('^function '+name+'\\(.*$', 'm'))[0]).join('\n')+'\n'+collection.split('const collectionOldLayer')[0],ctx);
+const names=['xpAtLevel','levelOf','skinOf','skinUnlockXp','skinUnlockLabel','canEquip','validMechaUnlocks','bigStarBalance','levelMarkup'];
+function declaration(name){
+ const firstLine=html.match(new RegExp('^function '+name+'\\(.*$', 'm'))[0];
+ if(!firstLine.endsWith('{'))return firstLine;
+ const start=html.indexOf(firstLine);
+ return html.slice(start,html.indexOf('\n}',start)+2);
+}
+vm.runInContext(html.match(/const skins=\[.*?\];/)[0]+'\n'+names.map(declaration).join('\n')+'\n'+collection.split('const collectionOldLayer')[0],ctx);
 const evaluate=code=>vm.runInContext(code,ctx);
 
 test('levels 1–100 retain every existing XP boundary; progression continues beyond 100',()=>{
@@ -38,22 +44,36 @@ test('all 18 beast awakenings unlock at exactly Lv.100, preserving lower-level s
  }`);
  assert.equal(evaluate('collectionBeasts.length'),18);
  assert.equal(evaluate('collectionRoad.filter(m=>m.xp===3629).length'),54);
- assert.equal(evaluate("collectionNext({xp:3629}).id"),'m1-rail');
+ assert.equal(evaluate("collectionNext({xp:3629}).xp"),ctx.xpAtLevel(120));
  assert.equal(evaluate("collectionCanPlay({theme:'default',xp:10000})"),false);
  assert.equal(evaluate("collectionCanPlay({theme:'t1-flare',xp:10000})"),false);
  assert.equal(evaluate("canEquip({xp:xpAtLevel(8)},skins.find(k=>k.id==='t0-inferno'))"),true);
 });
 
-test('all three mecha keep their exact XP thresholds and do not unlock at Lv.100',()=>{
- const mechas=evaluate("skins.filter(k=>k.series==='mecha')");
- assert.deepEqual(Array.from(mechas,k=>k.unlockXp),[4029,4829,6229]);
- for(const k of mechas){
-  assert.equal(ctx.canEquip({xp:3629},k),false);
-  assert.equal(ctx.canEquip({xp:k.unlockXp-1},k),false);
-  assert.equal(ctx.collectionStage({xp:k.unlockXp-1},k),0);
-  assert.equal(ctx.canEquip({xp:k.unlockXp},k),true);
-  assert.equal(ctx.collectionStage({xp:k.unlockXp},k),3);
-  assert(ctx.levelOf({xp:k.unlockXp}).level>100);
+test('uploaded beast videos unlock at Lv.120 and unavailable videos remain static',()=>{
+ const beasts=evaluate("collectionBeasts.filter(k=>k.clips?.includes('idle'))");
+ assert.deepEqual(Array.from(beasts,k=>k.id).sort(),['t0-genesis','t0-inferno','t0-lunar','t0-rainbow']);
+ for(const k of beasts){
+  assert(!ctx.collectionMotionUnlocked({xp:ctx.xpAtLevel(120)-1},k));
+  assert(ctx.collectionMotionUnlocked({xp:ctx.xpAtLevel(120)},k));
  }
+ assert.equal(evaluate("collectionMotionUnlocked({theme:'t0-glacier',xp:xpAtLevel(120)})"),false);
+});
+
+test('one unconverted big star buys each mecha and previously equipped mecha are owned',()=>{
+ const mechas=evaluate("skins.filter(k=>k.series==='mecha')");
+ for(const k of mechas){
+  assert.equal(k.bigStarCost,1);
+  assert(!ctx.canEquip({xp:10000},k));
+  assert(!ctx.canEquip({theme:k.id,xp:10000,mechaUnlocks:[]},k));
+  assert(ctx.canEquip({theme:k.id,xp:0},k));
+  assert(ctx.canEquip({xp:0,mechaUnlocks:[k.id]},k));
+  assert.equal(ctx.collectionStage({xp:0,mechaUnlocks:[k.id]},k),3);
+  assert(ctx.validMechaUnlocks([k.id]));
+ }
+ assert(!ctx.validMechaUnlocks(['m1-rail','m1-rail']));
+ assert.equal(ctx.bigStarBalance({score:39},30),0);
+ assert.equal(ctx.bigStarBalance({score:40},30),1);
+ assert.equal(ctx.bigStarBalance({score:40},10),0);
  assert.equal(evaluate('collectionNext({xp:6229})'),undefined);
 });

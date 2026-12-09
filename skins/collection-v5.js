@@ -1,31 +1,79 @@
 'use strict';
-function collectionStarRate(){return typeof starsPerRainbow==='function'?starsPerRainbow():30}
-// Collection progress is derived from saved XP. Rendering never spends stars,
-// changes XP, changes wheel odds, or writes separate unlock flags.
+const beastMotionLevel=120;
 const collectionBeasts=skins.filter(k=>k.tier===0&&!k.series).sort((a,b)=>a.level-b.level);
 const collectionTitles={fire:'熔火龍息',ice:'冰河踏境',rainbow:'萬蝶光海',gold:'獅皇日輪',nature:'萬葉甦生',storm:'蒼雷奔襲',tide:'星海躍潮',moon:'月影九尾',aurora:'風嵐天幕',comet:'彗星疾行',time:'時輪逆轉',eclipse:'日蝕加冕',crystal:'晶龍稜域',void:'虛空裂界',cosmos:'玄武星圖',seraph:'六劍聖陣',omni:'萬象祥雲',genesis:'創世展翼',rail:'磁軌躍遷',sonic:'音浪主場',mecha:'天穹王座'};
 function collectionExtra(s){return Math.max(0,(s?.xp??s?.score??0)-xpAtLevel(100))}
 function collectionStage(s,k=skinOf(s)){if(!k||k.tier!==0)return 0;if(k.series==='mecha')return canEquip(s,k)?3:0;return (s?.xp??s?.score??0)>=xpAtLevel(100)?3:0}
-function collectionCanPlay(s){return levelOf(s).level>=100&&collectionStage(s)>=2}
-function collectionMilestones(){return [...collectionBeasts.flatMap(k=>['專屬邊框','出場動畫','終極演出'].map((name,i)=>({xp:xpAtLevel(100),name:k.name+' · '+name,id:k.id,stage:i+1}))),...skins.filter(k=>k.series==='mecha').map(k=>({xp:skinUnlockXp(k),name:k.name+' · 新角色',id:k.id,stage:3}))].sort((a,b)=>a.xp-b.xp)}
-const collectionRoad=collectionMilestones();
+function collectionCanPlay(s){return collectionStage(s)>=2}
+function collectionMotionUnlocked(s,k=skinOf(s)){
+ return !!k?.clips?.includes('idle')&&(k.series==='mecha'?canEquip(s,k):(s.xp??s.score)>=xpAtLevel(beastMotionLevel));
+}
+const collectionRoad=[
+ ...collectionBeasts.flatMap(k=>['專屬邊框','出場動畫','終極演出'].map((name,i)=>({xp:xpAtLevel(100),name:k.name+' · '+name,id:k.id,stage:i+1}))),
+ {xp:xpAtLevel(beastMotionLevel),name:'動態神獸'}
+];
 function collectionNext(s){const next=collectionRoad.find(m=>m.xp>(s.xp??s.score??0));return next?.xp===xpAtLevel(100)?{...next,name:'全部神獸覺醒（邊框、出場、終極）'}:next}
 let collectionTab='beasts',collectionScene=null,collectionRaf=0,collectionLastFrame=0;
 const collectionOldLayer=skinLayer,collectionOldClass=skinClass,collectionOldWardrobe=renderWardrobe,collectionOldOpen=openSkin,collectionOldWinner=showWinnerSkin;
-skinClass=function(s){return collectionOldClass(s)+(collectionStage(s)?' awakened stage-'+collectionStage(s):'')};
+skinClass=function(s){
+ const stage=collectionStage(s);
+ return collectionOldClass(s)+(stage?' awakened stage-'+stage:'')+(collectionMotionUnlocked(s)?' card-motion-ready':'');
+};
 skinLayer=function(s){const stage=collectionStage(s);return collectionOldLayer(s).replace('class="skin-border"','class="skin-border" data-awakening="'+stage+'"')+(stage?'<span class="awakening-seal" aria-hidden="true">'+['','Ⅰ','Ⅱ','Ⅲ'][stage]+'</span>':'')};
-function collectionSwatch(k){return '<div class="skin-swatch" style="'+skinStyle({theme:k.id})+'">'+artMarkup(k)+'<span class="skin-tier">'+(k.series?'機甲':'覺醒')+'</span><span class="skin-swatch-name">'+esc(k.name)+'</span></div>'}
-renderWardrobe=function(){collectionOldWardrobe();const s=students.find(s=>s.id===$('#skin-student').value)||students[0];$('#skin-filters').hidden=collectionTab!=='beasts';if(!s){$('#collection-summary').innerHTML='';return}const xp=s.xp??s.score,next=collectionNext(s),done=collectionRoad.filter(m=>m.xp<=xp).length;
- $('#collection-summary').innerHTML='<div class="collection-banner"><div><span class="eyebrow">CHAPTER II · 專屬收藏</span><h3>'+ (levelOf(s).level<100?'Lv.100 解鎖全部神獸覺醒':'神獸覺醒全解鎖，繼續升級收集機甲')+'</h3><p>'+esc(s.name)+' · '+done+' / '+collectionRoad.length+' 項專屬收藏 · '+collectionExtra(s)+' 覺醒經驗</p><small>'+(next?'下一項：'+esc(next.name)+' · 再 '+(next.xp-xp)+' 經驗':'全部解鎖！選擇你最喜歡的角色，繼續集星。')+'</small></div><span class="collection-emblem" aria-hidden="true">✦</span></div>';
+function collectionSwatch(k,label='覺醒'){return '<div class="skin-swatch" style="'+skinStyle({theme:k.id})+'">'+artMarkup(k)+'<span class="skin-tier">'+label+'</span><span class="skin-swatch-name">'+esc(k.name)+'</span></div>'}
+renderWardrobe=function(){
+ collectionOldWardrobe();
+ const s=students.find(s=>s.id===$('#skin-student').value)||students[0];
+ $('#skin-filters').hidden=collectionTab!=='beasts';
+ if(!s){$('#collection-summary').innerHTML='';return}
+ const xp=s.xp??s.score,next=collectionNext(s),done=collectionRoad.filter(m=>m.xp<=xp).length;
+ const mecha=collectionTab==='mecha',motion=collectionTab==='motion';
+ let heading=levelOf(s).level<100?'Lv.100 解鎖全部神獸覺醒':'神獸覺醒全解鎖';
+ let progress=done+' / '+collectionRoad.length+' 項專屬收藏 · '+collectionExtra(s)+' 覺醒經驗';
+ let hint=next?'下一項：'+next.name+' · 再 '+(next.xp-xp)+' 經驗':'神獸覺醒及待機動畫已解鎖';
+ if(mecha){
+  heading='用大星星解鎖機甲';
+  progress='可用大星星 '+bigStarBalance(s)+' 顆';
+  hint=starsPerRainbow()===30?'解鎖後可免費換裝。':'此班的兌換規則沒有大星星。';
+ }else if(motion){
+  heading='Lv.'+beastMotionLevel+' 動態神獸';
+  progress=xp>=xpAtLevel(beastMotionLevel)?'待機動畫已解鎖':'再 '+(xpAtLevel(beastMotionLevel)-xp)+' 經驗解鎖';
+  hint='解鎖後，已上架影片會在裝備對應神獸時自動播放。';
+ }
+ $('#collection-summary').innerHTML='<div class="collection-banner"><div><h3>'+heading+'</h3><p>'+esc(s.name)+' · '+progress+'</p><small>'+hint+'</small></div><span class="collection-emblem" aria-hidden="true">✦</span></div>';
  if(collectionTab==='awakening'){$('#skin-grid').innerHTML=collectionBeasts.map((k,i)=>{const stage=collectionStage(s,k);return '<article class="skin-tile awakening-tile" data-tier="0">'+collectionSwatch(k)+'<p class="small">第 '+(i+1)+' 位 · '+esc(collectionTitles[k.fx])+'</p><div class="awakening-steps">'+['專屬邊框','出場動畫','終極演出'].map((label,j)=>'<div class="'+(stage>j?'earned':'')+'"><b>'+(stage>j?'✓':'◇')+' '+label+'</b><small>Lv.100 全部解鎖</small></div>').join('')+'</div><button data-skin-preview="'+k.id+'">預覽專屬演出</button><small class="collection-auto">'+(stage?'全部覺醒已解鎖，裝備此角色時自動啟用':'達到 Lv.100 即免費解鎖全部覺醒')+'</small></article>'}).join('')}
- else{$('#skin-grid').innerHTML=skins.filter(k=>collectionTab==='mecha'?k.series==='mecha':!k.series&&(skinFilter==='all'||String(k.tier)===skinFilter)).map(k=>'<article class="skin-tile '+(s.theme===k.id?'equipped':'')+'" data-tier="'+k.tier+'">'+(k.series?collectionSwatch(k):'<div class="skin-swatch" style="'+skinStyle({theme:k.id})+'">'+artMarkup(k)+'<span class="skin-tier">T'+k.tier+'</span><span class="skin-swatch-name">'+esc(k.name)+'</span></div>')+'<p class="small">'+(s.theme===k.id?'✓ 使用中':canEquip(s,k)?'已解鎖 · 免費換裝':skinUnlockLabel(k)+' 解鎖')+'</p><button data-skin-preview="'+k.id+'">試看'+(k.tier<2?'特效':'名片')+'</button></article>').join('')}
+ else{
+  const available=mecha?skins.filter(k=>k.series==='mecha'):motion?collectionBeasts.filter(k=>k.clips):skins.filter(k=>!k.series&&(skinFilter==='all'||String(k.tier)===skinFilter));
+  $('#skin-grid').innerHTML=available.map(k=>{
+   const unlocked=motion?collectionMotionUnlocked(s,k):canEquip(s,k),equipped=unlocked&&s.theme===k.id;
+   const label=mecha?'機甲':motion?'動態':'T'+k.tier;
+   const status=equipped?'✓ 使用中':unlocked?'已解鎖 · 免費換裝':(motion?'Lv.'+beastMotionLevel:skinUnlockLabel(k))+' 解鎖';
+   const preview=motion?'試看動態':k.tier<2?'試看特效':'試看名片';
+   return '<article class="skin-tile '+(equipped?'equipped':'')+'" data-tier="'+k.tier+'">'+collectionSwatch(k,label)+'<p class="small">'+status+'</p><button data-skin-preview="'+k.id+'">'+preview+'</button></article>';
+  }).join('');
+ }
 };
 $('#skin-student').onchange=renderWardrobe;
 $('#collection-tabs').onclick=e=>{const b=e.target.closest('[data-collection]');if(!b)return;collectionTab=b.dataset.collection;$$('#collection-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderWardrobe()};
 openSkin=function(id){collectionOldOpen(id);const k=skins.find(k=>k.id===id),s=students.find(s=>s.id===$('#skin-student').value);if(!k||!s)return;const isMythic=k.tier===0;$('#collection-big-demo').hidden=!isMythic;$('#collection-super-demo').hidden=!isMythic;if(!isMythic){window.mechaCardMotion?.refresh();return}
- const preview={...s,theme:id,xp:Math.max(s.xp??s.score,k.series?skinUnlockXp(k):xpAtLevel(100))};
+ const preview={...s,theme:id,xp:Math.max(s.xp??s.score,xpAtLevel(k.clips?beastMotionLevel:100))};
+ if(k.bigStarCost)preview.mechaUnlocks=[id];
  $('#skin-stage').innerHTML='<article id="skin-preview-card" class="card'+skinClass(preview)+'" style="'+skinStyle(preview)+'">'+skinLayer(preview)+'<div class="student-top">'+avatar(s)+'<strong class="student-name">'+esc(s.name)+'</strong></div><div class="preview-score">★ '+s.score+'</div><div class="preview-copy">完整專屬預覽 · 不會改分數或解鎖進度</div>'+skinLabel(preview)+'</article>';
- $('#skin-title').textContent=(k.series?'星核機甲 · ':'神獸覺醒 · ')+k.name;$('#skin-detail').textContent=collectionTitles[k.fx]+'：'+k.desc+'。裝備後，已解鎖的專屬效果會自動啟用。';$('#skin-notice').textContent='預覽展示完整演出；'+(k.series?(canEquip(s,k)?'機甲已解鎖。':skinUnlockLabel(k)+' 解鎖。'):'你已取得 '+collectionStage(s,k)+' / 3 項專屬。')+' 換裝、試播均不扣星星。';
+ $('#skin-title').textContent=(k.series?'星核機甲 · ':'神獸覺醒 · ')+k.name;
+ $('#skin-detail').textContent=collectionTitles[k.fx]+'：'+k.desc+'。';
+ const notice=$('#skin-notice');
+ if(k.bigStarCost){
+  const owned=canEquip(s,k),balance=bigStarBalance(s);
+  if(!owned){
+   const equip=$('#skin-equip');
+   equip.disabled=!loaded||conflict||balance<k.bigStarCost;
+   equip.textContent='花 '+skinUnlockLabel(k)+'解鎖並套用';
+  }
+  notice.textContent=owned?'已解鎖，可免費換裝。':'解鎖價格 '+skinUnlockLabel(k)+' · 可用 '+balance+' 顆。';
+ }else{
+  notice.textContent='已取得 '+collectionStage(s,k)+' / 3 項覺醒。';
+  if(k.clips)notice.textContent+=collectionMotionUnlocked(s,k)?' 待機動畫已解鎖。':' 待機動畫於 Lv.'+beastMotionLevel+' 解鎖。';
+ }
  window.mechaCardMotion?.refresh();
 };
 function collectionPreview(kind){
@@ -35,7 +83,11 @@ function collectionPreview(kind){
  skinBurst(card,{...s,theme:k.id});collectionPlay({...s,theme:k.id},kind,{preview:true,stage:3});
 }
 $('#skin-demo').onclick=()=>collectionPreview('small');$('#collection-big-demo').onclick=()=>collectionPreview('big');$('#collection-super-demo').onclick=()=>collectionPreview('rainbow');
-// Classroom scoring stays inside the cards; full-screen scenes are explicit previews/wheel wins.
+function collectionAwardKind(s){
+ const rate=starsPerRainbow();
+ if(s.score%rate===0)return 'rainbow';
+ return rate===30&&s.score%10===0?'big':'small';
+}
 function collectionInlineAward(people){
  if(motionReduced())return;
  const cards=[];
@@ -43,7 +95,7 @@ function collectionInlineAward(people){
   if(!collectionCanPlay(s))continue;const card=document.getElementById('card-'+s.id);if(!card)continue;
   cards.push(card);
   card.querySelector('.collection-inline-award')?.remove();
-  const kind=s.score%collectionStarRate()===0?'rainbow':(collectionStarRate()===30&&s.score%10===0)?'big':'small',effect=document.createElement('div');
+  const kind=collectionAwardKind(s),effect=document.createElement('div');
   effect.className='collection-inline-award inline-'+kind;effect.dataset.studentId=s.id;effect.setAttribute('aria-hidden','true');
   for(let i=0;i<6;i++){const spark=document.createElement('i');spark.textContent='✦';spark.style.setProperty('--spark',i);effect.append(spark)}
   card.append(effect);setTimeout(()=>effect.remove(),1400);
@@ -51,19 +103,21 @@ function collectionInlineAward(people){
  window.mechaCardMotion?.playAwards(cards);
 }
 function collectionAward(before,after,ids){
- const changed=after.filter(s=>ids.includes(s.id)&&s.score>(before.find(b=>b.id===s.id)?.score??s.score));if(!changed.length)return;
- const priority=s=>s.score%collectionStarRate()===0?3:(collectionStarRate()===30&&s.score%10===0)?2:1,highest=list=>list.reduce((a,b)=>priority(b)>priority(a)?b:a);
- // A class award may include both locked and awakened students. Only the latter perform.
- const unlocked=changed.filter(collectionCanPlay),performers=unlocked.length?unlocked:changed;
- const s=highest(performers),kind=priority(s)===3?'rainbow':priority(s)===2?'big':'small';
- collectionInlineAward(performers);tone(priority(highest(changed))===1?0:1);
+ const changed=after.filter(s=>ids.includes(s.id)&&s.score>(before.find(b=>b.id===s.id)?.score??s.score));
+ if(!changed.length)return;
+ const performers=changed.filter(collectionCanPlay);
+ collectionInlineAward(performers);
+ const scenes=['rainbow','big'].map(kind=>({kind,members:performers.filter(s=>collectionAwardKind(s)===kind)})).filter(scene=>scene.members.length);
+ const [first,followup]=scenes;
+ if(first)collectionPlay(first.members[0],first.kind,{participants:first.members,followup});
+ tone(changed.some(s=>collectionAwardKind(s)!=='small')?1:0);
  const newly=changed.flatMap(s=>{const prev=before.find(b=>b.id===s.id),oldXp=prev?.xp??prev?.score??0,xp=s.xp??s.score;const rewards=collectionRoad.filter(m=>m.xp>xpAtLevel(100)&&m.xp>oldXp&&m.xp<=xp).map(m=>m.name);if(oldXp<xpAtLevel(100)&&xp>=xpAtLevel(100))rewards.unshift('全部神獸覺醒已解鎖');return rewards.map(name=>s.name+'：'+name)});
- if(newly.length)toast('新收藏！'+newly.join('、'));else if(kind==='small')toast(changed.length===1?'＋1 ★ 太棒了！':changed.length+' 位學生 ＋1 ★');
+ if(newly.length)toast('新收藏！'+newly.join('、'));else if(changed.every(s=>collectionAwardKind(s)==='small'))toast(changed.length===1?'＋1 ★ 太棒了！':changed.length+' 位學生 ＋1 ★');
 }
 showWinnerSkin=function(s){collectionOldWinner(s);collectionPlay(s,'wheel')};
 function collectionEnd(){collectionScene=null;$('#collection-overlay').hidden=true;$('#collection-scene').innerHTML='';if(collectionRaf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(collectionRaf);collectionRaf=0}
 function collectionPlay(s,kind,{preview=false,stage=collectionStage(s),names=[s.name]}={}){
- // All beast stages unlock at Lv.100; mecha retain their individual XP thresholds.
+ // All beast awakening stages unlock at Lv.100. Mecha require ownership.
  // Explicit wardrobe previews may show locked effects without granting them.
  if(!preview){
   stage=collectionStage(s);

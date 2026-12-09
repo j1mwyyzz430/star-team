@@ -34,7 +34,7 @@ collectionEnd=function(){
  $('#collection-scene').replaceChildren();
  if(prior?.returnFocus?.isConnected&&typeof prior.returnFocus.focus==='function')prior.returnFocus.focus({preventScroll:true});
 };
-collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=collectionStage(s)}={}){
+collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=collectionStage(s),followup}={}){
  if(!preview){stage=collectionStage(s);if(!collectionCanPlay(s)){if(kind!=='small')toast(names.join('、')+(kind==='wheel'?'被抽中了！':kind==='rainbow'?'獲得彩色星星！':'獲得大星星！'));return false}}
  if(motionReduced()){if(preview)toast('動態已關閉。可在頁頂開啟，或檢查裝置的減少動態設定。');else if(kind!=='small')toast(names.join('、')+(kind==='wheel'?'被抽中了！':kind==='rainbow'?'獲得彩色星星！':'獲得大星星！'));return false}
  const members=awakeningMembers(s,participants,preview);if(!members.length)return false;
@@ -47,7 +47,7 @@ collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=
  collectionEnd();
  const perPage=innerHeight>innerWidth?4:6,pageDuration=awakeningDurations[kind]||2800;
  const count=Math.ceil(members.length/perPage),duration=pageDuration*count;
- collectionScene={s:{...s},k,kind,stage:preview?stage:collectionStage(s),preview,names:members.map(p=>p.name),participants:members,perPage,pageDuration,start:now,duration,pulses:[],page:-1,returnFocus:document.activeElement};
+ collectionScene={s:{...s},k,kind,stage:preview?stage:collectionStage(s),preview,names:members.map(p=>p.name),participants:members,perPage,pageDuration,start:now,duration,pulses:[],page:-1,returnFocus:document.activeElement,followup};
  awakeningOverlay.hidden=false;awakeningOverlay.setAttribute('aria-hidden','false');
  awakeningOpenLayer();awakeningRenderAt(collectionScene,0);
  collectionRaf=requestAnimationFrame(collectionTick);
@@ -55,6 +55,7 @@ collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=
 function awakeningMount(scene,page){
  const group=scene.participants.length>1,members=scene.participants.slice(page*scene.perPage,(page+1)*scene.perPage);
  const k=skinOf(members[0])||scene.k,kind=scene.kind;
+ const showCaption=scene.preview||kind==='small'||kind==='wheel';
  awakeningOverlay.className='collection-overlay awakening-overlay awakening-'+kind+(group?' awakening-group':'')+(scene.stage>=3?' awakening-ultimate':'');
  awakeningOverlay.style.cssText='--scene-color:'+k.color+';--scene-dark:'+k.dark+';--awakening-duration:'+scene.pageDuration+'ms';
  const label=kind==='small'?'星光登場':kind==='big'?'神獸召喚':kind==='rainbow'?(scene.stage>=3?'星冠覺醒':'彩星綻放'):'幸運降臨';
@@ -63,9 +64,11 @@ function awakeningMount(scene,page){
   const cols=members.length<=2?members.length:members.length<=4?2:3,rows=Math.ceil(members.length/cols);
   content='<div class="awakening-team" style="--team-cols:'+cols+';--team-rows:'+rows+'">'+members.map((p,i)=>{
    const pk=skinOf(p)||k;return '<article class="awakening-member" style="--member-color:'+pk.color+';--member-dark:'+pk.dark+';--member-delay:'+i*55+'ms" data-student-id="'+esc(p.id)+'">'+awakeningArt(pk,'awakening-member-art')+'<div class="awakening-member-shade"></div>'+awakeningFace(p)+'<strong>'+esc(p.name)+'</strong><span>'+esc(pk.name)+'</span>'+((scene.preview||collectionStage(p)>=3)&&kind==='rainbow'?'<i class="awakening-member-crown" aria-hidden="true">♛</i>':'')+'</article>';
-  }).join('')+'</div><div class="awakening-copy awakening-team-copy"><span class="awakening-eyebrow">'+scene.participants.length+' 位同學 · '+label+'</span><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':'一起努力，一起閃耀')+'</small></div>';
+  }).join('')+'</div>';
+  if(showCaption)content+='<div class="awakening-copy awakening-team-copy"><span class="awakening-eyebrow">'+scene.participants.length+' 位同學 · '+label+'</span><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':'一起努力，一起閃耀')+'</small></div>';
  }else{
-  content='<div class="awakening-hero">'+awakeningFace(members[0])+'<svg class="awakening-crown" viewBox="0 0 260 100" aria-hidden="true"><path d="M20 25 75 57 130 6 185 57 240 25 222 84 38 84Z"/><path d="M38 94H222"/></svg></div><div class="awakening-copy"><span class="awakening-eyebrow">'+(scene.preview?'專屬演出預覽 · ':'')+label+'</span><strong class="awakening-name">'+esc(members[0].name)+'</strong><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':esc(k.name))+'</small></div>';
+  content='<div class="awakening-hero">'+awakeningFace(members[0])+'<svg class="awakening-crown" viewBox="0 0 260 100" aria-hidden="true"><path d="M20 25 75 57 130 6 185 57 240 25 222 84 38 84Z"/><path d="M38 94H222"/></svg></div>';
+  if(showCaption)content+='<div class="awakening-copy"><span class="awakening-eyebrow">'+(scene.preview?'專屬演出預覽 · ':'')+label+'</span><strong class="awakening-name">'+esc(members[0].name)+'</strong><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':esc(k.name))+'</small></div>';
  }
  $('#collection-scene').innerHTML='<div class="awakening-world">'+awakeningArt(k)+'<div class="awakening-world-shade"></div></div><div class="awakening-aura"></div><div class="awakening-summon-star" aria-hidden="true">✦</div>'+content+'<div class="awakening-topline"><span>'+esc(k.name)+'</span><span>'+(group?'第 '+(page+1)+' / '+Math.ceil(scene.participants.length/scene.perPage)+' 幕':'LV.'+levelOf(members[0]).level+' · AWAKENING')+'</span></div><button type="button" id="awakening-close" aria-label="略過演出">略過 ×</button><div class="awakening-progress"><i></i></div>';
  $('#awakening-close').onclick=()=>collectionEnd();
@@ -90,7 +93,13 @@ function awakeningRenderAt(scene,elapsed){
 }
 collectionTick=function(now){
  const scene=collectionScene;if(!scene)return;
- if(document.hidden||motionReduced()||now-scene.start>=scene.duration){collectionEnd();return}
+ if(document.hidden||motionReduced()){collectionEnd();return}
+ if(now-scene.start>=scene.duration){
+  const next=scene.followup;
+  collectionEnd();
+  if(next)collectionPlay(next.members[0],next.kind,{participants:next.members});
+  return;
+ }
  collectionRaf=requestAnimationFrame(collectionTick);
  if(now-collectionLastFrame<33)return;collectionLastFrame=now;awakeningRenderAt(scene,now-scene.start);
 };

@@ -28,7 +28,6 @@ def check_rewards(browser, base, options, label):
     result = page.evaluate("""() => {
         const base=xpAtLevel(100),skin=skins.find(k=>k.id==='t0-inferno');
         const entry=base;
-        const mecha=skins.find(k=>k.id==='m1-rail');
         const cases=[
             ['plain below 100','default',0,false],
             ['mythic below 100','t0-inferno',base-1,false],
@@ -37,15 +36,15 @@ def check_rewards(browser, base, options, label):
             ['one XP before entrance','t0-inferno',entry-1,false],
             ['final beast fully awakened at 100','t0-genesis',entry,true],
             ['ultimate unlocked','t0-inferno',entry+40,true],
-            ['mecha still locked','m1-rail',skinUnlockXp(mecha)-1,false],
-            ['mecha unlocked','m1-rail',skinUnlockXp(mecha),true],
+            ['mecha still locked','m1-rail',10000,false,[]],
+            ['mecha unlocked','m1-rail',0,true,['m1-rail']],
             ['plain at high XP','default',10000,false],
             ['non-awakening card','t1-flare',10000,false]
         ];
-        for(const [name,theme,xp,expected] of cases){
+        for(const [name,theme,xp,expected,mechaUnlocks] of cases){
             for(const kind of ['small','big','rainbow','wheel']){
                 collectionEnd();
-                const s={...students[0],theme,xp};
+                const s={...students[0],theme,xp,mechaUnlocks};
                 // A caller-provided stage must not bypass the student's actual unlocks.
                 collectionPlay(s,kind,{stage:3});
                 const visible=!!collectionScene&&!$('#collection-overlay').hidden;

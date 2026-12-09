@@ -5,7 +5,6 @@
 
   const grid = document.getElementById('students');
   const wardrobe = document.getElementById('skin-dialog');
-  const animatedSkins = new Set(['m1-rail', 'm1-sonic', 'm1-emperor']);
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const observed = new Set();
   const players = new Map();
@@ -14,8 +13,9 @@
   let renderedClass = grade;
 
   function animatedSkin(card) {
-    const skin = card.querySelector('.skin-fx')?.dataset.skin;
-    return card.classList.contains('awakened') && animatedSkins.has(skin) ? skin : null;
+    if (!card.classList.contains('card-motion-ready')) return null;
+    const id = card.querySelector('.skin-fx')?.dataset.skin;
+    return skins.find(k => k.id === id && k.clips?.includes('idle'));
   }
 
   function clip(skin, name, loop) {
@@ -32,12 +32,13 @@
 
   function createPlayer(card) {
     const skin = animatedSkin(card);
-    const idle = clip(skin, 'idle', true);
-    const score = clip(skin, 'score', false);
+    const idle = clip(skin.id, 'idle', true);
+    const score = skin.clips.includes('score') ? clip(skin.id, 'score', false) : null;
     const media = document.createElement('div');
-    media.className = 'mecha-card-motion';
+    media.className = skin.series === 'mecha' ? 'mecha-card-motion' : 'mecha-card-motion beast-card-motion';
     media.setAttribute('aria-hidden', 'true');
-    media.append(idle, score);
+    media.append(idle);
+    if (score) media.append(score);
     card.querySelector('.art-shade').before(media);
 
     let firing = false;
@@ -56,21 +57,23 @@
 
     idle.addEventListener('playing', () => idle.classList.add('is-visible'));
     idle.addEventListener('error', () => idle.classList.remove('is-visible'));
-    score.addEventListener('playing', () => {
-      if (!firing) return;
-      score.classList.add('is-visible');
-      idle.pause();
-      clearTimeout(timeout);
-      timeout = setTimeout(finish, (score.duration - score.currentTime) * 1000 + 650);
-    });
-    score.addEventListener('ended', finish);
-    score.addEventListener('error', finish);
+    if (score) {
+      score.addEventListener('playing', () => {
+        if (!firing) return;
+        score.classList.add('is-visible');
+        idle.pause();
+        clearTimeout(timeout);
+        timeout = setTimeout(finish, (score.duration - score.currentTime) * 1000 + 650);
+      });
+      score.addEventListener('ended', finish);
+      score.addEventListener('error', finish);
+    }
     playIdle();
 
     return {
       play() {
         if (firing) return true;
-        if (score.error) return false;
+        if (!score || score.error) return false;
         firing = true;
         if (score.readyState) score.currentTime = 0;
         timeout = setTimeout(finish, 1250);
@@ -81,7 +84,7 @@
         firing = false;
         clearTimeout(timeout);
         media.remove();
-        for (const video of [idle, score]) {
+        for (const video of media.querySelectorAll('video')) {
           video.pause();
           video.removeAttribute('src');
           video.load();
