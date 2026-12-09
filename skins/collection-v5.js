@@ -6,7 +6,7 @@ function collectionExtra(s){return Math.max(0,(s?.xp??s?.score??0)-xpAtLevel(100
 function collectionStage(s,k=skinOf(s)){if(!k||k.tier!==0)return 0;if(k.series==='mecha')return canEquip(s,k)?3:0;return (s?.xp??s?.score??0)>=xpAtLevel(100)?3:0}
 function collectionCanPlay(s){return collectionStage(s)>=2}
 function collectionMotionUnlocked(s,k=skinOf(s)){
- return !!k?.clips?.includes('idle')&&(k.series==='mecha'?canEquip(s,k):(s.xp??s.score)>=xpAtLevel(beastMotionLevel));
+ return !!k?.clips?.includes('idle')&&(!!k.pool||(k.series==='mecha'?canEquip(s,k):(s.xp??s.score)>=xpAtLevel(beastMotionLevel)));
 }
 const collectionRoad=[
  ...collectionBeasts.flatMap(k=>['專屬邊框','出場動畫','終極演出'].map((name,i)=>({xp:xpAtLevel(100),name:k.name+' · '+name,id:k.id,stage:i+1}))),

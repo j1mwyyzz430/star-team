@@ -1,106 +1,306 @@
 'use strict';
 (() => {
- let index = 0, pending = null, busy = false, revealTimer;
- const dialog = $('#pool-dialog'), select = $('#pool-student');
+ const section = $('#pools');
+ const hero = $('#pool-hero');
+ const select = $('#pool-student');
+ const list = $('#pool-list');
+ const dialog = $('#pool-dialog');
+ const preview = $('#pool-preview');
+ if (!preview) return;
+ const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
+ const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
+ const rankColors = ['#9bdaff', '#d0b1ff', '#ffda80'];
+ const drawCost = 10;
+ const revealDelay = 1900;
+ let index = 0, selectedClass, pending = null, previewId, revealTimer;
+
  const pool = () => cardPools[index];
  const student = () => students.find(s => s.id === select.value);
  const remaining = s => pool().cards.filter(c => !s?.poolCards?.includes(c.id));
  const weight = c => poolWeights[c.rank];
+ const canPay = s => starsPerRainbow() === 30 && s?.score >= drawCost;
+
+ function setArt({image, video}, card) {
+  if (image.dataset.card === card.id) return;
+  image.dataset.card = card.id;
+  image.src = card.artwork;
+  video.pause();
+  video.classList.remove('is-playing');
+  video.dataset.clip = card.clips?.includes('idle') ? './skins/motion/' + card.id + '-idle.mp4' : '';
+  if (video.hasAttribute('src')) {
+   video.removeAttribute('src');
+   video.load();
+  }
+ }
+ function syncVideo(video, visible) {
+  if (!visible || document.hidden || motionReduced() || !video.dataset.clip) {
+   video.pause();
+   return;
+  }
+  if (video.getAttribute('src') !== video.dataset.clip) video.src = video.dataset.clip;
+  if (video.paused) video.play().catch(() => {});
+ }
+ function syncMedia() {
+  const box = hero.getBoundingClientRect();
+  syncVideo(cover.video, !section.hidden && !dialog.open && !preview.open && box.bottom > 0 && box.top < innerHeight);
+  syncVideo(prize.video, dialog.open && dialog.dataset.phase === 'result');
+ }
+ for (const {video} of [cover, prize]) {
+  video.addEventListener('playing', () => {
+   if (!video.paused) video.classList.add('is-playing');
+  });
+  video.addEventListener('error', () => video.classList.remove('is-playing'));
+ }
+ if (window.IntersectionObserver) new IntersectionObserver(syncMedia).observe(hero);
+ document.addEventListener('visibilitychange', syncMedia);
+ $('#motion').addEventListener('click', syncMedia);
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+  if (dialog.dataset.phase === 'opening' && motionReduced()) reveal();
+  syncMedia();
+ });
+
+ const themes = $('#pool-themes');
+ themes.innerHTML = cardPools.map((theme, i) =>
+  '<button type="button" data-pool-index="'+i+'">'+esc(theme.name)+'</button>'
+ ).join('');
+ const themeButtons = [...themes.children];
  function renderPool() {
-  if ($('#pools').hidden) return;
-  const old = select.value;
+  if (section.hidden) {
+   syncMedia();
+   return;
+  }
+  const old = selectedClass === grade ? select.value : '';
+  selectedClass = grade;
   select.replaceChildren(...students.map(s => new Option(s.name, s.id)));
+  select.disabled = !students.length;
   if (students.some(s => s.id === old)) select.value = old;
+
   const s = student(), theme = pool(), left = remaining(s);
-  const top = theme.cards.find(c => c.rank === 2);
+  const top = poolCatalog.get(theme.cards.find(c => c.rank === 2).id);
   const total = left.reduce((sum,c) => sum + weight(c), 0);
-  $('#pool-hero').style.setProperty('--cover', 'url("'+new URL(poolCatalog.get(top.id).artwork, document.baseURI).href+'")');
-  $('#pool-hero').style.setProperty('--accent', theme.color);
-  $('#pool-index').textContent = '主題卡池  ' + (index+1) + ' / ' + cardPools.length;
+  section.style.setProperty('--pool-accent', theme.color);
   $('#pool-name').textContent = theme.name;
-  $('#pool-feature').textContent = '傳說 ✦ ' + top.name;
-  $('#pool-wallet').textContent = s ? s.name+' · 可用 '+bigStarBalance(s)+' 顆大星星 · 已收藏 '+(5-left.length)+'/5' : '此班尚未有學生';
-  $('#pool-hint').textContent = !left.length ? '已集齊此系列，可免費換裝。' : starsPerRainbow() !== 30 ? '此班的兌換規則沒有大星星。' : '每抽必得新卡。下方顯示今次抽中各款的機率。';
-  $('#pool-draw').disabled = busy || !loaded || conflict || !s?.present || !bigStarBalance(s) || !left.length;
-  $('#pool-list').innerHTML = [...theme.cards].sort((a,b) => b.rank-a.rank).map(c => {
+  $('#pool-badge').textContent = top.clips ? '傳說 · 動態名片' : '傳說名片';
+  $('#pool-feature').textContent = top.name;
+  setArt(cover, top);
+  themeButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+
+  $('#pool-wallet').textContent = s
+   ? '大星星 '+bigStarBalance(s)+' 顆 · 彩色星星 '+rainbowBalance(s)+' 顆 · 已收藏 '+(theme.cards.length-left.length)+'/'+theme.cards.length
+   : '此班尚未有學生';
+  let hint = '每抽必得新卡。點選下方卡片可預覽。';
+  if (s) {
+   if (!left.length) hint = '已集齊此系列，可免費換裝。';
+   else if (!s.present) hint = '這位學生今天缺席。';
+   else if (starsPerRainbow() !== 30) hint = '此班的兌換規則沒有大星星。';
+   else if (!canPay(s)) hint = '再集 '+(drawCost-s.score)+' 顆小星星即可抽卡。';
+   else if (!bigStarBalance(s)) hint = '今次會拆開 1 顆彩色星星，抽卡後退回 2 顆大星星。';
+  }
+  $('#pool-hint').textContent = hint;
+  $('#pool-draw').disabled = dialog.open || !loaded || conflict || syncError || !s?.present || !canPay(s) || !left.length;
+  list.innerHTML = [...theme.cards].sort((a,b) => b.rank-a.rank).map(c => {
    const owned = s?.poolCards?.includes(c.id), equipped = s?.poolEquipped === c.id;
-   return '<article class="pool-item rank-'+c.rank+'"><img src="'+poolCatalog.get(c.id).artwork+'" alt=""><div><small>'+poolRanks[c.rank]+' · '+(owned?'已收藏':Number((weight(c)*100/total).toFixed(1))+'%')+'</small><strong>'+esc(c.name)+'</strong>'+(owned?'<button data-pool-equip="'+c.id+'" '+(equipped||busy||!loaded||conflict?'disabled':'')+'>'+(equipped?'✓ 使用中':'免費裝備')+'</button>':'')+'</div></article>';
+   const card = poolCatalog.get(c.id);
+   const chance = owned ? equipped ? '使用中' : '已收藏' : Number((weight(c)*100/total).toFixed(1))+'%';
+   return `<article class="pool-item rank-${c.rank}">
+    <button class="pool-art-button" data-pool-preview="${c.id}" aria-label="預覽${esc(c.name)}">
+      <img src="${card.artwork}" loading="lazy" alt="">
+      ${card.clips?'<span class="pool-motion-tag">動態</span>':''}
+    </button>
+    <div class="pool-item-details">
+      <small>${poolRanks[c.rank]} · ${chance}</small><strong>${esc(c.name)}</strong>
+      <div class="pool-item-actions">
+        <button data-pool-preview="${c.id}">預覽裝備</button>
+        ${owned&&!equipped?'<button data-pool-equip="'+c.id+'" '+(!loaded||conflict||syncError?'disabled':'')+'>免費裝備</button>':''}
+      </div>
+    </div>
+   </article>`;
   }).join('');
+  syncMedia();
  }
  window.renderCardPools = renderPool;
- $('[data-tab="pools"]').addEventListener('click', renderPool);
+ $$('[data-tab]').forEach(button => button.addEventListener('click', renderPool));
  select.onchange = renderPool;
- function move(step) { index = (index+step+cardPools.length)%cardPools.length; renderPool(); }
+ function move(step) {
+  index = (index + step + cardPools.length) % cardPools.length;
+  renderPool();
+ }
  $('#pool-prev').onclick = () => move(-1);
  $('#pool-next').onclick = () => move(1);
- let start;
- $('#pool-hero').addEventListener('touchstart', e => {start=e.touches.length===1?e.touches[0]:null;}, {passive:true});
- $('#pool-hero').addEventListener('touchend', e => {
-  if (!start) return;
-  const end=e.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
-  start=null;
-  if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) move(dx<0?1:-1);
+ themes.onclick = e => {
+  const button = e.target.closest('[data-pool-index]');
+  if (!button) return;
+  index = Number(button.dataset.poolIndex);
+  renderPool();
+ };
+ hero.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  move(e.key === 'ArrowLeft' ? -1 : 1);
+ });
+
+ let touchStart;
+ hero.addEventListener('touchstart', e => { touchStart = e.touches.length === 1 ? e.touches[0] : null; }, {passive:true});
+ hero.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const end = e.changedTouches[0], dx = end.clientX-touchStart.clientX, dy = end.clientY-touchStart.clientY;
+  touchStart = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.4) move(dx < 0 ? 1 : -1);
  }, {passive:true});
- function equip(s,id) {
-  if (!s?.poolCards?.includes(id) || !usable()) return false;
-  if (!commit(() => {rememberEquippedMecha(s);s.theme='default';s.poolEquipped=id;})) return false;
+ hero.addEventListener('touchcancel', () => { touchStart = null; });
+
+ function equip(s, id) {
+  if (!s?.poolCards?.includes(id) || !rewardReady()) return false;
+  if (s.poolEquipped === id) return true;
+  if (!commit(() => {
+   rememberEquippedMecha(s);
+   s.theme = 'default';
+   s.poolEquipped = id;
+  })) return false;
   drawWheel();
-  if(winner===s.id) showWinnerSkin(s);
+  if (winner === s.id) showWinnerSkin(s);
   toast(s.name+' 已裝備「'+poolCatalog.get(id).name+'」。');
   return true;
  }
- $('#pool-list').onclick = e => {
-  const b=e.target.closest('[data-pool-equip]');
-  if(b) equip(student(),b.dataset.poolEquip);
+
+ function openPreview(id) {
+  const card = poolCatalog.get(id);
+  const s = student() || {id:'preview',name:'學生',score:0,xp:0,present:true,photo:''};
+  const owned = s.poolCards?.includes(id), equipped = s.poolEquipped === id;
+  previewId = id;
+  $('#pool-preview-title').textContent = card.name;
+  $('#pool-preview-status').textContent = poolRanks[card.rank]+(card.clips?' · 動態名片':'')+' · '+
+   (equipped?'使用中':owned?'已收藏':'抽中後可裝備');
+  $('#pool-preview-equip').hidden = !owned || equipped || conflict || !loaded;
+  $('#pool-preview-stage').innerHTML = studentCardMarkup({...s,theme:'default',poolEquipped:id},students.indexOf(s),true);
+  preview.showModal();
+  window.mechaCardMotion?.refresh();
+  syncMedia();
+ }
+ list.onclick = e => {
+  const show = e.target.closest('[data-pool-preview]'), apply = e.target.closest('[data-pool-equip]');
+  if (show) openPreview(show.dataset.poolPreview);
+  if (apply) equip(student(), apply.dataset.poolEquip);
  };
- function showActions(close,confirm) {
-  $('#pool-close').textContent=close; $('#pool-confirm').textContent=confirm;
-  $('#pool-close').hidden=!close; $('#pool-confirm').hidden=!confirm;
+ $('#pool-preview-equip').onclick = () => {
+  if (preview.open && equip(student(), previewId)) preview.close();
+ };
+ preview.addEventListener('close', () => {
+  $('#pool-preview-stage').replaceChildren();
+  syncMedia();
+ });
+
+ function showActions(close, confirm) {
+  $('#pool-close').textContent = close;
+  $('#pool-confirm').textContent = confirm;
+  $('#pool-close').hidden = !close;
+  $('#pool-confirm').hidden = !confirm;
  }
  $('#pool-draw').onclick = () => {
-  if (busy || !rewardReady()) return;
-  const s=student();
-  if (!s?.present || !bigStarBalance(s) || !remaining(s).length) return;
-  pending={grade,id:s.id,index,phase:'confirm'};
-  dialog.dataset.phase='confirm'; $('#pool-prize').hidden=true;
-  $('#pool-title').textContent=pool().name;
-  $('#pool-message').textContent=s.name+' 將花費 1 顆大星星抽一張新卡。';
-  showActions('取消','確定抽卡'); dialog.showModal();
+  if (dialog.open || !rewardReady()) return;
+  const s = student();
+  if (!s?.present || !canPay(s) || !remaining(s).length) return;
+  pending = {grade, studentId:s.id, index};
+  dialog.dataset.phase = 'confirm';
+  dialog.style.setProperty('--reveal', '#efd5a3');
+  $('#pool-reward-art').hidden = true;
+  $('#pool-result-rank').hidden = true;
+  $('#pool-title').textContent = pool().name;
+  const exchange = bigStarBalance(s) ? '' : ' 將把 1 顆彩色星星拆成 3 顆大星星，扣除後退回 2 顆。';
+  $('#pool-message').textContent = s.name+'將花費 1 顆大星星抽一張新卡。'+exchange;
+  showActions('取消','確定抽卡');
+  dialog.showModal();
+  syncMedia();
  };
+
  function reveal() {
+  if (!dialog.open || dialog.dataset.phase !== 'opening') return;
   clearTimeout(revealTimer);
-  pending.phase='result'; dialog.dataset.phase='result';
-  const card=poolCatalog.get(pending.card);
-  $('#pool-prize').hidden=false; $('#pool-title').textContent=card.name;
-  $('#pool-message').textContent=poolRanks[card.rank]+' · 已加入'+pending.name+'的收藏';
-  showActions('完成','立即裝備'); tone(card.rank===2?1:0);
+  const {card, name} = pending;
+  dialog.dataset.phase = 'result';
+  $('#pool-reward-art').hidden = false;
+  $('#pool-result-rank').textContent = poolRanks[card.rank]+(card.clips?' · 動態名片':'');
+  $('#pool-result-rank').hidden = false;
+  $('#pool-title').textContent = card.name;
+  $('#pool-message').textContent = '已加入'+name+'的收藏。';
+  showActions('完成','立即裝備');
+  $('#pool-close').focus();
+  syncMedia();
+  tone(card.rank === 2 ? 1 : 0);
  }
- $('#pool-confirm').onclick=async () => {
-  if(!pending) return;
-  const s=student();
-  if(pending.grade!==grade || pending.index!==index || pending.id!==s?.id) return;
-  if(pending.phase==='result'){if(equip(s,pending.card))dialog.close();return;}
-  if(pending.phase!=='confirm'||busy||!rewardReady())return;
-  const left=remaining(s);
-  if(!s.present||!bigStarBalance(s)||!left.length){dialog.close();return;}
-  let ticket=Math.random()*left.reduce((sum,c)=>sum+weight(c),0);
-  const card=left.find(c=>(ticket-=weight(c))<0) || left.at(-1);
-  busy=true; pending.phase='saving';
-  showActions('',''); $('#pool-message').textContent='正在儲存抽卡結果…';
-  if(!commit(()=>{s.xp??=s.score;s.score-=10;(s.poolCards??=[]).push(card.id);})){busy=false;dialog.close();return;}
-  clearTimeout(saveTimer); await flush();
-  if(dirty||syncError||conflict){
-   dialog.dataset.phase='error'; $('#pool-message').textContent='尚未確認儲存。請先處理頁頂的同步提示。';
-   pending.phase='error'; showActions('關閉','');return;
+ dialog.style.setProperty('--opening-duration', revealDelay+'ms');
+
+ async function saveDraw() {
+  dialog.dataset.phase = 'saving';
+  showActions('','');
+  $('#pool-message').textContent = '正在儲存抽卡結果…';
+  clearTimeout(saveTimer);
+  await flush();
+  if (dirty || syncError || conflict) {
+   dialog.dataset.phase = conflict ? 'error' : 'retry';
+   $('#pool-message').textContent = conflict
+    ? '另一部裝置已更新，請關閉視窗並處理同步提示。'
+    : '暫未儲存成功。重試會儲存同一張卡。';
+   showActions('關閉', conflict ? '' : '重試儲存');
+   $('#pool-close').focus();
+   return;
   }
-  Object.assign(pending,{phase:'opening',card:card.id,name:s.name});
-  $('#pool-prize').src=poolCatalog.get(card.id).artwork;
-  dialog.style.setProperty('--reveal',['#97d7ff','#cca2ff','#ffda78'][card.rank]);
-  dialog.dataset.phase='opening'; $('#pool-title').textContent='星紋解封';
-  $('#pool-message').textContent=''; showActions('跳過動畫','');
-  if(motionReduced())reveal(); else revealTimer=setTimeout(reveal,1600);
+
+  const {card} = pending;
+  setArt(prize, card);
+  dialog.style.setProperty('--reveal', rankColors[card.rank]);
+  dialog.dataset.phase = 'opening';
+  $('#pool-title').textContent = '星紋解封';
+  $('#pool-message').textContent = '';
+  showActions('跳過動畫','');
+  $('#pool-close').focus();
+  if (motionReduced()) reveal();
+  else revealTimer = setTimeout(reveal, revealDelay);
+ }
+ $('#pool-confirm').onclick = () => {
+  if (!dialog.open || !pending) return;
+  const s = student();
+  if (pending.grade !== grade || pending.index !== index || pending.studentId !== s?.id) return;
+  const phase = dialog.dataset.phase;
+  if (phase === 'result') {
+   if (equip(s, pending.card.id)) dialog.close();
+   return;
+  }
+  if (phase === 'retry') {
+   saveDraw();
+   return;
+  }
+  if (phase !== 'confirm' || !rewardReady()) return;
+  const left = remaining(s);
+  if (!s.present || !canPay(s) || !left.length) {
+   dialog.close();
+   return;
+  }
+
+  let ticket = Math.random()*left.reduce((sum,c) => sum + weight(c), 0);
+  const chosen = left.find(c => (ticket -= weight(c)) < 0) || left.at(-1);
+  pending.card = poolCatalog.get(chosen.id);
+  pending.name = s.name;
+  if (!commit(() => {
+   // The score already includes all rainbow stars, so one draw costs exactly ten small stars.
+   s.xp ??= s.score;
+   s.score -= drawCost;
+   (s.poolCards ??= []).push(chosen.id);
+  })) return;
+  saveDraw();
  };
- $('#pool-close').onclick=()=>{if(pending?.phase==='opening')reveal();else dialog.close();};
- dialog.addEventListener('cancel',e=>{if(pending?.phase==='saving')e.preventDefault();});
- dialog.addEventListener('close',()=>{clearTimeout(revealTimer);pending=null;busy=false;renderPool();});
+ $('#pool-close').onclick = () => {
+  if (dialog.dataset.phase === 'opening') reveal();
+  else dialog.close();
+ };
+ dialog.addEventListener('cancel', e => {
+  const phase = dialog.dataset.phase;
+  if (phase === 'saving' || phase === 'opening') e.preventDefault();
+  if (phase === 'opening') reveal();
+ });
+ dialog.addEventListener('close', () => {
+  clearTimeout(revealTimer);
+  pending = null;
+  renderPool();
+ });
 })();

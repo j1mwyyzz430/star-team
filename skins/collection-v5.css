@@ -81,7 +81,7 @@
 .fx-mecha .mecha-card-motion video { object-position: 86% top; }
 .beast-card-motion video { object-position: right top; }
 .mecha-card-motion:has(.is-visible) ~ :is(.art-glint, .v3-foil),
-.mecha-card-motion:not(.beast-card-motion):has(.is-visible) ~ .skin-fx { visibility: hidden; }
+.mecha-card-motion:not(.beast-card-motion, .pool-card-motion):has(.is-visible) ~ .skin-fx { visibility: hidden; }
 .card:has(.mecha-card-motion .is-visible).pop { animation: none; }
 .calm .mecha-card-motion { display: none; }
 @media (prefers-reduced-motion: reduce) {

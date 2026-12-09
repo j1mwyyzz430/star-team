@@ -5,6 +5,7 @@
 
   const grid = document.getElementById('students');
   const wardrobe = document.getElementById('skin-dialog');
+  const poolPreview = document.getElementById('pool-preview');
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const observed = new Set();
   const players = new Map();
@@ -15,7 +16,8 @@
   function animatedSkin(card) {
     if (!card.classList.contains('card-motion-ready')) return null;
     const id = card.querySelector('.skin-fx')?.dataset.skin;
-    return skins.find(k => k.id === id && k.clips?.includes('idle'));
+    const skin = skins.find(k => k.id === id) ?? (typeof poolCatalog === 'undefined' ? null : poolCatalog.get(id));
+    return skin?.clips?.includes('idle') ? skin : null;
   }
 
   function clip(skin, name, loop) {
@@ -35,7 +37,8 @@
     const idle = clip(skin.id, 'idle', true);
     const score = skin.clips.includes('score') ? clip(skin.id, 'score', false) : null;
     const media = document.createElement('div');
-    media.className = skin.series === 'mecha' ? 'mecha-card-motion' : 'mecha-card-motion beast-card-motion';
+    const framing = skin.pool ? 'pool-card-motion' : skin.series !== 'mecha' ? 'beast-card-motion' : '';
+    media.className = 'mecha-card-motion ' + framing;
     media.setAttribute('aria-hidden', 'true');
     media.append(idle);
     if (score) media.append(score);
@@ -100,8 +103,9 @@
   }
 
   function updatePlayback(preferred = []) {
+    const preview = poolPreview?.open ? poolPreview : wardrobe.open ? wardrobe : null;
     const eligible = new Set(document.hidden || motionReduced() ? [] : [...observed].filter(card =>
-      (wardrobe.open ? card.id === 'skin-preview-card' : card.parentElement === grid) && inViewport(card)
+      (!preview || preview.contains(card)) && inViewport(card)
     ));
     const ordered = [...new Set([...preferred, ...players.keys(), ...eligible])];
     const active = new Set(ordered.filter(card => eligible.has(card)).slice(0, maxPlayingCards));
@@ -117,8 +121,9 @@
 
   function refresh() {
     const next = new Set([...grid.children].filter(animatedSkin));
-    const preview = wardrobe.open && wardrobe.querySelector('#skin-preview-card');
-    if (preview && animatedSkin(preview)) next.add(preview);
+    for (const card of document.querySelectorAll('#skin-dialog[open] #skin-preview-card, #pool-preview[open] #pool-preview-card, #winner-card.pool-equipped')) {
+      if (animatedSkin(card)) next.add(card);
+    }
     for (const card of observed) {
       if (next.has(card)) continue;
       observer.unobserve(card);
@@ -176,6 +181,7 @@
   }
 
   wardrobe.addEventListener('close', refresh);
+  poolPreview?.addEventListener('close', refresh);
   document.addEventListener('visibilitychange', () => updatePlayback());
   motionPreference.addEventListener('change', () => updatePlayback());
   document.getElementById('motion').addEventListener('click', () => updatePlayback());

@@ -37,7 +37,8 @@ const cardPools = [
       {
         "id": "jojo-1",
         "name": "空條承太郎・白金之星",
-        "rank": 2
+        "rank": 2,
+        "clips": ["idle"]
       },
       {
         "id": "jojo-2",
@@ -78,7 +79,8 @@ const cardPools = [
       {
         "id": "melody-3",
         "name": "美樂蒂與庫洛米・雙色糖果城",
-        "rank": 2
+        "rank": 2,
+        "clips": ["idle"]
       },
       {
         "id": "melody-4",
@@ -119,7 +121,8 @@ const cardPools = [
       {
         "id": "gojo-5",
         "name": "領域展開・無量空處",
-        "rank": 2
+        "rank": 2,
+        "clips": ["idle"]
       }
     ]
   },
@@ -130,7 +133,8 @@ const cardPools = [
       {
         "id": "chiikawa-1",
         "name": "吉伊卡哇・星星草地",
-        "rank": 0
+        "rank": 2,
+        "clips": ["idle"]
       },
       {
         "id": "chiikawa-2",
@@ -150,7 +154,7 @@ const cardPools = [
       {
         "id": "chiikawa-5",
         "name": "海獺・雪夜草莓",
-        "rank": 2
+        "rank": 0
       }
     ]
   }
