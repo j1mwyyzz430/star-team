@@ -153,11 +153,14 @@ def check(browser, base, viewport, touch=False):
     page.evaluate('Math.random = () => 0')
     page.locator('#pool-draw').click()
     page.locator('#pool-confirm').click()
+    page.locator('#pool-dialog[data-phase="opening"]').wait_for()
+    assert page.locator('#pool-gacha-video').get_attribute('src').endswith('gacha-sssr.mp4')
+    page.wait_for_function('syncError')
+    page.locator('#pool-skip-cinema').click()
     page.locator('#pool-dialog[data-phase="retry"]').wait_for()
     assert backend.state['rosters']['p6'][0]['score'] == 20
     page.locator('#pool-confirm').click()
     page.locator('#pool-dialog[data-phase="opening"]').wait_for()
-    assert page.locator('#pool-gacha-video').get_attribute('src').endswith('gacha-sssr.mp4')
     if touch:
         page.locator('#pool-skip-cinema').click()
     page.locator('#pool-dialog[data-phase="result"]').wait_for()

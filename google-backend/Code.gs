@@ -15,20 +15,64 @@ function login_(password,remember=false){
  if(typeof password!=='string'||hash_(p.getProperty('SALT')+password)!==p.getProperty('PASSWORD_HASH')){c.put('failures',String(n+1),600);throw Error('密碼不正確')}c.remove('failures');const expiry=String(Date.now()+(remember?90*24*3600000:12*3600000));return {token:expiry+'.'+sign_(expiry)};
 }
 function book_(){return SpreadsheetApp.openById(props_().getProperty('SHEET_ID'))}
-function readState_(){const p=props_(),bank=p.getProperty('ACTIVE');if(!bank)throw Error('請先完成設定');const s=book_().getSheetByName(bank);return JSON.parse(s.getRange(1,1,s.getLastRow(),1).getValues().map(r=>String(r[0]).slice(1)).join(''))}
+function cachePutState_(version,text){
+ try{
+  if(text.length>900000)return;
+  const c=CacheService.getScriptCache(),n=Math.ceil(text.length/90000);
+  for(let i=0;i<n;i++)c.put('st_'+version+'_'+i,text.slice(i*90000,(i+1)*90000),21600);
+  c.put('st_'+version+'_n',String(n),21600);
+ }catch(e){}
+}
+function cacheGetState_(version){
+ try{
+  const c=CacheService.getScriptCache(),n=Number(c.get('st_'+version+'_n'));
+  if(!n||n>12)return null;
+  const parts=[];for(let i=0;i<n;i++){const chunk=c.get('st_'+version+'_'+i);if(chunk==null)return null;parts.push(chunk)}
+  return JSON.parse(parts.join(''));
+ }catch(e){return null}
+}
+function stateMeta_(){
+ const p=props_(),v=p.getProperty('STATE_VERSION');
+ if(v!==null&&v!=='')return {version:Number(v),lastOpId:p.getProperty('STATE_OP')||'',schemaVersion:Number(p.getProperty('STATE_SCHEMA')||1)};
+ const s=readState_();
+ p.setProperty('STATE_VERSION',String(s.version));p.setProperty('STATE_OP',String(s.lastOpId||''));p.setProperty('STATE_SCHEMA',String(s.schemaVersion||1));
+ return {version:s.version,lastOpId:s.lastOpId||'',schemaVersion:s.schemaVersion||1};
+}
+function readState_(){
+ const p=props_(),bank=p.getProperty('ACTIVE');if(!bank)throw Error('請先完成設定');
+ const v=p.getProperty('STATE_VERSION');
+ if(v!==null&&v!==''){const cached=cacheGetState_(v);if(cached&&cached.version===Number(v))return cached}
+ const s=book_().getSheetByName(bank),text=s.getRange(1,1,s.getLastRow(),1).getValues().map(r=>String(r[0]).slice(1)).join('');
+ const parsed=JSON.parse(text);cachePutState_(parsed.version,text);return parsed;
+}
 function writeState_(state){
  // Write inactive bank completely before committing pointer; old bank remains rollback copy.
  const p=props_(),name=p.getProperty('ACTIVE')==='_state_A'?'_state_B':'_state_A',b=book_(),s=b.getSheetByName(name)||b.insertSheet(name),text=JSON.stringify(state),chunks=[];for(let i=0;i<text.length;i+=40000)chunks.push([':'+text.slice(i,i+40000)]);
- s.clearContents();if(s.getMaxRows()<chunks.length)s.insertRowsAfter(s.getMaxRows(),chunks.length-s.getMaxRows());s.getRange(1,1,chunks.length,1).setNumberFormat('@').setValues(chunks);SpreadsheetApp.flush();p.setProperty('ACTIVE',name);
+ s.clearContents();if(s.getMaxRows()<chunks.length)s.insertRowsAfter(s.getMaxRows(),chunks.length-s.getMaxRows());s.getRange(1,1,chunks.length,1).setNumberFormat('@').setValues(chunks);SpreadsheetApp.flush();
+ p.setProperty('ACTIVE',name);p.setProperty('STATE_VERSION',String(state.version));p.setProperty('STATE_OP',String(state.lastOpId||''));p.setProperty('STATE_SCHEMA',String(state.schemaVersion||1));
+ cachePutState_(state.version,text);
 }
+function lightState_(meta){return {version:meta.version,lastOpId:meta.lastOpId,schemaVersion:meta.schemaVersion,light:true,capabilities:{classManagement:true,fastSync:true}}}
 function starApi(req){try{
  if(!req||typeof req!=='object')throw Error('請求格式錯誤');if(req.method==='login')return login_(req.password,req.remember===true);if(!authorised_(req.token))return {error:'AUTH'};
  const lock=LockService.getScriptLock();lock.waitLock(25000);try{
- const state=readState_();if(req.method==='getState')return clientState_(state);if(req.method!=='saveState')throw Error('未知操作');const a=req.arg;
- if(!a||typeof a.opId!=='string'||!/^[\w-]{1,80}$/.test(a.opId))throw Error('操作編號錯誤');if(state.lastOpId===a.opId)return clientState_(state);if(state.schemaVersion===2&&a.clientVersion!==2)throw Error('UPDATE_REQUIRED：請重新整理網站，使用最新班別管理版本');if(a.baseVersion!==state.version)throw Error('CONFLICT：另一裝置已更新，請匯出本頁備份再同步');
- validateState_(a);const next={schemaVersion:a.clientVersion===2?2:(state.schemaVersion||1),rosters:a.rosters,extras:a.extras,version:state.version+1,lastOpId:a.opId};writeState_(next);return clientState_(next);
+  const meta=stateMeta_();
+  if(req.method==='getState'){
+   if(req.arg&&Number.isSafeInteger(req.arg.cachedVersion)&&req.arg.cachedVersion===meta.version)return {unchanged:true,version:meta.version,schemaVersion:meta.schemaVersion,capabilities:{classManagement:true,fastSync:true}};
+   return clientState_(readState_());
+  }
+  if(req.method!=='saveState')throw Error('未知操作');
+  const a=req.arg;
+  if(!a||typeof a.opId!=='string'||!/^[\w-]{1,80}$/.test(a.opId))throw Error('操作編號錯誤');
+  if(meta.lastOpId===a.opId)return a.light?lightState_(meta):clientState_(readState_());
+  if(meta.schemaVersion===2&&a.clientVersion!==2)throw Error('UPDATE_REQUIRED：請重新整理網站，使用最新班別管理版本');
+  if(a.baseVersion!==meta.version)throw Error('CONFLICT：另一裝置已更新，請匯出本頁備份再同步');
+  validateState_(a);
+  const next={schemaVersion:a.clientVersion===2?2:(meta.schemaVersion||1),rosters:a.rosters,extras:a.extras,version:meta.version+1,lastOpId:a.opId};
+  writeState_(next);
+  return a.light?lightState_(next):clientState_(next);
  }finally{lock.releaseLock()}
- }catch(e){return {error:String(e.message||e)}}}
+}catch(e){return {error:String(e.message||e)}}}
 function doPost(e){let result;try{if(!e.postData||e.postData.contents.length>16000000)throw Error('資料太大');result=starApi(JSON.parse(e.postData.contents))}catch(err){result={error:String(err.message)}}return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON)}
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('星星小隊 · 課堂計分').addMetaTag('viewport','width=device-width, initial-scale=1')}
 function validateState_(a){
@@ -73,4 +117,4 @@ function validateClassNames(names,lists){
  if(lists)for(const id of Object.keys(lists))if(!legacyClassNames[id]&&!names?.[id])throw Error('班別名稱缺失');
 }
 
-function clientState_(state){return {...state,capabilities:{classManagement:true}}}
+function clientState_(state){return {...state,capabilities:{classManagement:true,fastSync:true}}}

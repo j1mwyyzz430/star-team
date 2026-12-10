@@ -77,3 +77,13 @@ assert.deepEqual(JSON.parse(JSON.stringify(classroomSaved.extras.classroom)),cla
 assert.equal(classroomSaved.extras.receipts[0].smallCost,10);
 assert.equal(classroomSaved.rosters.p6[0].xp,created.rosters.p6[0].xp);
 console.log('PASS: existing backend preserves per-class rates, permanent group members and exact receipt charge without a redeploy or spreadsheet migration.');
+
+// Fast sync protocol: unchanged getState and light saveState avoid redundant payload transfer.
+const unchanged=ctx.starApi({method:'getState',token:classToken,arg:{cachedVersion:classroomSaved.version}});
+assert.equal(unchanged.unchanged,true);assert.equal(unchanged.version,classroomSaved.version);assert.equal(unchanged.rosters,undefined);
+const lightReply=ctx.starApi({method:'saveState',token:classToken,arg:{...classroomState,baseVersion:classroomSaved.version,opId:'light-1',clientVersion:2,light:true}});
+assert.equal(lightReply.light,true);assert.equal(lightReply.version,classroomSaved.version+1);assert.equal(lightReply.rosters,undefined);
+const lightDedup=ctx.starApi({method:'saveState',token:classToken,arg:{...classroomState,baseVersion:classroomSaved.version,opId:'light-1',clientVersion:2,light:true}});
+assert.equal(lightDedup.light,true);assert.equal(lightDedup.version,lightReply.version);
+console.log('PASS: fastSync cachedVersion unchanged check and light saveState reply work with deduplication.');
+

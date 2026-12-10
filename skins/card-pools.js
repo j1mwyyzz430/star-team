@@ -241,8 +241,24 @@
   void whiteout.offsetWidth;
   whiteout.classList.add('flash');
  }
- function reveal(fromCinema = false) {
-  if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+ function showSaveFailure() {
+  stopCinema();
+  dialog.dataset.phase = conflict ? 'error' : 'retry';
+  $('#pool-reward-art').hidden = true;
+  $('#pool-result-rank').hidden = true;
+  $('#pool-title').textContent = pool().name;
+  $('#pool-message').textContent = conflict
+   ? '另一部裝置已更新，請關閉視窗並處理同步提示。'
+   : '暫未儲存成功。重試會儲存同一張卡。';
+  showActions('關閉', conflict ? '' : '重試儲存');
+  $('#pool-close').focus();
+ }
+ function showResult(fromCinema = false) {
+  if (!dialog.open || !pending) return;
+  if (syncError || conflict) {
+   showSaveFailure();
+   return;
+  }
   stopCinema();
   if (fromCinema) triggerWhiteout();
   const {card, name} = pending;
@@ -253,11 +269,15 @@
   $('#pool-result-rank').textContent = poolRanks[card.rank]+(card.clips?' · 動態名片':'');
   $('#pool-result-rank').hidden = false;
   $('#pool-title').textContent = card.name;
-  $('#pool-message').textContent = '已加入'+name+'的收藏。';
+  $('#pool-message').textContent = '已加入'+name+'的收藏'+(dirty||saving?'（背景儲存中…）':'。');
   showActions('完成','立即裝備', canAgain);
   $('#pool-close').focus();
   syncMedia();
   tone(card.rank >= 1 ? 1 : 0);
+ }
+ function reveal(fromCinema = false) {
+  if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+  showResult(fromCinema);
  }
  dialog.style.setProperty('--opening-duration', revealDelay+'ms');
 
@@ -277,23 +297,7 @@
   if (dialog.dataset.phase === 'opening') reveal(true);
  };
 
- async function saveDraw() {
-  dialog.dataset.phase = 'saving';
-  showActions('','');
-  $('#pool-message').textContent = '正在儲存抽卡結果…';
-  clearTimeout(saveTimer);
-  await flush();
-  if (dirty || syncError || conflict) {
-   stopCinema();
-   dialog.dataset.phase = conflict ? 'error' : 'retry';
-   $('#pool-message').textContent = conflict
-    ? '另一部裝置已更新，請關閉視窗並處理同步提示。'
-    : '暫未儲存成功。重試會儲存同一張卡。';
-   showActions('關閉', conflict ? '' : '重試儲存');
-   $('#pool-close').focus();
-   return;
-  }
-
+ function startOpening() {
   const {card} = pending;
   setArt(prize, card);
   dialog.style.setProperty('--reveal', rankColors[card.rank]);
@@ -328,6 +332,20 @@
    revealTimer = setTimeout(reveal, revealDelay);
   }
  }
+
+ async function retrySave() {
+  dialog.dataset.phase = 'saving';
+  showActions('','');
+  $('#pool-message').textContent = '正在重試儲存…';
+  clearTimeout(saveTimer);
+  await flush();
+  if (syncError || conflict) {
+   showSaveFailure();
+   return;
+  }
+  if (dialog.open && pending) startOpening();
+ }
+
  function executeDraw(s) {
   const left = remaining(s);
   if (!s?.present || !canPay(s) || !left.length) {
@@ -336,24 +354,32 @@
   }
   let ticket = Math.random()*left.reduce((sum,c) => sum + weight(c), 0);
   const chosen = left.find(c => (ticket -= weight(c)) < 0) || left.at(-1);
-  pending = {grade, studentId:s.id, index, card:poolCatalog.get(chosen.id), name:s.name};
+  const drawRecord = {grade, studentId:s.id, index, card:poolCatalog.get(chosen.id), name:s.name};
+  pending = drawRecord;
   $('#pool-reward-art').hidden = true;
   $('#pool-result-rank').hidden = true;
   $('#pool-title').textContent = pool().name;
-  // Preload the matched rank clip while the cloud save completes for instant tactile playback.
-  if (!motionReduced() && gachaVideo) {
-   const clipSrc = gachaClips[chosen.rank] || gachaClips[0];
-   gachaVideo.src = clipSrc;
-   gachaVideo.preload = 'auto';
-   gachaVideo.load();
-  }
   if (!commit(() => {
    // The score already includes all rainbow stars, so one draw costs exactly ten small stars.
    s.xp ??= s.score;
    s.score -= drawCost;
    (s.poolCards ??= []).push(chosen.id);
   })) return;
-  saveDraw();
+  // Save in parallel while the fullscreen reveal plays immediately inside this user gesture.
+  clearTimeout(saveTimer);
+  const saveP = flush();
+  startOpening();
+  saveP.then(() => {
+   if (!dialog.open || pending !== drawRecord) return;
+   if (syncError || conflict) {
+    if (dialog.dataset.phase === 'result') showSaveFailure();
+   } else if (dialog.dataset.phase === 'result') {
+    $('#pool-message').textContent = '已加入'+drawRecord.name+'的收藏。';
+    const cur = student();
+    const againBtn = $('#pool-again');
+    if (againBtn) againBtn.hidden = !(cur?.present && canPay(cur) && remaining(cur).length > 0 && loaded && !conflict && !syncError);
+   }
+  });
  }
  $('#pool-confirm').onclick = () => {
   if (!dialog.open || !pending) return;
@@ -365,7 +391,7 @@
    return;
   }
   if (phase === 'retry') {
-   saveDraw();
+   retrySave();
    return;
   }
   if (phase !== 'confirm' || !rewardReady()) return;
