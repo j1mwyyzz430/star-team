@@ -3,7 +3,14 @@
 const awakeningOverlay=$('#collection-overlay');
 const awakeningDurations={small:2100,big:3200,rainbow:4400,wheel:2800};
 let awakeningFallback=null;
-function awakeningAsset(k){return k?.art!==undefined?'./skins/scene-original/'+k.id+'.webp':''}
+function awakeningAsset(k){return k?.pool?k.artwork:(k?.art!==undefined?'./skins/scene-original/'+k.id+'.webp':'')}
+function awakeningUltimateVideo(k){return k?.clips?.includes('ultimate')?'./skins/motion/'+k.id+'-ultimate.mp4':''}
+function awakeningTierTag(k){
+ if(!k)return 'AWAKENING';
+ if(k.pool&&typeof poolRanks!=='undefined')return poolRanks[k.rank]||'CARD';
+ if(k.series==='mecha')return '星核機甲';
+ return 'T'+k.tier+' 神獸';
+}
 function awakeningMembers(s,participants,preview){
  const seen=new Set();return (participants?.length?participants:[s]).filter(p=>{
   if(seen.has(p.id)||(!preview&&!collectionCanPlay(p)))return false;seen.add(p.id);return true;
@@ -12,10 +19,22 @@ function awakeningMembers(s,participants,preview){
 function awakeningArt(k,cls='awakening-art'){
  const src=awakeningAsset(k);return src?'<img class="'+cls+'" src="'+src+'" alt="" decoding="async">':'';
 }
-function awakeningFace(s){return '<div class="awakening-face"><span class="awakening-orbit"></span>'+avatar(s)+'</div>'}
+function awakeningFace(s){return '<div class="awakening-face"><span class="awakening-face-glow" aria-hidden="true"></span><span class="awakening-orbit" aria-hidden="true"></span>'+avatar(s)+'</div>'}
 function awakeningCaption(kind){return kind==='small'?'＋1 ★':kind==='big'?'大星星 GET！':kind==='rainbow'?'彩色星星 GET！':'幸運之星！'}
+function awakeningCrownSvg(){
+ return '<svg class="awakening-crown" viewBox="0 0 280 118" aria-hidden="true"><defs>'
+  +'<linearGradient id="awk-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffbe6"/><stop offset="45%" stop-color="#ffd976"/><stop offset="100%" stop-color="#c98524"/></linearGradient>'
+  +'<linearGradient id="awk-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#a6f2ff"/><stop offset="100%" stop-color="#e39eff"/></linearGradient>'
+  +'</defs>'
+  +'<path d="M18 42 74 72 108 26 140 6 172 26 206 72 262 42 234 94 46 94Z" fill="url(#awk-gold)" stroke="#fff9df" stroke-width="2.5" stroke-linejoin="round"/>'
+  +'<path d="M46 94 64 68 108 78 140 30 172 78 216 68 234 94Z" fill="#fff7d633"/>'
+  +'<rect x="44" y="99" width="192" height="8" rx="4" fill="url(#awk-gold)" stroke="#fff7d6" stroke-width="1.5"/>'
+  +'<polygon points="140,34 154,58 140,80 126,58" fill="url(#awk-gem)" stroke="#ffffff" stroke-width="2"/>'
+  +'<circle cx="18" cy="40" r="6" fill="#fffbe6"/><circle cx="262" cy="40" r="6" fill="#fffbe6"/><circle cx="140" cy="8" r="7" fill="#ffffff"/>'
+  +'</svg>';
+}
 function awakeningOpenLayer(){
- // Popovers stay above wardrobe dialogs and below no other page content.
+ // Popovers stay above wardrobe dialogs and fill 100vw x 100dvh edge-to-edge.
  awakeningOverlay.setAttribute('popover','manual');document.body.append(awakeningOverlay);
  let opened=false;if(awakeningOverlay.showPopover)try{awakeningOverlay.showPopover();opened=true}catch{}
  if(!opened){
@@ -27,6 +46,7 @@ function awakeningOpenLayer(){
 collectionEnd=function(){
  const prior=collectionScene;collectionScene=null;
  if(collectionRaf)cancelAnimationFrame(collectionRaf);collectionRaf=0;
+ awakeningOverlay.querySelectorAll('video').forEach(v=>{v.pause();if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}});
  awakeningOverlay.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
  if(awakeningOverlay.hidePopover)try{awakeningOverlay.hidePopover()}catch{}
  if(awakeningFallback?.open)awakeningFallback.close();
@@ -47,7 +67,7 @@ collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=
  collectionEnd();
  const perPage=innerHeight>innerWidth?4:6,pageDuration=awakeningDurations[kind]||2800;
  const count=Math.ceil(members.length/perPage),duration=pageDuration*count;
- collectionScene={s:{...s},k,kind,stage:preview?stage:collectionStage(s),preview,names:members.map(p=>p.name),participants:members,perPage,pageDuration,start:now,duration,pulses:[],page:-1,returnFocus:document.activeElement,followup};
+ collectionScene={s:{...s},k,kind,stage:preview?stage:collectionStage(s),preview,names:members.map(p=>p.name),participants:members,perPage,pageDuration,start:now,duration,pulses:[],page:-1,returnFocus:document.activeElement,followup,videoMode:false};
  awakeningOverlay.hidden=false;awakeningOverlay.setAttribute('aria-hidden','false');
  awakeningOpenLayer();awakeningRenderAt(collectionScene,0);
  collectionRaf=requestAnimationFrame(collectionTick);
@@ -55,10 +75,12 @@ collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=
 function awakeningMount(scene,page){
  const group=scene.participants.length>1,members=scene.participants.slice(page*scene.perPage,(page+1)*scene.perPage);
  const k=skinOf(members[0])||scene.k,kind=scene.kind;
+ const ultimateSrc=!group&&kind!=='small'?awakeningUltimateVideo(k):'';
+ scene.videoMode=!!ultimateSrc;
  const showCaption=scene.preview||kind==='small'||kind==='wheel';
- awakeningOverlay.className='collection-overlay awakening-overlay awakening-'+kind+(group?' awakening-group':'')+(scene.stage>=3?' awakening-ultimate':'');
+ awakeningOverlay.className='collection-overlay awakening-overlay awakening-'+kind+(group?' awakening-group':'')+(scene.stage>=3?' awakening-ultimate':'')+(ultimateSrc?' awakening-has-video':'');
  awakeningOverlay.style.cssText='--scene-color:'+k.color+';--scene-dark:'+k.dark+';--awakening-duration:'+scene.pageDuration+'ms';
- const label=kind==='small'?'星光登場':kind==='big'?'神獸召喚':kind==='rainbow'?(scene.stage>=3?'星冠覺醒':'彩星綻放'):'幸運降臨';
+ const label=kind==='small'?'星光登場':kind==='big'?(k.pool?'角色覺醒':'神獸召喚'):kind==='rainbow'?(scene.stage>=3?'終極覺醒':'彩星綻放'):'幸運降臨';
  let content;
  if(group){
   const cols=members.length<=2?members.length:members.length<=4?2:3,rows=Math.ceil(members.length/cols);
@@ -67,11 +89,40 @@ function awakeningMount(scene,page){
   }).join('')+'</div>';
   if(showCaption)content+='<div class="awakening-copy awakening-team-copy"><span class="awakening-eyebrow">'+scene.participants.length+' 位同學 · '+label+'</span><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':'一起努力，一起閃耀')+'</small></div>';
  }else{
-  content='<div class="awakening-hero">'+awakeningFace(members[0])+'<svg class="awakening-crown" viewBox="0 0 260 100" aria-hidden="true"><path d="M20 25 75 57 130 6 185 57 240 25 222 84 38 84Z"/><path d="M38 94H222"/></svg></div>';
+  content='<div class="awakening-hero">'+awakeningFace(members[0])+awakeningCrownSvg()+'</div>';
   if(showCaption)content+='<div class="awakening-copy"><span class="awakening-eyebrow">'+(scene.preview?'專屬演出預覽 · ':'')+label+'</span><strong class="awakening-name">'+esc(members[0].name)+'</strong><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':esc(k.name))+'</small></div>';
  }
- $('#collection-scene').innerHTML='<div class="awakening-world">'+awakeningArt(k)+'<div class="awakening-world-shade"></div></div><div class="awakening-aura"></div><div class="awakening-summon-star" aria-hidden="true">✦</div>'+content+'<div class="awakening-topline"><span>'+esc(k.name)+'</span><span>'+(group?'第 '+(page+1)+' / '+Math.ceil(scene.participants.length/scene.perPage)+' 幕':'LV.'+levelOf(members[0]).level+' · AWAKENING')+'</span></div><button type="button" id="awakening-close" aria-label="略過演出">略過 ×</button><div class="awakening-progress"><i></i></div>';
+ const videoLayer=ultimateSrc?'<div class="awakening-video-wrap"><video class="awakening-ultimate-video" src="'+ultimateSrc+'" playsinline preload="auto"></video><div class="awakening-video-vignette"></div></div>':'';
+ const metaText=group?'第 '+(page+1)+' / '+Math.ceil(scene.participants.length/scene.perPage)+' 幕':'LV.'+levelOf(members[0]).level+' · '+(k.pool&&k.rank===2?'ULTIMATE':'AWAKENING');
+ $('#collection-scene').innerHTML='<div class="awakening-world">'+awakeningArt(k)+'<div class="awakening-world-shade"></div></div>'+videoLayer+'<div class="awakening-aura"></div><div class="awakening-slash"></div><div class="awakening-cinema-bars"></div><div class="awakening-summon-star" aria-hidden="true">✦</div>'+content+'<div class="awakening-topline"><span class="awakening-hud-pill"><b class="awakening-hud-tier">'+esc(awakeningTierTag(k))+'</b>'+esc(k.name)+'</span><span class="awakening-hud-meta">'+metaText+'</span></div><button type="button" id="awakening-close" aria-label="略過演出">略過 ×</button><div class="awakening-progress"><i></i></div>';
  $('#awakening-close').onclick=()=>collectionEnd();
+ if(ultimateSrc){
+  const vid=awakeningOverlay.querySelector('.awakening-ultimate-video');
+  if(vid){
+   vid.muted=typeof audioEnabled!=='undefined'?!audioEnabled:false;
+   vid.addEventListener('loadedmetadata',()=>{
+    if(collectionScene===scene&&Number.isFinite(vid.duration)&&vid.duration>0){
+     scene.pageDuration=Math.max(1500,Math.min(10000,Math.ceil(vid.duration*1000)+250));
+     scene.duration=scene.pageDuration;
+    }
+   },{once:true});
+   vid.addEventListener('ended',()=>{
+    if(collectionScene===scene){
+     const next=scene.followup;collectionEnd();
+     if(next)collectionPlay(next.members[0],next.kind,{participants:next.members});
+    }
+   },{once:true});
+   vid.addEventListener('error',()=>{
+    if(collectionScene===scene){scene.videoMode=false;awakeningOverlay.classList.remove('awakening-has-video');vid.closest('.awakening-video-wrap')?.remove()}
+   },{once:true});
+   vid.play().catch(()=>{
+    if(collectionScene!==scene)return;
+    vid.muted=true;return vid.play();
+   }).catch(()=>{
+    if(collectionScene===scene){scene.videoMode=false;awakeningOverlay.classList.remove('awakening-has-video');vid.closest('.awakening-video-wrap')?.remove()}
+   });
+  }
+ }
  // Broken local portraits/art must not leave a broken-image icon over the ceremony.
  awakeningOverlay.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{
   if(img.classList.contains('avatar')){const fallback=document.createElement('span');fallback.className='avatar';fallback.textContent=[...img.alt][0]||'★';img.replaceWith(fallback)}else img.remove();
@@ -89,7 +140,7 @@ function awakeningRenderAt(scene,elapsed){
  if(!w||!h)return;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
  const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
- awakeningDraw(c,scene,w,h,local/1000,p,elapsed);
+ if(!scene.videoMode)awakeningDraw(c,scene,w,h,local/1000,p,elapsed);
 }
 collectionTick=function(now){
  const scene=collectionScene;if(!scene)return;
@@ -106,51 +157,124 @@ collectionTick=function(now){
 function awakeningSeed(i){const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function awakeningStar(c,x,y,r,color,rotation=0){
  c.save();c.translate(x,y);c.rotate(rotation);c.fillStyle=color;c.beginPath();
- for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.44:r;i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill();c.restore();
+ for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2?r*.24:r;i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill();c.restore();
+}
+function awakeningLightning(c,x1,y1,x2,y2,seedVal,color,alpha,width=2){
+ c.save();c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=12;c.lineWidth=width;c.globalAlpha=alpha;
+ c.beginPath();c.moveTo(x1,y1);
+ const steps=6;
+ for(let s=1;s<steps;s++){
+  const f=s/steps,jitter=(awakeningSeed(seedVal+s*17)-.5)*28;
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+  c.lineTo(x1+dx*f+(-dy/len)*jitter,y1+dy*f+(dx/len)*jitter);
+ }
+ c.lineTo(x2,y2);c.stroke();c.restore();
 }
 function awakeningDraw(c,scene,w,h,t,p,elapsed){
  const rainbow=scene.kind==='rainbow',big=scene.kind==='big'||scene.kind==='wheel',group=scene.participants.length>1;
  const color=(skinOf(scene.participants[scene.page*scene.perPage])||scene.k).color;
- const portrait=h>w,short=Math.min(w,h),cx=group?w*.5:scene.kind==='small'&&!portrait?w*.27:w*.5,cy=group?h*.45:portrait?h*.35:h*.40;
- c.save();c.globalCompositeOperation='screen';c.globalAlpha=Math.max(0,Math.min(1,p*6,(1-p)*5));
- // Three different trajectories: streaming sparks, expanding shockwave, orbital fireworks.
+ const portrait=h>w,short=Math.min(w,h),cx=group?w*.5:scene.kind==='small'&&!portrait?w*.27:w*.5,cy=group?h*.45:portrait?h*.38:h*.42;
+ const fade=Math.max(0,Math.min(1,p*6,(1-p)*5));
+ c.save();c.globalCompositeOperation='lighter';
+
+ // 1. Impact flash + high-speed anime speedlines for Big / Wheel / Rainbow
+ if((big||rainbow)&&!group){
+  const impact=Math.max(0,1-t/.55);
+  if(impact>0){
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,short*.75);
+   g.addColorStop(0,'rgba(255,255,255,'+(impact*.65)+')');
+   g.addColorStop(.35,color);
+   g.addColorStop(1,'transparent');
+   c.globalAlpha=impact*.85;c.fillStyle=g;c.fillRect(0,0,w,h);
+  }
+  // Anime radial speedlines around the perimeter
+  const rayCount=rainbow?44:34;
+  for(let i=0;i<rayCount;i++){
+   const ang=(i/rayCount)*Math.PI*2+awakeningSeed(i+5)*.08;
+   const pulse=(t*1.6+awakeningSeed(i+19))%1;
+   const r1=short*(.26+awakeningSeed(i+31)*.18+pulse*.12),r2=Math.hypot(w,h)*.72;
+   c.globalAlpha=fade*(.12+Math.sin(pulse*Math.PI)*.28);
+   c.strokeStyle=rainbow?'hsl('+((i*24+t*90)%360)+' 95% 78%)':(i%3?color:'#fff4d2');
+   c.lineWidth=1+awakeningSeed(i+7)*2.4;
+   c.beginPath();c.moveTo(cx+Math.cos(ang)*r1,cy+Math.sin(ang)*r1);c.lineTo(cx+Math.cos(ang)*r2,cy+Math.sin(ang)*r2);c.stroke();
+  }
+ }
+
  if(!big&&!rainbow){
-  for(let i=0;i<52;i++){
-   const q=(t*.28+awakeningSeed(i))%1,x=w*(q*1.3-.15),y=h*(.12+awakeningSeed(i+75)*.78)-Math.sin(q*Math.PI)*h*.12;
-   c.globalAlpha=Math.sin(q*Math.PI)*.65;c.strokeStyle=i%4?color:'#fff3d2';c.lineWidth=i%3===0?2:1;
-   c.beginPath();c.moveTo(x-18,y+6);c.lineTo(x,y);c.stroke();if(i%7===0)awakeningStar(c,x,y,4,color,t*.3);
+  for(let i=0;i<56;i++){
+   const q=(t*.34+awakeningSeed(i))%1,x=w*(q*1.35-.18),y=h*(.1+awakeningSeed(i+75)*.8)-Math.sin(q*Math.PI)*h*.1;
+   c.globalAlpha=fade*Math.sin(q*Math.PI)*.75;c.strokeStyle=i%4?color:'#fff6da';c.lineWidth=i%3===0?2.5:1.2;
+   c.beginPath();c.moveTo(x-26,y+8);c.lineTo(x,y);c.stroke();if(i%6===0)awakeningStar(c,x,y,5.5,color,t*.6);
   }
  }else if(big){
+  // Double luminous shockwaves with neon bloom
   for(let j=0;j<3;j++){
-   const q=Math.max(0,Math.min(1,(t-.22-j*.16)/1.15));if(q<=0||q>=1)continue;
-   const radius=short*(.13+q*.85);c.globalAlpha=(1-q)*.75;c.strokeStyle=j%2?'#fff0b3':color;c.lineWidth=(1-q)*8+1;c.beginPath();c.ellipse(cx,cy,radius,radius*.7,0,0,Math.PI*2);c.stroke();
+   const q=Math.max(0,Math.min(1,(t-.08-j*.16)/1.05));if(q<=0||q>=1)continue;
+   const ease=1-(1-q)**3,radius=short*(.15+ease*.85);
+   c.save();c.globalAlpha=(1-q)*.85;c.strokeStyle=j===1?'#fff7d6':color;c.shadowColor=color;c.shadowBlur=18;c.lineWidth=(1-q)*9+1.5;
+   c.beginPath();c.ellipse(cx,cy,radius,radius*.76,0,0,Math.PI*2);c.stroke();c.restore();
   }
-  for(let i=0;i<70;i++){
-   const angle=awakeningSeed(i)*Math.PI*2,q=Math.max(0,t-.35),speed=100+awakeningSeed(i+90)*330;
-   c.globalAlpha=Math.max(0,1-q/2.5)*.7;const x=cx+Math.cos(angle)*(short*.19+q*speed),y=cy+Math.sin(angle)*(short*.19+q*speed*.65);
-   awakeningStar(c,x,y,2+awakeningSeed(i+40)*5,i%3?color:'#fff0b4',angle+t);
+  // Crackling energy arcs around portrait core
+  if(!group){
+   const arcStep=Math.floor(t*14);
+   for(let a=0;a<6;a++){
+    const ang=awakeningSeed(a+arcStep*11)*Math.PI*2,r0=short*.18,r1=short*(.27+awakeningSeed(a+arcStep*5)*.14);
+    awakeningLightning(c,cx+Math.cos(ang)*r0,cy+Math.sin(ang)*r0,cx+Math.cos(ang+.28)*r1,cy+Math.sin(ang+.28)*r1,arcStep*23+a,a%2?'#fff8dc':color,fade*.7,1.8);
+   }
+  }
+  // High-velocity diamond shards & sparks with motion trails
+  for(let i=0;i<76;i++){
+   const angle=awakeningSeed(i)*Math.PI*2,q=Math.max(0,t-.12),speed=130+awakeningSeed(i+90)*380;
+   const dist=short*.16+q*speed,x=cx+Math.cos(angle)*dist,y=cy+Math.sin(angle)*dist*.72;
+   const alpha=Math.max(0,1-q/2.4)*fade*.85;
+   c.globalAlpha=alpha*.45;c.strokeStyle=i%3?color:'#fff6d1';c.lineWidth=1.8;
+   c.beginPath();c.moveTo(x-Math.cos(angle)*18,y-Math.sin(angle)*13);c.lineTo(x,y);c.stroke();
+   c.globalAlpha=alpha;awakeningStar(c,x,y,3+awakeningSeed(i+40)*6.5,i%3?color:'#fff8d6',angle+t*1.8);
   }
  }else{
-  for(let j=0;j<3;j++){
-   c.save();c.translate(cx,cy);c.rotate(t*(j%2?-.25:.18)+j*.75);c.scale(1.55,.6+j*.13);c.globalAlpha=.32;c.strokeStyle=['#ffd477','#c7a0ff','#7fe7ff'][j];c.lineWidth=2;c.beginPath();c.arc(0,0,short*(.26+j*.055),0,Math.PI*2);c.stroke();c.restore();
+  // Rainbow Overdrive: prismatic shockwave + orbiting luminous constellation rings + crystal bursts
+  for(let j=0;j<2;j++){
+   const q=Math.max(0,Math.min(1,(t-.06-j*.22)/1.15));if(q<=0||q>=1)continue;
+   const radius=short*(.16+(1-(1-q)**3)*.95);
+   c.save();c.globalAlpha=(1-q)*.85;c.strokeStyle=j?'#8ff0ff':'#ffd4ff';c.shadowColor='#d69bff';c.shadowBlur=22;c.lineWidth=(1-q)*10+1.5;
+   c.beginPath();c.ellipse(cx,cy,radius,radius*.72,0,0,Math.PI*2);c.stroke();c.restore();
   }
-  const power=scene.stage>=3?1:.6;
+  for(let j=0;j<3;j++){
+   c.save();c.translate(cx,cy);c.rotate(t*(j%2?-.42:.34)+j*.9);c.scale(1.58,.54+j*.14);
+   c.globalAlpha=fade*.5;c.strokeStyle=['#ffe084','#d49cff','#7aefff'][j];c.shadowColor=c.strokeStyle;c.shadowBlur=14;c.lineWidth=2.5;
+   c.beginPath();c.arc(0,0,short*(.25+j*.06),0,Math.PI*2);c.stroke();
+   const nx=Math.cos(t*2.4+j)*short*(.25+j*.06),ny=Math.sin(t*2.4+j)*short*(.25+j*.06);
+   awakeningStar(c,nx,ny,7,'#ffffff',t*2);
+   c.restore();
+  }
+  if(!group){
+   const arcStep=Math.floor(t*15);
+   for(let a=0;a<7;a++){
+    const ang=awakeningSeed(a+arcStep*13)*Math.PI*2,r0=short*.19,r1=short*(.3+awakeningSeed(a+arcStep*7)*.16);
+    awakeningLightning(c,cx+Math.cos(ang)*r0,cy+Math.sin(ang)*r0,cx+Math.cos(ang+.3)*r1,cy+Math.sin(ang+.3)*r1,arcStep*19+a,'hsl('+((a*52+t*140)%360)+' 95% 80%)',fade*.72,2);
+   }
+  }
+  const power=scene.stage>=3?1:.65;
   for(let burst=0;burst<4;burst++){
-   const age=t-(.35+burst*.36);if(age<0||age>2.8)continue;
-   const bx=w*(burst%2?.86:.14),by=h*(burst<2?.25:.65);
-   for(let i=0;i<30*power;i++){
-    const angle=i/30*Math.PI*2,speed=(55+awakeningSeed(i+burst*70)*170)*power;
-    const x=bx+Math.cos(angle)*age*speed,y=by+Math.sin(angle)*age*speed+age*age*25;
-    c.globalAlpha=Math.max(0,1-age/2.8)*.75;awakeningStar(c,x,y,2+awakeningSeed(i+22)*4,'hsl('+(i*31+burst*70)+' 95% 78%)',age+i);
+   const age=t-(.18+burst*.34);if(age<0||age>2.9)continue;
+   const bx=w*(burst%2?.84:.16),by=h*(burst<2?.24:.66);
+   for(let i=0;i<34*power;i++){
+    const angle=i/34*Math.PI*2,speed=(75+awakeningSeed(i+burst*70)*210)*power;
+    const x=bx+Math.cos(angle)*age*speed,y=by+Math.sin(angle)*age*speed+age*age*24;
+    const hue=(i*28+burst*75+t*60)%360,alpha=Math.max(0,1-age/2.9)*fade*.85;
+    c.globalAlpha=alpha*.45;c.strokeStyle='hsl('+hue+' 95% 80%)';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(x-Math.cos(angle)*14,y-Math.sin(angle)*14);c.lineTo(x,y);c.stroke();
+    c.globalAlpha=alpha;awakeningStar(c,x,y,2.8+awakeningSeed(i+22)*5,'hsl('+hue+' 95% 82%)',age*2+i);
    }
   }
  }
- // A quiet moving dust field links all characters without pasted flame sprites.
- for(let i=0;i<30;i++){
-  const x=awakeningSeed(i+710)*w,y=((awakeningSeed(i+190)+t*.025)%1)*h;
-  c.globalAlpha=.12+.23*(.5+.5*Math.sin(t*1.8+i));c.fillStyle=i%3?color:'#fff';c.beginPath();c.arc(x,y,1+awakeningSeed(i+44)*2,0,Math.PI*2);c.fill();
+ // Rising radiant embers / stardust field
+ for(let i=0;i<40;i++){
+  const x=awakeningSeed(i+710)*w,y=((awakeningSeed(i+190)-t*.06)%1+1)%1*h;
+  c.globalAlpha=fade*(.18+.35*(.5+.5*Math.sin(t*2.6+i)));c.fillStyle=i%3?color:'#fff9e2';
+  c.beginPath();c.arc(x,y,1.2+awakeningSeed(i+44)*2.4,0,Math.PI*2);c.fill();
  }
- for(const pulse of scene.pulses){const q=(scene.start+elapsed-pulse.at)/750;if(q<0||q>1)continue;c.globalAlpha=(1-q)*.5;c.strokeStyle=pulse.color;c.lineWidth=4;c.beginPath();c.arc(cx,cy,q*Math.max(w,h)*.8,0,Math.PI*2);c.stroke()}
+ for(const pulse of scene.pulses){const q=(scene.start+elapsed-pulse.at)/750;if(q<0||q>1)continue;c.globalAlpha=(1-q)*.6;c.strokeStyle=pulse.color;c.lineWidth=4.5;c.beginPath();c.arc(cx,cy,q*Math.max(w,h)*.8,0,Math.PI*2);c.stroke()}
  c.restore();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&collectionScene){e.preventDefault();collectionEnd()}});

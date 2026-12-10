@@ -1,88 +1,302 @@
-/* A full-viewport stage; the collectible art is the world, not a picture in a box. */
-#collection-overlay.awakening-overlay{overflow:hidden;pointer-events:auto;isolation:isolate;color:#fff8e9;touch-action:manipulation}
+/* True edge-to-edge full-viewport anime cut-in stage (resets browser popover defaults). */
+#collection-overlay.awakening-overlay{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  max-width:none;
+  height:100dvh;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:#040612;
+  overflow:hidden;
+  pointer-events:auto;
+  isolation:isolate;
+  color:#fff8e9;
+  touch-action:manipulation;
+}
+#collection-overlay.awakening-overlay::backdrop{background:#02040d}
 #collection-overlay.awakening-overlay[hidden]{display:none!important}
-#collection-overlay #collection-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.awakening-world,.awakening-world-shade,.awakening-aura{position:absolute;inset:0;pointer-events:none}
-.awakening-world{z-index:0;background:radial-gradient(ellipse at 75% 40%,var(--scene-color),var(--scene-dark) 75%);overflow:hidden}
-.awakening-art{display:block;width:100%;height:100%;object-fit:cover;object-position:70% 50%;transform-origin:70% 40%;animation:awakeningWorld var(--awakening-duration) cubic-bezier(.15,.7,.2,1) both}
-.awakening-world-shade{background:linear-gradient(90deg,#030817bb,transparent 68%),linear-gradient(0deg,#030817dc,transparent 57%)}
-.awakening-aura{z-index:1;opacity:.55;background:radial-gradient(ellipse at 27% 44%,color-mix(in srgb,var(--scene-color) 45%,transparent),transparent 52%);animation:awakeningAura var(--awakening-duration) ease-out both}
-.awakening-topline{position:absolute;z-index:8;top:max(22px,env(safe-area-inset-top));left:max(28px,env(safe-area-inset-left));right:150px;display:flex;justify-content:space-between;gap:20px;font-size:12px;letter-spacing:.17em;font-weight:750;text-shadow:0 2px 8px #000;color:#fff4ceba}
-#awakening-close{pointer-events:auto;position:absolute;z-index:12;top:max(14px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));border:1px solid #fff5;background:#11192c99;color:#fff;border-radius:999px;min-height:44px;padding:8px 18px;backdrop-filter:blur(8px);font-size:15px}
-.awakening-hero{position:absolute;z-index:6;left:27%;top:42%;width:min(40vmin,370px);aspect-ratio:1;transform:translate(-50%,-50%)}
-#collection-overlay .awakening-face{position:relative;aspect-ratio:1;width:100%;isolation:isolate;animation:awakeningArrival var(--awakening-duration) cubic-bezier(.16,.8,.22,1) both}
-#collection-overlay .awakening-face>.avatar{display:grid;width:100%;height:100%;min-width:0;margin:0;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border:7px solid #fff7db;border-radius:50%;font-size:clamp(64px,12vmin,150px);background:#192b46;color:white;box-shadow:0 0 0 2px var(--member-color,var(--scene-color)),0 0 50px color-mix(in srgb,var(--member-color,var(--scene-color)) 55%,transparent),0 18px 60px #0008}
-.awakening-orbit{position:absolute;inset:-20px;z-index:-1;border:2px solid var(--member-color,var(--scene-color));border-left-color:transparent;border-right-color:#fff7db;box-shadow:0 0 20px color-mix(in srgb,var(--member-color,var(--scene-color)) 25%,transparent);border-radius:50%;animation:awakeningOrbit 5s linear infinite}
-.awakening-orbit:after{content:'';position:absolute;inset:-10px;border:1px dashed #fff7db88;border-radius:50%}
-.awakening-copy{position:absolute;z-index:7;left:7%;bottom:12%;width:42%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;text-shadow:0 3px 12px #000,0 0 35px #000b;animation:awakeningWords var(--awakening-duration) ease-out both}
-.awakening-eyebrow{color:var(--scene-color);font-size:clamp(12px,1.5vmin,20px);font-weight:850;letter-spacing:.26em}
-.awakening-name{font-size:clamp(26px,4.7vmin,54px);font-weight:850;line-height:1.15;overflow-wrap:anywhere;max-width:100%}
-.awakening-title{font-size:clamp(38px,7.5vmin,90px);font-weight:950;letter-spacing:.015em;line-height:1.15;color:#ffedb1;overflow-wrap:anywhere;max-width:100%}
-.awakening-copy small{font-size:clamp(12px,1.65vmin,19px);color:#fff4d4cc;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
-.awakening-summon-star{display:none;position:absolute;z-index:2;left:50%;top:40%;transform:translate(-50%,-50%);font-size:78vmin;color:#ffe5a0;text-shadow:0 0 50px var(--scene-color);line-height:1;opacity:.25;pointer-events:none;animation:awakeningStarBloom var(--awakening-duration) ease-out both}
-.awakening-crown{display:none;position:absolute;left:14%;top:-27%;width:72%;height:32%;overflow:visible;fill:#ffe5a0;stroke:#fff6d9;stroke-width:3;filter:drop-shadow(0 0 16px #ffca62);animation:awakeningCrown var(--awakening-duration) ease-out both}
-.awakening-progress{position:absolute;bottom:0;left:0;right:0;height:3px;z-index:10;background:#fff1;pointer-events:none}
-.awakening-progress i{display:block;width:100%;height:100%;background:var(--scene-color);box-shadow:0 0 12px var(--scene-color);transform-origin:left}
-/* Summoning: centered portrait, a star expands behind it and the arena opens out. */
-.awakening-big .awakening-hero,.awakening-wheel .awakening-hero{left:50%;top:39%;width:min(36vmin,330px)}
-.awakening-big .awakening-copy,.awakening-wheel .awakening-copy{left:10%;width:80%;bottom:10%}
+#collection-overlay #collection-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+
+/* Full-bleed world artwork + dramatic anime spotlight */
+.awakening-world,.awakening-world-shade,.awakening-aura,.awakening-slash,.awakening-cinema-bars{position:absolute;inset:0;pointer-events:none}
+.awakening-world{z-index:0;background:radial-gradient(ellipse at 68% 42%,color-mix(in srgb,var(--scene-color) 42%,#15122b),#040611 76%);overflow:hidden}
+.awakening-art{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:72% 42%;
+  transform-origin:68% 42%;
+  filter:contrast(1.08) saturate(1.16);
+  animation:awakeningWorld var(--awakening-duration) cubic-bezier(.14,.74,.2,1) both;
+}
+.awakening-world-shade{
+  background:
+    radial-gradient(ellipse 68% 68% at 50% 42%,transparent 18%,#0305118c 78%,#02040cd9 100%),
+    linear-gradient(180deg,#030512a8 0%,transparent 22%,transparent 62%,#030512e6 100%);
+}
+.awakening-aura{
+  z-index:1;
+  opacity:.72;
+  mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--scene-color) 55%,transparent),transparent 58%);
+  animation:awakeningAura var(--awakening-duration) ease-out both;
+}
+/* Diagonal razor energy slash on impact */
+.awakening-slash{
+  z-index:3;
+  opacity:0;
+  mix-blend-mode:screen;
+  background:linear-gradient(
+    -20deg,
+    transparent 44%,
+    color-mix(in srgb,var(--scene-color) 75%,transparent) 48.2%,
+    #ffffff 50%,
+    color-mix(in srgb,var(--scene-color) 75%,transparent) 51.8%,
+    transparent 56%
+  );
+  animation:awakeningSlash var(--awakening-duration) cubic-bezier(.12,.85,.2,1) both;
+}
+/* Subtle top & bottom cinema edge lines */
+.awakening-cinema-bars::before,.awakening-cinema-bars::after{
+  content:'';position:absolute;left:0;right:0;height:2px;z-index:7;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--scene-color) 75%,#fff) 30%,#fff6dc 50%,color-mix(in srgb,var(--scene-color) 75%,#fff) 70%,transparent);
+  opacity:.55;
+}
+.awakening-cinema-bars::before{top:0}
+.awakening-cinema-bars::after{bottom:3px}
+
+/* Fullscreen SSSR ultimate battle video */
+.awakening-video-wrap{position:absolute;inset:0;z-index:2;background:#000;overflow:hidden}
+.awakening-ultimate-video{display:block;width:100%;height:100%;object-fit:cover}
+.awakening-video-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#04061188 0%,transparent 22%,transparent 72%,#040611cc 100%);
+}
+.awakening-has-video .awakening-hero{
+  left:auto;right:auto;top:auto;
+  left:max(28px,env(safe-area-inset-left));
+  bottom:max(24px,env(safe-area-inset-bottom));
+  width:min(16vmin,118px);
+  transform:none;
+  z-index:11;
+}
+.awakening-has-video .awakening-summon-star,
+.awakening-has-video .awakening-crown,
+.awakening-has-video .awakening-aura,
+.awakening-has-video .awakening-slash{display:none!important}
+.awakening-has-video .awakening-copy{
+  left:calc(max(28px,env(safe-area-inset-left)) + min(16vmin,118px) + 18px);
+  bottom:max(28px,env(safe-area-inset-bottom));
+  width:auto;max-width:min(68vw,560px);
+  align-items:flex-start;text-align:left;gap:4px;
+}
+
+/* Crisp top HUD bar + prominent skip button */
+.awakening-topline{
+  position:absolute;z-index:20;
+  top:max(16px,env(safe-area-inset-top));
+  left:max(20px,env(safe-area-inset-left));
+  right:calc(max(20px,env(safe-area-inset-right)) + 124px);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  pointer-events:none;
+}
+.awakening-hud-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  max-width:100%;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--scene-color) 60%,#ffffff44);
+  background:#090c1ecc;
+  backdrop-filter:blur(10px);
+  box-shadow:0 6px 20px #00000066,0 0 18px color-mix(in srgb,var(--scene-color) 28%,transparent);
+  font-size:13px;font-weight:800;letter-spacing:.08em;color:#fff7e3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.awakening-hud-tier{
+  padding:2px 8px;border-radius:999px;
+  background:color-mix(in srgb,var(--scene-color) 26%,#1a1632);
+  border:1px solid color-mix(in srgb,var(--scene-color) 75%,#fff4d2);
+  color:#fff4ce;font-size:11px;font-weight:900;letter-spacing:.1em;
+}
+.awakening-hud-meta{
+  padding:7px 13px;border-radius:999px;
+  border:1px solid #ffffff29;background:#090c1eb0;backdrop-filter:blur(8px);
+  font-size:12px;font-weight:800;letter-spacing:.14em;color:#f5e6c4;white-space:nowrap;
+}
+#awakening-close{
+  pointer-events:auto;position:absolute;z-index:30;
+  top:max(16px,env(safe-area-inset-top));
+  right:max(20px,env(safe-area-inset-right));
+  border:1.5px solid #ffffff66;
+  background:#0c1026cc;
+  color:#fff8ee;
+  border-radius:999px;
+  min-height:44px;
+  padding:8px 20px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 6px 20px #00000066;
+  font-size:15px;font-weight:800;letter-spacing:.04em;
+}
+#awakening-close:hover{border-color:#ffe39a;background:#1e1a3ce6}
+
+/* Holographic Hero Portrait Core */
+.awakening-hero{position:absolute;z-index:8;left:27%;top:42%;width:min(38vmin,340px);aspect-ratio:1;transform:translate(-50%,-50%)}
+#collection-overlay .awakening-face{
+  position:relative;aspect-ratio:1;width:100%;isolation:isolate;
+  animation:awakeningArrival var(--awakening-duration) cubic-bezier(.16,.84,.22,1) both;
+}
+#collection-overlay .awakening-face>.avatar{
+  display:grid;width:100%;height:100%;min-width:0;margin:0;aspect-ratio:1;
+  object-fit:cover;object-position:50% 22%;
+  border:5px solid #fff6dc;border-radius:50%;
+  font-size:clamp(64px,12vmin,150px);
+  background:#15203b;color:white;
+  box-shadow:
+    0 0 0 3px var(--member-color,var(--scene-color)),
+    0 0 28px var(--member-color,var(--scene-color)),
+    0 0 75px color-mix(in srgb,var(--member-color,var(--scene-color)) 65%,transparent),
+    0 22px 64px #000b;
+}
+.awakening-orbit{
+  position:absolute;inset:-22px;z-index:-1;border-radius:50%;
+  border:2.5px solid color-mix(in srgb,var(--member-color,var(--scene-color)) 85%,#fff);
+  border-left-color:transparent;
+  border-bottom-color:color-mix(in srgb,var(--member-color,var(--scene-color)) 30%,transparent);
+  box-shadow:0 0 28px color-mix(in srgb,var(--member-color,var(--scene-color)) 60%,transparent),inset 0 0 24px color-mix(in srgb,var(--member-color,var(--scene-color)) 35%,transparent);
+  animation:awakeningOrbit 3.6s linear infinite;
+}
+.awakening-orbit::before{
+  content:'✦';position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  font-size:18px;color:#fff7d6;text-shadow:0 0 14px var(--member-color,var(--scene-color)),0 0 26px #fff;
+}
+.awakening-orbit::after{
+  content:'';position:absolute;inset:-14px;border-radius:50%;
+  border:1.5px dashed color-mix(in srgb,var(--member-color,var(--scene-color)) 65%,#fff8dd);
+  animation:awakeningOrbitRev 7s linear infinite;
+}
+.awakening-face-glow{
+  position:absolute;inset:-34px;z-index:-2;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--member-color,var(--scene-color)) 55%,transparent) 32%,transparent 70%);
+  filter:blur(10px);
+  animation:awakeningPulse 1.8s ease-in-out infinite;
+}
+
+/* Copy & Titles */
+.awakening-copy{position:absolute;z-index:9;left:7%;bottom:11%;width:42%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;text-shadow:0 4px 16px #000,0 0 35px #000c;animation:awakeningWords var(--awakening-duration) ease-out both}
+.awakening-eyebrow{color:var(--scene-color);font-size:clamp(12px,1.5vmin,19px);font-weight:900;letter-spacing:.28em;text-transform:uppercase}
+.awakening-name{font-size:clamp(26px,4.7vmin,54px);font-weight:900;line-height:1.15;overflow-wrap:anywhere;max-width:100%}
+.awakening-title{
+  font-size:clamp(38px,7.5vmin,88px);font-weight:950;letter-spacing:.02em;line-height:1.12;
+  background:linear-gradient(180deg,#ffffff 10%,#fff0be 58%,#e7b24c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 14px #000d) drop-shadow(0 0 24px color-mix(in srgb,var(--scene-color) 55%,transparent));
+  overflow-wrap:anywhere;max-width:100%;
+}
+.awakening-copy small{font-size:clamp(12px,1.65vmin,19px);color:#fff4d4dd;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
+
+/* Starburst core behind portrait */
+.awakening-summon-star{
+  display:none;position:absolute;z-index:2;left:50%;top:42%;
+  transform:translate(-50%,-50%);
+  font-size:84vmin;line-height:1;opacity:.34;pointer-events:none;
+  color:#fff2c2;
+  text-shadow:0 0 40px var(--scene-color),0 0 90px color-mix(in srgb,var(--scene-color) 80%,#fff);
+  mix-blend-mode:screen;
+  animation:awakeningStarBloom var(--awakening-duration) cubic-bezier(.15,.8,.2,1) both;
+}
+
+/* Ornate Metallic Ultimate Diadem Crest (replaces flat yellow cartoon crown) */
+.awakening-crown{
+  display:none;position:absolute;left:12%;top:-31%;width:76%;height:35%;
+  overflow:visible;
+  filter:drop-shadow(0 0 14px #ffd470) drop-shadow(0 0 32px color-mix(in srgb,var(--scene-color) 80%,#ff9ce6)) drop-shadow(0 6px 12px #000b);
+  animation:awakeningCrown var(--awakening-duration) cubic-bezier(.16,.88,.26,1) both;
+}
+.awakening-progress{position:absolute;bottom:0;left:0;right:0;height:3px;z-index:20;background:#ffffff18;pointer-events:none}
+.awakening-progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--scene-color),#fff4c2);box-shadow:0 0 14px var(--scene-color);transform-origin:left}
+
+/* Big Star & Wheel: Dramatic centered impact cut-in */
+.awakening-big .awakening-hero,.awakening-wheel .awakening-hero{left:50%;top:42%;width:min(36vmin,325px)}
+.awakening-big .awakening-copy,.awakening-wheel .awakening-copy{left:10%;width:80%;bottom:9%}
 .awakening-big .awakening-summon-star,.awakening-wheel .awakening-summon-star{display:block}
-.awakening-big .awakening-world-shade,.awakening-wheel .awakening-world-shade{background:radial-gradient(ellipse at 50% 38%,#07102533,#03081766),linear-gradient(0deg,#030817eb,transparent 65%)}
 .awakening-big .awakening-art,.awakening-wheel .awakening-art{object-position:70% 40%;animation-name:awakeningSummonWorld}
-.awakening-big .awakening-aura,.awakening-wheel .awakening-aura{background:radial-gradient(ellipse at 50% 40%,#ffe7a5aa,transparent 65%)}
-/* Rainbow: a spectrum arena, orbiting constellations and an earned stage-3 crown. */
-.awakening-rainbow .awakening-hero{left:50%;top:40%;width:min(36vmin,340px)}
+.awakening-big .awakening-aura,.awakening-wheel .awakening-aura{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--scene-color) 70%,#ffe494),transparent 62%)}
+
+/* Rainbow Star: Prismatic astral overdrive + metallic ultimate crest */
+.awakening-rainbow .awakening-hero{left:50%;top:43%;width:min(36vmin,335px)}
 .awakening-rainbow .awakening-copy{left:8%;width:84%;bottom:8%}
-.awakening-rainbow .awakening-title{background:linear-gradient(110deg,#ffbbef,#ffeaa7 30%,#b4ffeb 55%,#a4d8ff 75%,#edc5ff);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 8px #000)}
-.awakening-rainbow .awakening-aura{inset:-50%;background:conic-gradient(from 20deg at 50% 50%,transparent,#d695ff55,transparent 20%,#72e2ff66,transparent 40%,#ffd67866,transparent 60%,#f58fbb55,transparent 80%,#c0ffdb55,transparent);animation:awakeningSpectrum var(--awakening-duration) ease-out both}
-.awakening-rainbow .awakening-world-shade{background:radial-gradient(ellipse at 50% 40%,#11132e44,#04081877),linear-gradient(0deg,#060b20ef,transparent 70%)}
+.awakening-rainbow .awakening-title{
+  background:linear-gradient(110deg,#ff9ee8,#ffe796 28%,#8affdf 52%,#8ecbff 76%,#e6b5ff);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 12px #000) drop-shadow(0 0 28px #d79eff99);
+}
+.awakening-rainbow .awakening-aura{
+  inset:-50%;
+  background:conic-gradient(from 15deg at 50% 50%,transparent,#d695ff70,transparent 18%,#68e0ff77,transparent 38%,#ffd67877,transparent 58%,#ff82b870,transparent 78%,#9fffd666,transparent);
+  animation:awakeningSpectrum var(--awakening-duration) ease-out both;
+}
 .awakening-rainbow .awakening-art{animation-name:awakeningCrownWorld}
 .awakening-rainbow.awakening-ultimate .awakening-crown{display:block}
-/* Every class member keeps their own portrait and collectible background. */
-.awakening-team{position:absolute;z-index:5;inset:70px 4vw 185px;display:grid;grid-template-columns:repeat(var(--team-cols),minmax(0,1fr));grid-template-rows:repeat(var(--team-rows),minmax(0,1fr));gap:12px}
-.awakening-member{position:relative;overflow:hidden;isolation:isolate;min-width:0;min-height:0;border:1px solid color-mix(in srgb,var(--member-color) 60%,transparent);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--member-dark);box-shadow:0 0 26px #0005;animation:awakeningMember var(--awakening-duration) ease-out both;animation-delay:var(--member-delay)}
+
+/* Team / Class Awards Grid */
+.awakening-team{position:absolute;z-index:6;inset:76px 4vw 175px;display:grid;grid-template-columns:repeat(var(--team-cols),minmax(0,1fr));grid-template-rows:repeat(var(--team-rows),minmax(0,1fr));gap:14px}
+.awakening-member{
+  position:relative;overflow:hidden;isolation:isolate;min-width:0;min-height:0;
+  border:1.5px solid color-mix(in srgb,var(--member-color) 72%,#ffffff44);
+  border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:var(--member-dark);
+  box-shadow:0 12px 34px #0008,0 0 24px color-mix(in srgb,var(--member-color) 30%,transparent);
+  animation:awakeningMember var(--awakening-duration) ease-out both;animation-delay:var(--member-delay);
+}
 .awakening-member-art,.awakening-member-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:70% 35%}
 .awakening-member-art{animation:awakeningWorld var(--awakening-duration) ease-out both}
-.awakening-member-shade{z-index:-1;background:linear-gradient(0deg,#050c20e8,transparent 80%),linear-gradient(90deg,#070d2222,#070d2244)}
-#collection-overlay .awakening-member .awakening-face{width:min(21vmin,210px);height:auto;flex-shrink:0;animation:none}
+.awakening-member-shade{z-index:-1;background:linear-gradient(0deg,#050a1ce6 6%,transparent 76%),radial-gradient(ellipse at 50% 45%,transparent,#04071477)}
+#collection-overlay .awakening-member .awakening-face{width:min(21vmin,200px);height:auto;flex-shrink:0;animation:none}
 #collection-overlay .awakening-member .awakening-face>.avatar{border-width:4px;font-size:clamp(28px,7vmin,90px)}
-.awakening-member .awakening-orbit{inset:-9px;border-width:1px}
-.awakening-member .awakening-orbit:after{inset:-5px}
-.awakening-member>strong{font-size:clamp(18px,2.8vmin,34px);line-height:1.2;text-align:center;max-width:94%;overflow-wrap:anywhere;text-shadow:0 2px 8px #000}
+.awakening-member .awakening-orbit{inset:-9px;border-width:1.5px}
+.awakening-member .awakening-orbit::before{display:none}
+.awakening-member .awakening-orbit::after{inset:-5px}
+.awakening-member>strong{font-size:clamp(18px,2.8vmin,34px);line-height:1.2;text-align:center;max-width:94%;overflow-wrap:anywhere;text-shadow:0 2px 10px #000}
 .awakening-member>span{font-size:clamp(11px,1.6vmin,17px);color:#fff3cc;text-shadow:0 2px 8px #000;max-width:94%;text-align:center}
-.awakening-member-crown{position:absolute;right:15px;top:6px;font-style:normal;font-size:36px;color:#ffe3a0;text-shadow:0 0 15px #ffc65c}
+.awakening-member-crown{position:absolute;right:14px;top:8px;font-style:normal;font-size:32px;color:#ffe3a0;text-shadow:0 0 18px #ffc65c}
 #collection-overlay .awakening-team-copy{left:5%;width:90%;bottom:24px;gap:4px}
 .awakening-team-copy .awakening-title{font-size:clamp(34px,5.8vmin,62px)}
-.awakening-group .awakening-summon-star{display:none}
-@keyframes awakeningWorld{0%{transform:scale(1.2);filter:brightness(.55)}28%{filter:brightness(1)}100%{transform:scale(1.02);filter:brightness(.9)}}
-@keyframes awakeningSummonWorld{0%{transform:scale(1.45);filter:brightness(.35)}22%{transform:scale(1.05);filter:brightness(1.12)}100%{transform:scale(1.12);filter:brightness(.85)}}
-@keyframes awakeningCrownWorld{0%{transform:scale(1.04);filter:brightness(.4)}28%{filter:brightness(1)}100%{transform:scale(1.16);filter:brightness(.85)}}
-@keyframes awakeningArrival{0%{opacity:0;transform:scale(.55) translateY(30px)}20%{opacity:1;transform:scale(1.035) translateY(0)}32%,100%{opacity:1;transform:scale(1)}}
-@keyframes awakeningAura{0%{opacity:0;transform:scale(.6)}30%{opacity:.75}100%{opacity:.2;transform:scale(1.3)}}
+.awakening-group .awakening-summon-star,.awakening-group .awakening-slash{display:none}
+
+/* Keyframes */
+@keyframes awakeningWorld{0%{transform:scale(1.24);filter:brightness(.55) contrast(1.15)}22%{transform:scale(1.06);filter:brightness(1.12) saturate(1.22)}100%{transform:scale(1.01);filter:brightness(.94) saturate(1.12)}}
+@keyframes awakeningSummonWorld{0%{transform:scale(1.38);filter:brightness(.45) contrast(1.2)}16%{transform:scale(1.06);filter:brightness(1.25) saturate(1.28)}32%{transform:scale(1.04);filter:brightness(1.04) saturate(1.18)}100%{transform:scale(1.11);filter:brightness(.92) saturate(1.14)}}
+@keyframes awakeningCrownWorld{0%{transform:scale(1.32);filter:brightness(.42) contrast(1.2)}18%{transform:scale(1.05);filter:brightness(1.28) saturate(1.32)}100%{transform:scale(1.14);filter:brightness(.94) saturate(1.18)}}
+@keyframes awakeningArrival{0%{opacity:0;transform:scale(.42) translateY(24px)}16%{opacity:1;transform:scale(1.08) translateY(0)}26%{transform:scale(.99)}100%{opacity:1;transform:scale(1)}}
+@keyframes awakeningAura{0%{opacity:0;transform:scale(.5)}18%{opacity:.95;transform:scale(1.08)}100%{opacity:.28;transform:scale(1.35)}}
+@keyframes awakeningSlash{0%{opacity:0;transform:scaleX(.2) translateX(-35%)}11%{opacity:.98;transform:scaleX(1.2) translateX(0)}24%{opacity:0;transform:scaleX(1.5) translateX(25%)}100%{opacity:0}}
 @keyframes awakeningOrbit{to{transform:rotate(360deg)}}
-@keyframes awakeningWords{0%,12%{opacity:0;transform:translateY(20px)}30%,100%{opacity:1;transform:translateY(0)}}
-@keyframes awakeningStarBloom{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(-70deg)}32%{opacity:.48;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:.16;transform:translate(-50%,-50%) scale(1.15) rotate(18deg)}}
-@keyframes awakeningSpectrum{0%{opacity:0;transform:rotate(-30deg) scale(.6)}35%{opacity:.8}100%{opacity:.5;transform:rotate(30deg) scale(1.1)}}
-@keyframes awakeningCrown{0%,20%{opacity:0;transform:translateY(-45px) scale(1.3)}42%,100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes awakeningMember{0%{opacity:0;transform:translateY(28px) scale(.94)}25%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes awakeningOrbitRev{to{transform:rotate(-360deg)}}
+@keyframes awakeningPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes awakeningWords{0%,10%{opacity:0;transform:translateY(22px) scale(.96)}24%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes awakeningStarBloom{0%,6%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-75deg)}22%{opacity:.62;transform:translate(-50%,-50%) scale(1.04) rotate(0)}100%{opacity:.2;transform:translate(-50%,-50%) scale(1.22) rotate(24deg)}}
+@keyframes awakeningSpectrum{0%{opacity:0;transform:rotate(-35deg) scale(.65)}24%{opacity:.9}100%{opacity:.5;transform:rotate(42deg) scale(1.15)}}
+@keyframes awakeningCrown{0%,14%{opacity:0;transform:translateY(-40px) scale(1.35)}30%{opacity:1;transform:translateY(4px) scale(.96)}40%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes awakeningMember{0%{opacity:0;transform:translateY(28px) scale(.94)}22%,100%{opacity:1;transform:translateY(0) scale(1)}}
+
 @media(orientation:portrait){
- .awakening-hero{left:50%;top:36%;width:min(52vw,360px)}
- .awakening-copy{left:6%;width:88%;bottom:15%}
- .awakening-art{object-position:66% 50%}
- .awakening-big .awakening-hero,.awakening-wheel .awakening-hero,.awakening-rainbow .awakening-hero{top:35%;width:min(50vw,330px)}
- .awakening-big .awakening-copy,.awakening-wheel .awakening-copy,.awakening-rainbow .awakening-copy{bottom:13%}
- .awakening-world-shade{background:linear-gradient(0deg,#030817ef,transparent 90%)}
- .awakening-team{inset:72px 16px 175px;gap:10px}
+ .awakening-hero{left:50%;top:37%;width:min(52vw,350px)}
+ .awakening-copy{left:6%;width:88%;bottom:14%}
+ .awakening-art{object-position:66% 45%}
+ .awakening-big .awakening-hero,.awakening-wheel .awakening-hero,.awakening-rainbow .awakening-hero{top:38%;width:min(50vw,325px)}
+ .awakening-big .awakening-copy,.awakening-wheel .awakening-copy,.awakening-rainbow .awakening-copy{bottom:12%}
+ .awakening-team{inset:76px 16px 175px;gap:10px}
  .awakening-member>strong{font-size:clamp(16px,3vw,30px)}
  .awakening-member>span{font-size:clamp(10px,2vw,16px)}
- .awakening-topline{left:18px;right:120px;font-size:10px;letter-spacing:.08em;flex-direction:column;gap:5px}
- #awakening-close{right:12px}
+ .awakening-topline{left:14px;right:118px;gap:8px}
+ .awakening-hud-meta{display:none}
+ #awakening-close{right:14px}
 }
 @media(max-height:540px) and (orientation:landscape){
- .awakening-hero,.awakening-big .awakening-hero,.awakening-wheel .awakening-hero,.awakening-rainbow .awakening-hero{top:40%;width:32vh}
+ .awakening-hero,.awakening-big .awakening-hero,.awakening-wheel .awakening-hero,.awakening-rainbow .awakening-hero{top:42%;width:32vh}
  .awakening-copy,.awakening-big .awakening-copy,.awakening-wheel .awakening-copy,.awakening-rainbow .awakening-copy{bottom:6%;gap:3px}
  .awakening-name{font-size:25px}.awakening-title{font-size:38px}.awakening-copy small{font-size:11px}
- .awakening-team{inset:55px 20px 110px;gap:7px}
+ .awakening-team{inset:62px 20px 110px;gap:7px}
  .awakening-member{gap:3px;border-radius:12px}.awakening-member>strong{font-size:16px}.awakening-member>span{font-size:10px}
  #collection-overlay .awakening-member .awakening-face{width:14vmin}
  .awakening-team-copy .awakening-title{font-size:30px}.awakening-team-copy .awakening-eyebrow{font-size:11px}
@@ -92,6 +306,6 @@
 
 @supports(width:1cqw){
  .awakening-member{container-type:size}
- #collection-overlay .awakening-member .awakening-face{width:min(50cqh,50cqw,210px);height:auto}
- @media(max-height:540px) and (orientation:landscape){#collection-overlay .awakening-member .awakening-face{width:min(42cqh,50cqw,210px)}}
+ #collection-overlay .awakening-member .awakening-face{width:min(50cqh,50cqw,200px);height:auto}
+ @media(max-height:540px) and (orientation:landscape){#collection-overlay .awakening-member .awakening-face{width:min(42cqh,50cqw,200px)}}
 }

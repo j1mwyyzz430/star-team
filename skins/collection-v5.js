@@ -3,7 +3,13 @@ const beastMotionLevel=120;
 const collectionBeasts=skins.filter(k=>k.tier===0&&!k.series).sort((a,b)=>a.level-b.level);
 const collectionTitles={fire:'熔火龍息',ice:'冰河踏境',rainbow:'萬蝶光海',gold:'獅皇日輪',nature:'萬葉甦生',storm:'蒼雷奔襲',tide:'星海躍潮',moon:'月影九尾',aurora:'風嵐天幕',comet:'彗星疾行',time:'時輪逆轉',eclipse:'日蝕加冕',crystal:'晶龍稜域',void:'虛空裂界',cosmos:'玄武星圖',seraph:'六劍聖陣',omni:'萬象祥雲',genesis:'創世展翼',rail:'磁軌躍遷',sonic:'音浪主場',mecha:'天穹王座'};
 function collectionExtra(s){return Math.max(0,(s?.xp??s?.score??0)-xpAtLevel(100))}
-function collectionStage(s,k=skinOf(s)){if(!k||k.tier!==0)return 0;if(k.series==='mecha')return canEquip(s,k)?3:0;return (s?.xp??s?.score??0)>=xpAtLevel(100)?3:0}
+function collectionStage(s,k=skinOf(s)){
+ if(!k)return 0;
+ if(k.pool)return canEquip(s,k)?(k.rank>=1?3:2):0;
+ if(k.tier!==0)return 0;
+ if(k.series==='mecha')return canEquip(s,k)?3:0;
+ return (s?.xp??s?.score??0)>=xpAtLevel(100)?3:0;
+}
 function collectionCanPlay(s){return collectionStage(s)>=2}
 function collectionMotionUnlocked(s,k=skinOf(s)){
  return !!k?.clips?.includes('idle')&&(!!k.pool||(k.series==='mecha'?canEquip(s,k):(s.xp??s.score)>=xpAtLevel(beastMotionLevel)));
@@ -17,9 +23,12 @@ let collectionTab='beasts',collectionScene=null,collectionRaf=0,collectionLastFr
 const collectionOldLayer=skinLayer,collectionOldClass=skinClass,collectionOldWardrobe=renderWardrobe,collectionOldOpen=openSkin,collectionOldWinner=showWinnerSkin;
 skinClass=function(s){
  const stage=collectionStage(s);
- return collectionOldClass(s)+(stage?' awakened stage-'+stage:'')+(collectionMotionUnlocked(s)?' card-motion-ready':'');
+ return collectionOldClass(s)+(stage&&!skinOf(s)?.pool?' awakened stage-'+stage:'')+(collectionMotionUnlocked(s)?' card-motion-ready':'');
 };
-skinLayer=function(s){const stage=collectionStage(s);return collectionOldLayer(s).replace('class="skin-border"','class="skin-border" data-awakening="'+stage+'"')+(stage?'<span class="awakening-seal" aria-hidden="true">'+['','Ⅰ','Ⅱ','Ⅲ'][stage]+'</span>':'')};
+skinLayer=function(s){
+ const stage=collectionStage(s),isPool=!!skinOf(s)?.pool;
+ return collectionOldLayer(s).replace('class="skin-border"','class="skin-border" data-awakening="'+stage+'"')+(stage&&!isPool?'<span class="awakening-seal" aria-hidden="true">'+['','Ⅰ','Ⅱ','Ⅲ'][stage]+'</span>':'');
+};
 function collectionSwatch(k,label='覺醒'){return '<div class="skin-swatch" style="'+skinStyle({theme:k.id})+'">'+artMarkup(k)+'<span class="skin-tier">'+label+'</span><span class="skin-swatch-name">'+esc(k.name)+'</span></div>'}
 renderWardrobe=function(){
  collectionOldWardrobe();
