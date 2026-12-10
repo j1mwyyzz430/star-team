@@ -179,7 +179,8 @@ const cardPools = [
         "name": "空條承太郎・白金之星",
         "rank": 2,
         "clips": [
-          "idle"
+          "idle",
+          "ultimate"
         ]
       },
       {

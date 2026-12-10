@@ -164,7 +164,9 @@ def check(browser, base, viewport, touch=False):
     page.locator('#pool-dialog[data-phase="opening"]').wait_for()
     if touch:
         page.locator('#pool-skip-cinema').click()
-    page.locator('#pool-dialog[data-phase="result"]').wait_for()
+    else:
+        page.wait_for_function("() => ($('#pool-gacha-video').getAttribute('src') || '').includes('jojo-1-ultimate.mp4')", timeout=9000)
+    page.locator('#pool-dialog[data-phase="result"]').wait_for(timeout=12000)
     assert backend.draw_attempts[0] == backend.draw_attempts[1]
     assert 'SSSR · 動態名片' == page.locator('#pool-result-rank').inner_text()
     wait_for_video(page, '#pool-prize-motion')

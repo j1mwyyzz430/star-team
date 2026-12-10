@@ -72,24 +72,47 @@
   position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,#04061188 0%,transparent 22%,transparent 72%,#040611cc 100%);
 }
-.awakening-has-video .awakening-hero{
-  left:auto;right:auto;top:auto;
-  left:max(28px,env(safe-area-inset-left));
+#collection-overlay.awakening-has-video .awakening-hero{
+  left:max(24px,env(safe-area-inset-left));
+  right:auto;
+  top:auto;
   bottom:max(24px,env(safe-area-inset-bottom));
-  width:min(16vmin,118px);
+  width:min(15vmin,110px);
   transform:none;
   z-index:11;
 }
-.awakening-has-video .awakening-summon-star,
-.awakening-has-video .awakening-crown,
-.awakening-has-video .awakening-aura,
-.awakening-has-video .awakening-slash{display:none!important}
-.awakening-has-video .awakening-copy{
-  left:calc(max(28px,env(safe-area-inset-left)) + min(16vmin,118px) + 18px);
-  bottom:max(28px,env(safe-area-inset-bottom));
+#collection-overlay.awakening-has-video .awakening-face>.avatar{
+  border-width:3px;
+  font-size:clamp(30px,5.2vmin,54px);
+}
+#collection-overlay.awakening-has-video .awakening-orbit{
+  inset:-9px;
+  border-width:1.5px;
+}
+#collection-overlay.awakening-has-video .awakening-orbit::before{display:none}
+#collection-overlay.awakening-has-video .awakening-orbit::after{inset:-6px}
+#collection-overlay.awakening-has-video .awakening-summon-star,
+#collection-overlay.awakening-has-video .awakening-crown,
+#collection-overlay.awakening-has-video .awakening-aura,
+#collection-overlay.awakening-has-video .awakening-slash{display:none!important}
+#collection-overlay.awakening-has-video .awakening-copy{
+  left:calc(max(24px,env(safe-area-inset-left)) + min(15vmin,110px) + 16px);
+  bottom:max(26px,env(safe-area-inset-bottom));
   width:auto;max-width:min(68vw,560px);
   align-items:flex-start;text-align:left;gap:4px;
 }
+.awakening-whiteout{
+  position:fixed;inset:0;z-index:45;pointer-events:none;
+  background:#ffffff;opacity:0;
+  transition:opacity 200ms cubic-bezier(.4,0,.2,1);
+}
+.awakening-whiteout.to-white{opacity:1}
+.awakening-flash-curtain{
+  position:fixed;inset:0;z-index:2147483647;pointer-events:none;
+  background:#ffffff;opacity:1;
+  animation:awakeningWhiteDissolve 380ms cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes awakeningWhiteDissolve{0%{opacity:1}15%{opacity:.96}100%{opacity:0}}
 
 /* Crisp top HUD bar + prominent skip button */
 .awakening-topline{

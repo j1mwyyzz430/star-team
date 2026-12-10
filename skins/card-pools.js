@@ -223,8 +223,27 @@
   syncMedia();
  };
 
+ let cinemaStage = '', whiteoutAt = 0, whiteoutTimer = 0;
+ const ultimateClipOf = card => card?.clips?.includes('ultimate') ? './skins/motion/' + card.id + '-ultimate.mp4' : '';
+
+ function resetWhiteout() {
+  clearTimeout(whiteoutTimer);
+  whiteoutTimer = 0;
+  whiteoutAt = 0;
+  whiteout?.classList.remove('to-white', 'flash', 'flash-bridge');
+ }
+ function startFadeToWhite() {
+  if (!whiteout || motionReduced() || whiteoutAt) return;
+  whiteoutAt = performance.now();
+  whiteout.classList.remove('flash', 'flash-bridge');
+  whiteout.classList.add('to-white');
+ }
  function stopCinema() {
   clearTimeout(revealTimer);
+  clearTimeout(whiteoutTimer);
+  whiteoutTimer = 0;
+  whiteoutAt = 0;
+  cinemaStage = '';
   dialog.classList.remove('cinema-active');
   if (cinema) cinema.hidden = true;
   if (gachaVideo) {
@@ -235,14 +254,15 @@
    }
   }
  }
- function triggerWhiteout() {
+ function triggerWhiteout(cls = 'flash') {
   if (!whiteout || motionReduced()) return;
-  whiteout.classList.remove('flash');
+  whiteout.classList.remove('to-white', 'flash', 'flash-bridge');
   void whiteout.offsetWidth;
-  whiteout.classList.add('flash');
+  whiteout.classList.add(cls);
  }
  function showSaveFailure() {
   stopCinema();
+  resetWhiteout();
   dialog.dataset.phase = conflict ? 'error' : 'retry';
   $('#pool-reward-art').hidden = true;
   $('#pool-result-rank').hidden = true;
@@ -260,7 +280,8 @@
    return;
   }
   stopCinema();
-  if (fromCinema) triggerWhiteout();
+  if (fromCinema) triggerWhiteout('flash');
+  else resetWhiteout();
   const {card, name} = pending;
   const s = student();
   const canAgain = !!s?.present && canPay(s) && remaining(s).length > 0 && loaded && !conflict && !syncError;
@@ -281,15 +302,72 @@
  }
  dialog.style.setProperty('--opening-duration', revealDelay+'ms');
 
+ function playUltimateCinema(ultSrc) {
+  if (!dialog.open || dialog.dataset.phase !== 'opening' || !gachaVideo || !ultSrc) {
+   reveal(true);
+   return;
+  }
+  clearTimeout(revealTimer);
+  clearTimeout(whiteoutTimer);
+  whiteoutTimer = 0;
+  whiteoutAt = 0;
+  cinemaStage = 'ultimate';
+  triggerWhiteout('flash-bridge');
+  gachaVideo.src = ultSrc;
+  gachaVideo.currentTime = 0;
+  gachaVideo.muted = typeof audioEnabled !== 'undefined' ? !audioEnabled : false;
+  gachaVideo.play().catch(() => {
+   if (!dialog.open || dialog.dataset.phase !== 'opening' || cinemaStage !== 'ultimate') return;
+   gachaVideo.muted = true;
+   return gachaVideo.play();
+  }).catch(() => {
+   if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate') reveal(true);
+  });
+  revealTimer = setTimeout(() => reveal(true), 14000);
+ }
+
  if (gachaVideo) {
+  gachaVideo.addEventListener('loadedmetadata', () => {
+   if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate' && Number.isFinite(gachaVideo.duration) && gachaVideo.duration > 0) {
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(() => reveal(true), Math.max(2500, Math.min(15000, Math.ceil(gachaVideo.duration * 1000) + 1200)));
+   }
+  });
+  gachaVideo.addEventListener('timeupdate', () => {
+   if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate' && Number.isFinite(gachaVideo.duration) && gachaVideo.duration > 0 && gachaVideo.duration - gachaVideo.currentTime <= 0.24) {
+    startFadeToWhite();
+   }
+  });
   gachaVideo.addEventListener('ended', () => {
-   if (dialog.open && dialog.dataset.phase === 'opening') reveal(true);
+   if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+   if (cinemaStage === 'gacha') {
+    const ultSrc = ultimateClipOf(pending?.card);
+    if (ultSrc) {
+     playUltimateCinema(ultSrc);
+     return;
+    }
+    reveal(true);
+    return;
+   }
+   if (cinemaStage === 'ultimate') {
+    if (motionReduced()) {
+     reveal(true);
+     return;
+    }
+    startFadeToWhite();
+    const wait = Math.max(0, 200 - (performance.now() - whiteoutAt));
+    clearTimeout(whiteoutTimer);
+    whiteoutTimer = setTimeout(() => reveal(true), wait);
+   }
   });
   gachaVideo.addEventListener('error', () => {
-   if (dialog.open && dialog.dataset.phase === 'opening' && dialog.classList.contains('cinema-active')) {
-    stopCinema();
-    revealTimer = setTimeout(reveal, revealDelay);
+   if (!dialog.open || dialog.dataset.phase !== 'opening' || !dialog.classList.contains('cinema-active')) return;
+   if (cinemaStage === 'ultimate') {
+    reveal(true);
+    return;
    }
+   stopCinema();
+   revealTimer = setTimeout(reveal, revealDelay);
   });
  }
  const skipCinemaBtn = $('#pool-skip-cinema');
@@ -311,6 +389,8 @@
   }
   const clipSrc = gachaClips[card.rank] || gachaClips[0];
   if (cinema && gachaVideo && clipSrc) {
+   resetWhiteout();
+   cinemaStage = 'gacha';
    dialog.classList.add('cinema-active');
    cinema.hidden = false;
    if (gachaVideo.getAttribute('src') !== clipSrc) gachaVideo.src = clipSrc;
@@ -417,7 +497,7 @@
  });
  dialog.addEventListener('close', () => {
   stopCinema();
-  whiteout?.classList.remove('flash');
+  resetWhiteout();
   pending = null;
   renderPool();
  });
