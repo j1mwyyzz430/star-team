@@ -607,7 +607,33 @@
 #pool-title { margin: .23em 0; color: #fff8ed; font-size: clamp(1.35rem, 4vw, 2.6rem); }
 #pool-message { margin: .35em auto .7em; color: #ece1f2; line-height: 1.45; }
 #pool-dialog[data-phase="opening"] #pool-message:empty { display: none; }
-.pool-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pool-actions {
+  display: flex;
+  gap: 12px 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-bottom: 4px;
+}
+#pool-dialog .pool-actions button {
+  min-height: 54px;
+  min-width: 146px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+#pool-dialog .pool-actions .pool-again {
+  color: #fff6e0;
+  border: 1.5px solid #e7c0ffaa;
+  background: linear-gradient(180deg, #5e3b99 0%, #3a2268 100%);
+  box-shadow: 0 4px 18px #9c6bff55, inset 0 1px 0 #ffffff33;
+}
+#pool-dialog .pool-actions .pool-again:hover:not(:disabled) {
+  border-color: #ffe399;
+  box-shadow: 0 6px 24px #b88cff77, inset 0 1px 0 #ffffff44;
+}
 #pool-dialog[data-phase="opening"] .pool-orbit { animation: pool-orbit var(--opening-duration) both; }
 #pool-dialog[data-phase="opening"] .pool-seal { animation: pool-turn var(--opening-duration) both; }
 #pool-dialog[data-phase="opening"] .pool-nebula { animation: pool-rays var(--opening-duration) both; }

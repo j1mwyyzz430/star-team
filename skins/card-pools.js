@@ -198,11 +198,13 @@
   syncMedia();
  });
 
- function showActions(close, confirm) {
+ function showActions(close, confirm, again = false) {
   $('#pool-close').textContent = close;
   $('#pool-confirm').textContent = confirm;
   $('#pool-close').hidden = !close;
   $('#pool-confirm').hidden = !confirm;
+  const againBtn = $('#pool-again');
+  if (againBtn) againBtn.hidden = !again;
  }
  $('#pool-draw').onclick = () => {
   if (dialog.open || !rewardReady()) return;
@@ -244,13 +246,15 @@
   stopCinema();
   if (fromCinema) triggerWhiteout();
   const {card, name} = pending;
+  const s = student();
+  const canAgain = !!s?.present && canPay(s) && remaining(s).length > 0 && loaded && !conflict && !syncError;
   dialog.dataset.phase = 'result';
   $('#pool-reward-art').hidden = false;
   $('#pool-result-rank').textContent = poolRanks[card.rank]+(card.clips?' · 動態名片':'');
   $('#pool-result-rank').hidden = false;
   $('#pool-title').textContent = card.name;
   $('#pool-message').textContent = '已加入'+name+'的收藏。';
-  showActions('完成','立即裝備');
+  showActions('完成','立即裝備', canAgain);
   $('#pool-close').focus();
   syncMedia();
   tone(card.rank >= 1 ? 1 : 0);
@@ -324,30 +328,18 @@
    revealTimer = setTimeout(reveal, revealDelay);
   }
  }
- $('#pool-confirm').onclick = () => {
-  if (!dialog.open || !pending) return;
-  const s = student();
-  if (pending.grade !== grade || pending.index !== index || pending.studentId !== s?.id) return;
-  const phase = dialog.dataset.phase;
-  if (phase === 'result') {
-   if (equip(s, pending.card.id)) dialog.close();
-   return;
-  }
-  if (phase === 'retry') {
-   saveDraw();
-   return;
-  }
-  if (phase !== 'confirm' || !rewardReady()) return;
+ function executeDraw(s) {
   const left = remaining(s);
-  if (!s.present || !canPay(s) || !left.length) {
+  if (!s?.present || !canPay(s) || !left.length) {
    dialog.close();
    return;
   }
-
   let ticket = Math.random()*left.reduce((sum,c) => sum + weight(c), 0);
   const chosen = left.find(c => (ticket -= weight(c)) < 0) || left.at(-1);
-  pending.card = poolCatalog.get(chosen.id);
-  pending.name = s.name;
+  pending = {grade, studentId:s.id, index, card:poolCatalog.get(chosen.id), name:s.name};
+  $('#pool-reward-art').hidden = true;
+  $('#pool-result-rank').hidden = true;
+  $('#pool-title').textContent = pool().name;
   // Preload the matched rank clip while the cloud save completes for instant tactile playback.
   if (!motionReduced() && gachaVideo) {
    const clipSrc = gachaClips[chosen.rank] || gachaClips[0];
@@ -362,6 +354,29 @@
    (s.poolCards ??= []).push(chosen.id);
   })) return;
   saveDraw();
+ }
+ $('#pool-confirm').onclick = () => {
+  if (!dialog.open || !pending) return;
+  const s = student();
+  if (pending.grade !== grade || pending.index !== index || pending.studentId !== s?.id) return;
+  const phase = dialog.dataset.phase;
+  if (phase === 'result') {
+   if (equip(s, pending.card.id)) dialog.close();
+   return;
+  }
+  if (phase === 'retry') {
+   saveDraw();
+   return;
+  }
+  if (phase !== 'confirm' || !rewardReady()) return;
+  executeDraw(s);
+ };
+ const againBtn = $('#pool-again');
+ if (againBtn) againBtn.onclick = () => {
+  if (!dialog.open || dialog.dataset.phase !== 'result' || !pending || !rewardReady()) return;
+  const s = student();
+  if (pending.grade !== grade || pending.index !== index || pending.studentId !== s?.id) return;
+  executeDraw(s);
  };
  $('#pool-stage').onclick = () => {
   if (!dialog.open) return;
