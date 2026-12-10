@@ -1,83 +1,170 @@
 const cardPools = [
   {
-    "name": "只想告訴你",
-    "subtitle": "KIMI NI TODOKE",
-    "color": "#f3a5b7",
+    "name": "My Melody",
+    "subtitle": "MY MELODY · SANRIO",
+    "color": "#ee97c1",
     "cards": [
       {
-        "id": "sawako-1",
-        "name": "櫻花初遇",
+        "id": "melody-1",
+        "name": "美樂蒂・莓果甜品店",
         "rank": 1
       },
       {
-        "id": "sawako-2",
-        "name": "雨後繡球",
+        "id": "melody-2",
+        "name": "美樂蒂・月光茶會",
         "rank": 1
       },
       {
-        "id": "sawako-3",
-        "name": "夏夜花火",
+        "id": "melody-3",
+        "name": "美樂蒂與庫洛米・雙色糖果城",
         "rank": 2,
-        "clips": ["idle"]
+        "clips": [
+          "idle"
+        ]
       },
       {
-        "id": "sawako-4",
-        "name": "秋窗信箋",
+        "id": "melody-4",
+        "name": "美樂蒂與 Piano・花冠牧場",
         "rank": 1
       },
       {
-        "id": "sawako-5",
-        "name": "雪燈願望",
+        "id": "melody-5",
+        "name": "美樂蒂與 Flat・星糖郵局",
         "rank": 1
       },
       {
-        "id": "sawako-6",
-        "name": "風早翔太・櫻道微風",
+        "id": "melody-6",
+        "name": "庫洛米・暗夜糖果城堡",
         "rank": 1
       },
       {
-        "id": "sawako-7",
-        "name": "胡桃澤梅・玫瑰花園",
+        "id": "melody-7",
+        "name": "大耳狗・雲端星光茶座",
         "rank": 0
       },
       {
-        "id": "sawako-8",
-        "name": "矢野綾音・暮光咖啡館",
+        "id": "melody-8",
+        "name": "布丁狗・焦糖布丁烘焙屋",
         "rank": 0
       },
       {
-        "id": "sawako-9",
-        "name": "吉田千鶴・夕陽海堤",
-        "rank": 0
-      },
-      {
-        "id": "sawako-10",
-        "name": "真田龍・星夜球場",
-        "rank": 0
-      },
-      {
-        "id": "sawako-11",
-        "name": "黑沼爽子與風早翔太・星空摩天輪",
+        "id": "melody-9",
+        "name": "Hello Kitty・星願蝴蝶結宮殿",
         "rank": 1
       },
       {
-        "id": "sawako-12",
-        "name": "黑沼爽子・雪夜圍巾微笑",
+        "id": "melody-10",
+        "name": "帕恰狗・星空露營營地",
         "rank": 0
       },
       {
-        "id": "sawako-13",
-        "name": "風早翔太・夏夜花火微笑",
+        "id": "melody-11",
+        "name": "雙子星・銀河星願橋",
+        "rank": 1
+      },
+      {
+        "id": "melody-12",
+        "name": "人魚漢頓・深海星光珊瑚宮",
         "rank": 0
       },
       {
-        "id": "sawako-14",
-        "name": "三浦健人・暖陽圖書館",
+        "id": "melody-13",
+        "name": "酷企鵝・暗夜霓虹舞台",
         "rank": 0
       },
       {
-        "id": "sawako-15",
-        "name": "荒井一市（阿瓶）・夜櫻校門",
+        "id": "melody-14",
+        "name": "蛋黃哥・星夜舒芙蕾咖啡館",
+        "rank": 0
+      },
+      {
+        "id": "melody-15",
+        "name": "大眼蛙・螢火蟲荷花池",
+        "rank": 0
+      }
+    ]
+  },
+  {
+    "name": "Chiikawa",
+    "subtitle": "CHIIKAWA · STARLIGHT",
+    "color": "#8ed3ac",
+    "cards": [
+      {
+        "id": "chiikawa-1",
+        "name": "吉伊卡哇・星星草地",
+        "rank": 2,
+        "clips": [
+          "idle"
+        ]
+      },
+      {
+        "id": "chiikawa-2",
+        "name": "小八・雨後探路",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-3",
+        "name": "兔兔・布丁飛躍",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-4",
+        "name": "小桃鼠・月果森林",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-5",
+        "name": "海獺・雪夜草莓",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-6",
+        "name": "吉伊三人組・流星許願夜",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-7",
+        "name": "栗子饅頭・夜櫻小酌",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-8",
+        "name": "風獅爺・拉麵郎星光店",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-9",
+        "name": "古本屋小蟹・星光書店",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-10",
+        "name": "睡衣派對・星夜演唱會",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-11",
+        "name": "魔法少女吉伊卡哇・星光變身",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-12",
+        "name": "烏薩奇・月宮章魚燒派對",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-13",
+        "name": "小八・星空彈唱營火夜",
+        "rank": 1
+      },
+      {
+        "id": "chiikawa-14",
+        "name": "盔甲先生・星夜手作工坊",
+        "rank": 0
+      },
+      {
+        "id": "chiikawa-15",
+        "name": "那孩子（Anoko）・月夜奇幻森林",
         "rank": 0
       }
     ]
@@ -91,7 +178,9 @@ const cardPools = [
         "id": "jojo-1",
         "name": "空條承太郎・白金之星",
         "rank": 2,
-        "clips": ["idle"]
+        "clips": [
+          "idle"
+        ]
       },
       {
         "id": "jojo-2",
@@ -166,89 +255,6 @@ const cardPools = [
     ]
   },
   {
-    "name": "My Melody",
-    "subtitle": "MY MELODY · SANRIO",
-    "color": "#ee97c1",
-    "cards": [
-      {
-        "id": "melody-1",
-        "name": "美樂蒂・莓果甜品店",
-        "rank": 1
-      },
-      {
-        "id": "melody-2",
-        "name": "美樂蒂・月光茶會",
-        "rank": 1
-      },
-      {
-        "id": "melody-3",
-        "name": "美樂蒂與庫洛米・雙色糖果城",
-        "rank": 2,
-        "clips": ["idle"]
-      },
-      {
-        "id": "melody-4",
-        "name": "美樂蒂與 Piano・花冠牧場",
-        "rank": 1
-      },
-      {
-        "id": "melody-5",
-        "name": "美樂蒂與 Flat・星糖郵局",
-        "rank": 1
-      },
-      {
-        "id": "melody-6",
-        "name": "庫洛米・暗夜糖果城堡",
-        "rank": 1
-      },
-      {
-        "id": "melody-7",
-        "name": "大耳狗・雲端星光茶座",
-        "rank": 0
-      },
-      {
-        "id": "melody-8",
-        "name": "布丁狗・焦糖布丁烘焙屋",
-        "rank": 0
-      },
-      {
-        "id": "melody-9",
-        "name": "Hello Kitty・星願蝴蝶結宮殿",
-        "rank": 1
-      },
-      {
-        "id": "melody-10",
-        "name": "帕恰狗・星空露營營地",
-        "rank": 0
-      },
-      {
-        "id": "melody-11",
-        "name": "雙子星・銀河星願橋",
-        "rank": 1
-      },
-      {
-        "id": "melody-12",
-        "name": "人魚漢頓・深海星光珊瑚宮",
-        "rank": 0
-      },
-      {
-        "id": "melody-13",
-        "name": "酷企鵝・暗夜霓虹舞台",
-        "rank": 0
-      },
-      {
-        "id": "melody-14",
-        "name": "蛋黃哥・星夜舒芙蕾咖啡館",
-        "rank": 0
-      },
-      {
-        "id": "melody-15",
-        "name": "大眼蛙・螢火蟲荷花池",
-        "rank": 0
-      }
-    ]
-  },
-  {
     "name": "五條悟",
     "subtitle": "JUJUTSU KAISEN · GOJO",
     "color": "#b59af7",
@@ -277,7 +283,9 @@ const cardPools = [
         "id": "gojo-5",
         "name": "領域展開・無量空處",
         "rank": 2,
-        "clips": ["idle"]
+        "clips": [
+          "idle"
+        ]
       },
       {
         "id": "gojo-6",
@@ -332,84 +340,86 @@ const cardPools = [
     ]
   },
   {
-    "name": "Chiikawa",
-    "subtitle": "CHIIKAWA · STARLIGHT",
-    "color": "#8ed3ac",
+    "name": "只想告訴你",
+    "subtitle": "KIMI NI TODOKE",
+    "color": "#f3a5b7",
     "cards": [
       {
-        "id": "chiikawa-1",
-        "name": "吉伊卡哇・星星草地",
+        "id": "sawako-1",
+        "name": "櫻花初遇",
+        "rank": 1
+      },
+      {
+        "id": "sawako-2",
+        "name": "雨後繡球",
+        "rank": 1
+      },
+      {
+        "id": "sawako-3",
+        "name": "夏夜花火",
         "rank": 2,
-        "clips": ["idle"]
+        "clips": [
+          "idle"
+        ]
       },
       {
-        "id": "chiikawa-2",
-        "name": "小八・雨後探路",
+        "id": "sawako-4",
+        "name": "秋窗信箋",
         "rank": 1
       },
       {
-        "id": "chiikawa-3",
-        "name": "兔兔・布丁飛躍",
+        "id": "sawako-5",
+        "name": "雪燈願望",
         "rank": 1
       },
       {
-        "id": "chiikawa-4",
-        "name": "小桃鼠・月果森林",
-        "rank": 0
-      },
-      {
-        "id": "chiikawa-5",
-        "name": "海獺・雪夜草莓",
-        "rank": 0
-      },
-      {
-        "id": "chiikawa-6",
-        "name": "吉伊三人組・流星許願夜",
+        "id": "sawako-6",
+        "name": "風早翔太・櫻道微風",
         "rank": 1
       },
       {
-        "id": "chiikawa-7",
-        "name": "栗子饅頭・夜櫻小酌",
+        "id": "sawako-7",
+        "name": "胡桃澤梅・玫瑰花園",
         "rank": 0
       },
       {
-        "id": "chiikawa-8",
-        "name": "風獅爺・拉麵郎星光店",
+        "id": "sawako-8",
+        "name": "矢野綾音・暮光咖啡館",
         "rank": 0
       },
       {
-        "id": "chiikawa-9",
-        "name": "古本屋小蟹・星光書店",
+        "id": "sawako-9",
+        "name": "吉田千鶴・夕陽海堤",
         "rank": 0
       },
       {
-        "id": "chiikawa-10",
-        "name": "睡衣派對・星夜演唱會",
+        "id": "sawako-10",
+        "name": "真田龍・星夜球場",
         "rank": 0
       },
       {
-        "id": "chiikawa-11",
-        "name": "魔法少女吉伊卡哇・星光變身",
+        "id": "sawako-11",
+        "name": "黑沼爽子與風早翔太・星空摩天輪",
         "rank": 1
       },
       {
-        "id": "chiikawa-12",
-        "name": "烏薩奇・月宮章魚燒派對",
-        "rank": 1
-      },
-      {
-        "id": "chiikawa-13",
-        "name": "小八・星空彈唱營火夜",
-        "rank": 1
-      },
-      {
-        "id": "chiikawa-14",
-        "name": "盔甲先生・星夜手作工坊",
+        "id": "sawako-12",
+        "name": "黑沼爽子・雪夜圍巾微笑",
         "rank": 0
       },
       {
-        "id": "chiikawa-15",
-        "name": "那孩子（Anoko）・月夜奇幻森林",
+        "id": "sawako-13",
+        "name": "風早翔太・夏夜花火微笑",
+        "rank": 0
+      },
+      {
+        "id": "sawako-14",
+        "name": "三浦健人・暖陽圖書館",
+        "rank": 0
+      },
+      {
+        "id": "sawako-15",
+        "name": "荒井一市（阿瓶）・夜櫻校門",
         "rank": 0
       }
     ]

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from browser_sync import Backend, QuietHandler, ROOT, login
 
 
-MOTION_CARDS = ('sawako-3', 'jojo-1', 'melody-3', 'gojo-5', 'chiikawa-1')
+MOTION_CARDS = ('melody-3', 'chiikawa-1', 'jojo-1', 'gojo-5', 'sawako-3')
 
 
 class LostReply:
@@ -140,9 +140,9 @@ def check(browser, base, viewport, touch=False):
             hero.dispatchEvent(new TouchEvent(type,{touches:[point],changedTouches:[point]}));
           }
         }""")
-        assert 'JoJo' in page.locator('#pool-name').inner_text()
+        assert 'Chiikawa' in page.locator('#pool-name').inner_text()
 
-    page.locator('[data-pool-index="1"]').click()
+    page.locator('[data-pool-index="2"]').click()
     page.locator('#pool-draw').click()
     assert '退回 2 顆' in page.locator('#pool-message').inner_text()
     assert page.locator('#pool-dialog').bounding_box()['width'] >= viewport['width'] * .9
@@ -180,7 +180,7 @@ def check(browser, base, viewport, touch=False):
     page.locator('#motion').click()
 
     page.locator('[data-tab="pools"]').click()
-    page.locator('[data-pool-index="4"]').click()
+    page.locator('[data-pool-index="1"]').click()
     page.locator('#pool-student').select_option('s2')
     assert '吉伊卡哇' in page.locator('.pool-item.rank-2 strong').inner_text()
     assert page.locator('.pool-item.rank-0:has-text("海獺") small').inner_text() == 'SR · 已收藏'
@@ -197,7 +197,7 @@ def check(browser, base, viewport, touch=False):
     assert '大星星 2 顆 · 彩色星星 1 顆' in page.locator('#pool-wallet').inner_text()
     check_editor(page, backend)
     page.locator('[data-tab="pools"]').click()
-    page.locator('[data-pool-index="4"]').click()
+    page.locator('[data-pool-index="1"]').click()
     page.locator('#pool-student').select_option('s2')
     page.locator('[data-pool-equip="chiikawa-5"]').click()
     page.wait_for_function('!dirty && !saving')
