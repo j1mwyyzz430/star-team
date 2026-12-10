@@ -285,7 +285,9 @@ const cardPools = [
         "name": "領域展開・無量空處",
         "rank": 2,
         "clips": [
-          "idle"
+          "idle",
+          "ultimate",
+          "gacha"
         ]
       },
       {

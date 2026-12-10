@@ -224,7 +224,11 @@
  };
 
  let cinemaStage = '', whiteoutAt = 0, whiteoutTimer = 0;
- const ultimateClipOf = card => card?.clips?.includes('ultimate') ? './skins/motion/' + card.id + '-ultimate.mp4' : '';
+ const ultimateClipOf = card => card?.clips?.includes('gacha')
+  ? './skins/motion/' + card.id + '-gacha.mp4'
+  : card?.clips?.includes('ultimate')
+   ? './skins/motion/' + card.id + '-ultimate.mp4'
+   : '';
 
  function resetWhiteout() {
   clearTimeout(whiteoutTimer);
@@ -323,14 +327,14 @@
   }).catch(() => {
    if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate') reveal(true);
   });
-  revealTimer = setTimeout(() => reveal(true), 14000);
+  revealTimer = setTimeout(() => reveal(true), 20000);
  }
 
  if (gachaVideo) {
   gachaVideo.addEventListener('loadedmetadata', () => {
    if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate' && Number.isFinite(gachaVideo.duration) && gachaVideo.duration > 0) {
     clearTimeout(revealTimer);
-    revealTimer = setTimeout(() => reveal(true), Math.max(2500, Math.min(15000, Math.ceil(gachaVideo.duration * 1000) + 1200)));
+    revealTimer = setTimeout(() => reveal(true), Math.max(2500, Math.min(25000, Math.ceil(gachaVideo.duration * 1000) + 1500)));
    }
   });
   gachaVideo.addEventListener('timeupdate', () => {
