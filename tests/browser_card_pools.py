@@ -157,8 +157,9 @@ def check(browser, base, viewport, touch=False):
     assert backend.state['rosters']['p6'][0]['score'] == 20
     page.locator('#pool-confirm').click()
     page.locator('#pool-dialog[data-phase="opening"]').wait_for()
+    assert page.locator('#pool-gacha-video').get_attribute('src').endswith('gacha-sssr.mp4')
     if touch:
-        page.locator('#pool-close').click()
+        page.locator('#pool-skip-cinema').click()
     page.locator('#pool-dialog[data-phase="result"]').wait_for()
     assert backend.draw_attempts[0] == backend.draw_attempts[1]
     assert 'SSSR · 動態名片' == page.locator('#pool-result-rank').inner_text()

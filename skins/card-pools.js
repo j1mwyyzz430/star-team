@@ -9,6 +9,8 @@
  if (!preview) return;
  const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
+ const cinema = $('#pool-cinema'), gachaVideo = $('#pool-gacha-video'), whiteout = $('#pool-whiteout');
+ const gachaClips = ['./skins/motion/gacha-sr.mp4', './skins/motion/gacha-ssr.mp4', './skins/motion/gacha-sssr.mp4'];
  const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
  const revealDelay = 1900;
@@ -219,9 +221,28 @@
   syncMedia();
  };
 
- function reveal() {
-  if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+ function stopCinema() {
   clearTimeout(revealTimer);
+  dialog.classList.remove('cinema-active');
+  if (cinema) cinema.hidden = true;
+  if (gachaVideo) {
+   gachaVideo.pause();
+   if (gachaVideo.hasAttribute('src')) {
+    gachaVideo.removeAttribute('src');
+    gachaVideo.load();
+   }
+  }
+ }
+ function triggerWhiteout() {
+  if (!whiteout || motionReduced()) return;
+  whiteout.classList.remove('flash');
+  void whiteout.offsetWidth;
+  whiteout.classList.add('flash');
+ }
+ function reveal(fromCinema = false) {
+  if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+  stopCinema();
+  if (fromCinema) triggerWhiteout();
   const {card, name} = pending;
   dialog.dataset.phase = 'result';
   $('#pool-reward-art').hidden = false;
@@ -236,6 +257,22 @@
  }
  dialog.style.setProperty('--opening-duration', revealDelay+'ms');
 
+ if (gachaVideo) {
+  gachaVideo.addEventListener('ended', () => {
+   if (dialog.open && dialog.dataset.phase === 'opening') reveal(true);
+  });
+  gachaVideo.addEventListener('error', () => {
+   if (dialog.open && dialog.dataset.phase === 'opening' && dialog.classList.contains('cinema-active')) {
+    stopCinema();
+    revealTimer = setTimeout(reveal, revealDelay);
+   }
+  });
+ }
+ const skipCinemaBtn = $('#pool-skip-cinema');
+ if (skipCinemaBtn) skipCinemaBtn.onclick = () => {
+  if (dialog.dataset.phase === 'opening') reveal(true);
+ };
+
  async function saveDraw() {
   dialog.dataset.phase = 'saving';
   showActions('','');
@@ -243,6 +280,7 @@
   clearTimeout(saveTimer);
   await flush();
   if (dirty || syncError || conflict) {
+   stopCinema();
    dialog.dataset.phase = conflict ? 'error' : 'retry';
    $('#pool-message').textContent = conflict
     ? '另一部裝置已更新，請關閉視窗並處理同步提示。'
@@ -259,9 +297,32 @@
   $('#pool-title').textContent = '星紋解封';
   $('#pool-message').textContent = '';
   showActions('跳過動畫','');
-  $('#pool-close').focus();
-  if (motionReduced()) reveal();
-  else revealTimer = setTimeout(reveal, revealDelay);
+  if (motionReduced()) {
+   reveal();
+   return;
+  }
+  const clipSrc = gachaClips[card.rank] || gachaClips[0];
+  if (cinema && gachaVideo && clipSrc) {
+   dialog.classList.add('cinema-active');
+   cinema.hidden = false;
+   if (gachaVideo.getAttribute('src') !== clipSrc) gachaVideo.src = clipSrc;
+   gachaVideo.currentTime = 0;
+   gachaVideo.muted = typeof audioEnabled !== 'undefined' ? !audioEnabled : false;
+   skipCinemaBtn?.focus();
+   gachaVideo.play().catch(() => {
+    if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+    gachaVideo.muted = true;
+    return gachaVideo.play();
+   }).catch(() => {
+    if (!dialog.open || dialog.dataset.phase !== 'opening') return;
+    stopCinema();
+    revealTimer = setTimeout(reveal, revealDelay);
+   });
+   revealTimer = setTimeout(() => reveal(true), 9500);
+  } else {
+   $('#pool-close').focus();
+   revealTimer = setTimeout(reveal, revealDelay);
+  }
  }
  $('#pool-confirm').onclick = () => {
   if (!dialog.open || !pending) return;
@@ -287,6 +348,13 @@
   const chosen = left.find(c => (ticket -= weight(c)) < 0) || left.at(-1);
   pending.card = poolCatalog.get(chosen.id);
   pending.name = s.name;
+  // Preload the matched rank clip while the cloud save completes for instant tactile playback.
+  if (!motionReduced() && gachaVideo) {
+   const clipSrc = gachaClips[chosen.rank] || gachaClips[0];
+   gachaVideo.src = clipSrc;
+   gachaVideo.preload = 'auto';
+   gachaVideo.load();
+  }
   if (!commit(() => {
    // The score already includes all rainbow stars, so one draw costs exactly ten small stars.
    s.xp ??= s.score;
@@ -299,19 +367,20 @@
   if (!dialog.open) return;
   const phase = dialog.dataset.phase;
   if (phase === 'confirm') $('#pool-confirm').click();
-  else if (phase === 'opening') reveal();
+  else if (phase === 'opening') reveal(true);
  };
  $('#pool-close').onclick = () => {
-  if (dialog.dataset.phase === 'opening') reveal();
+  if (dialog.dataset.phase === 'opening') reveal(true);
   else dialog.close();
  };
  dialog.addEventListener('cancel', e => {
   const phase = dialog.dataset.phase;
   if (phase === 'saving' || phase === 'opening') e.preventDefault();
-  if (phase === 'opening') reveal();
+  if (phase === 'opening') reveal(true);
  });
  dialog.addEventListener('close', () => {
-  clearTimeout(revealTimer);
+  stopCinema();
+  whiteout?.classList.remove('flash');
   pending = null;
   renderPool();
  });

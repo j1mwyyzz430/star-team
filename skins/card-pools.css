@@ -613,7 +613,70 @@
 #pool-dialog[data-phase="opening"] .pool-nebula { animation: pool-rays var(--opening-duration) both; }
 #pool-dialog[data-phase="opening"] .pool-starfield { animation: pool-dust var(--opening-duration) both; }
 #pool-dialog[data-phase="opening"] .pool-flare { animation: pool-flare var(--opening-duration) both; }
-#pool-dialog[data-phase="result"] #pool-reward-art { animation: pool-reveal .4s ease-out both; }
+#pool-dialog[data-phase="opening"].cinema-active {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  overflow: hidden;
+}
+#pool-dialog[data-phase="opening"].cinema-active > :not(#pool-cinema):not(#pool-whiteout) {
+  display: none;
+}
+#pool-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+#pool-gacha-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#pool-skip-cinema {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 20;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid #ffffff55;
+  background: #0e0b1ec4;
+  color: #fff8ee;
+  font-weight: 750;
+  backdrop-filter: blur(10px);
+}
+#pool-skip-cinema:hover {
+  border-color: #ffe29a;
+  background: #221a40e0;
+}
+#pool-whiteout {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: #ffffff;
+  opacity: 0;
+}
+#pool-whiteout.flash {
+  animation: pool-whiteout 680ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes pool-whiteout {
+  0% { opacity: 1; }
+  22% { opacity: .96; }
+  100% { opacity: 0; }
+}
+#pool-dialog[data-phase="result"] #pool-reward-art { animation: pool-reveal .52s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes pool-orbit {
   58% { transform: rotate(178deg) scale(1.13); opacity: .9; }
   100% { transform: rotate(270deg) scale(2.4); opacity: 0; }
@@ -626,7 +689,7 @@
 @keyframes pool-rays { to { transform: rotate(65deg) scale(1.45); opacity: .76; } }
 @keyframes pool-dust { to { transform: scale(1.44) rotate(14deg); opacity: .15; } }
 @keyframes pool-flare { 75% { opacity: 0; } 91% { opacity: .82; } to { opacity: 0; } }
-@keyframes pool-reveal { from { transform: scale(1.035); opacity: .72; } to { transform: scale(1); opacity: 1; } }
+@keyframes pool-reveal { from { transform: scale(1.07); opacity: .82; } to { transform: scale(1); opacity: 1; } }
 
 #pool-preview {
   width: min(640px, calc(100% - 20px));
