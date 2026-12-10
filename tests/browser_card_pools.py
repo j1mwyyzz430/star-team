@@ -53,10 +53,10 @@ def check_previews(page, expected_name):
         pool.scroll_into_view_if_needed()
         wait_for_video(page, '#pool-cover-motion')
         assert page.locator('#pool-cover-motion').get_attribute('src').endswith(motion_card + '-idle.mp4')
-        assert page.locator('.pool-item').count() == 10
+        assert page.locator('.pool-item').count() == 15
         assert page.locator('.pool-item.rank-2 small').inner_text().startswith('SSSR · ')
-        assert page.locator('.pool-item.rank-1').count() >= 3
-        assert page.locator('.pool-item.rank-0').count() >= 2
+        assert page.locator('.pool-item.rank-1').count() >= 6
+        assert page.locator('.pool-item.rank-0').count() >= 5
 
         for button in page.locator('.pool-item-details [data-pool-preview]').all():
             card_id = button.get_attribute('data-pool-preview')
