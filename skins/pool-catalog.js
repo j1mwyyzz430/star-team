@@ -424,6 +424,91 @@ const cardPools = [
         "rank": 0
       }
     ]
+  },
+  {
+    "name": "火影忍者",
+    "subtitle": "NARUTO · SHIPPUDEN",
+    "color": "#ff8d3b",
+    "cards": [
+      {
+        "id": "naruto-1",
+        "name": "漩渦鳴人・終結之谷螺旋丸",
+        "rank": 2,
+        "clips": [
+          "idle"
+        ]
+      },
+      {
+        "id": "naruto-2",
+        "name": "宇智波佐助・寫輪眼千鳥",
+        "rank": 1
+      },
+      {
+        "id": "naruto-3",
+        "name": "宇智波鼬・須佐能乎鴉夜",
+        "rank": 1
+      },
+      {
+        "id": "naruto-4",
+        "name": "旗木卡卡西・雷切疾走",
+        "rank": 1
+      },
+      {
+        "id": "naruto-5",
+        "name": "波風湊・飛雷神閃光",
+        "rank": 1
+      },
+      {
+        "id": "naruto-6",
+        "name": "宇智波斑・完全體須佐能乎",
+        "rank": 1
+      },
+      {
+        "id": "naruto-7",
+        "name": "自來也・豪傑大玉螺旋丸",
+        "rank": 1
+      },
+      {
+        "id": "naruto-8",
+        "name": "佩恩天道・神羅天征",
+        "rank": 1
+      },
+      {
+        "id": "naruto-9",
+        "name": "宇智波帶土・神威渦流",
+        "rank": 1
+      },
+      {
+        "id": "naruto-10",
+        "name": "邁特凱・八門遁甲夜凱",
+        "rank": 0
+      },
+      {
+        "id": "naruto-11",
+        "name": "春野櫻・百豪櫻花衝",
+        "rank": 0
+      },
+      {
+        "id": "naruto-12",
+        "name": "我愛羅・砂瀑流砂",
+        "rank": 0
+      },
+      {
+        "id": "naruto-13",
+        "name": "日向雛田・柔步雙獅拳",
+        "rank": 0
+      },
+      {
+        "id": "naruto-14",
+        "name": "奈良鹿丸・影子模仿術",
+        "rank": 0
+      },
+      {
+        "id": "naruto-15",
+        "name": "李洛克・木葉旋風",
+        "rank": 0
+      }
+    ]
   }
 ];
 const poolRanks = ['SR', 'SSR', 'SSSR'];

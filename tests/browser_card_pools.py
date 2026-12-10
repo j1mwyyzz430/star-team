@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from browser_sync import Backend, QuietHandler, ROOT, login
 
 
-MOTION_CARDS = ('melody-3', 'chiikawa-1', 'jojo-1', 'gojo-5', 'sawako-3')
+MOTION_CARDS = ('melody-3', 'chiikawa-1', 'jojo-1', 'gojo-5', 'sawako-3', 'naruto-1')
 
 
 class LostReply:
