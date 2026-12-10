@@ -10,7 +10,7 @@
  const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
  const cinema = $('#pool-cinema'), gachaVideo = $('#pool-gacha-video'), whiteout = $('#pool-whiteout');
- const gachaClips = ['./skins/motion/gacha-sr.mp4', './skins/motion/gacha-ssr.mp4', './skins/motion/gacha-sssr.mp4'];
+ const gachaClips = ['./skins/motion/gacha-sr.mp4?v=2', './skins/motion/gacha-ssr.mp4?v=2', './skins/motion/gacha-sssr.mp4?v=2'];
  const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
  const revealDelay = 1900;
@@ -315,13 +315,9 @@
    cinema.hidden = false;
    if (gachaVideo.getAttribute('src') !== clipSrc) gachaVideo.src = clipSrc;
    gachaVideo.currentTime = 0;
-   gachaVideo.muted = typeof audioEnabled !== 'undefined' ? !audioEnabled : false;
+   gachaVideo.muted = true;
    skipCinemaBtn?.focus();
    gachaVideo.play().catch(() => {
-    if (!dialog.open || dialog.dataset.phase !== 'opening') return;
-    gachaVideo.muted = true;
-    return gachaVideo.play();
-   }).catch(() => {
     if (!dialog.open || dialog.dataset.phase !== 'opening') return;
     stopCinema();
     revealTimer = setTimeout(reveal, revealDelay);
