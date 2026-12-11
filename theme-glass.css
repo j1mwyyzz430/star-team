@@ -733,13 +733,736 @@ dialog.reward-viewport-host[open] {
 }
 
 /* ==========================================================================
-   8. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
+   8. Student Cards — Floating Elevation, Right-Aligned Art & Clean T0 Frames
+   ========================================================================== */
+#students.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  row-gap: 22px;
+  column-gap: 22px;
+  padding: 6px 2px 14px;
+}
+
+#students .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), color-mix(in srgb, var(--tint, #dbe6ff) 32%, #ffffff));
+  box-shadow:
+    0 14px 30px rgba(18, 34, 72, 0.1),
+    0 3px 10px rgba(18, 34, 72, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(0);
+  transition:
+    transform 220ms var(--ease-out-expo),
+    box-shadow 260ms var(--ease-out-expo),
+    filter 200ms ease,
+    opacity 200ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #students .card:hover:not(.absent) {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-3px);
+    box-shadow:
+      0 20px 42px rgba(18, 34, 72, 0.16),
+      0 5px 14px rgba(18, 34, 72, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+}
+
+/* Crisp iPad / touch press feedback */
+#students .card:has(.add-student:active:not(:disabled)) {
+  transform: scale(0.982);
+  transition-duration: 95ms;
+}
+
+#students .textured .add-student,
+#students .add-student {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 15px 11px;
+  text-align: left;
+  border-radius: 22px 22px 0 0;
+  background: none;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+#students .add-student:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Top-right luminous gem "+" affordance inside the single add-student button */
+#students .plus-gem {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6272ff 0%, #4150dc 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 16px rgba(65, 80, 220, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 150ms var(--ease-out-expo), box-shadow 180ms ease;
+  pointer-events: none;
+}
+
+#students .skin-card .plus-gem {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--skin-color, #ffd56b) 88%, #ffffff), color-mix(in srgb, var(--skin-color, #f5b43c) 76%, #24153c));
+  color: #151c30;
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--skin-color, #ffd56b) 55%, rgba(0, 0, 0, 0.4)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+#students .add-student:active:not(:disabled) .plus-gem {
+  transform: scale(0.88);
+}
+
+/* Left-anchored student identity so right half stays clear for character art */
+#students .student-top {
+  position: relative;
+  z-index: 7;
+  display: flex !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  min-height: 0 !important;
+  max-width: calc(100% - 44px);
+  padding-bottom: 8px;
+}
+
+#students .student-ident {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#students .student-top > .avatar,
+#students .avatar {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  font-size: 24px !important;
+  border: 3px solid var(--lv-ring, #7ea8ff) !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 6px 16px rgba(16, 28, 56, 0.18) !important;
+  object-position: 50% 20%;
+}
+
+/* Tiered level ring colors */
+#students .card[data-lv-tier="1"] { --lv-ring: #6f94d6; --lv-bg: #eef4ff; --lv-ink: #1f3668; }
+#students .card[data-lv-tier="2"] { --lv-ring: #25b887; --lv-bg: #e7fbf3; --lv-ink: #0f513b; }
+#students .card[data-lv-tier="3"] { --lv-ring: #7c62f0; --lv-bg: #f1edff; --lv-ink: #382387; }
+#students .card[data-lv-tier="4"] { --lv-ring: #ef6a93; --lv-bg: #fff0f6; --lv-ink: #7d193d; }
+#students .card[data-lv-tier="5"] { --lv-ring: #f7c64b; --lv-bg: linear-gradient(135deg, #fff1b5, #f4b73f); --lv-ink: #2c1c05; }
+
+#students .skin-card .student-top > .avatar,
+#students .skin-card .avatar {
+  border-color: var(--lv-ring, var(--skin-color)) !important;
+  box-shadow:
+    0 0 0 2px rgba(10, 16, 32, 0.72),
+    0 0 16px color-mix(in srgb, var(--lv-ring, var(--skin-color)) 62%, transparent) !important;
+}
+
+#students .student-top .student-name,
+#students .student-name {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 850;
+  max-width: 175px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+#students .student-top .student-ident .small,
+#students .student-ident .small {
+  display: inline-block;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+/* Embedded Lv. badge anchored right onto the bottom arc of the circular avatar ring */
+#students .level-badge {
+  position: absolute;
+  top: 69px;
+  left: 47px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: var(--lv-bg, #483184);
+  color: var(--lv-ink, #ffffff);
+  border: 1.5px solid var(--lv-ring, #ffffff);
+  box-shadow: 0 3px 8px rgba(12, 22, 48, 0.3);
+}
+
+/* Lower meta stack — static positioning keeps .level-badge anchored to .add-student */
+#students .card-meta-stack {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+
+#students .card-meta-stack > * {
+  position: relative;
+  z-index: 7;
+}
+
+#students .card-meta-stack > .level-row {
+  position: static;
+}
+
+/* Refined 10-star luminous energy meter slot */
+#students .stars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(126, 146, 184, 0.22);
+  font-size: 16px;
+  line-height: 1;
+  color: rgba(120, 138, 170, 0.34);
+  filter: none;
+  max-width: 248px;
+}
+
+#students .stars span {
+  display: grid;
+  place-items: center;
+  transition: transform 180ms var(--ease-out-expo), color 180ms ease;
+}
+
+#students .stars .filled {
+  color: #f3a900;
+  text-shadow: 0 0 8px rgba(255, 198, 56, 0.68);
+  filter: none;
+}
+
+#students .level-row {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#students .xp-track {
+  height: 5px;
+  margin: 0;
+  max-width: 220px;
+  border-radius: 999px;
+  background: rgba(24, 42, 82, 0.14);
+  overflow: hidden;
+}
+
+#students .xp-track i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5c6af5, #9c5bf5);
+}
+
+#students .skin-label {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  gap: 6px;
+}
+
+#students .skin-label b {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+/* Artwork / Illustrated Skin Cards (Beast, Mecha, Pool SSR/SSSR) */
+#students .skin-card {
+  border: 1.5px solid color-mix(in srgb, var(--skin-color) 72%, rgba(255, 255, 255, 0.5)) !important;
+  box-shadow:
+    0 14px 32px rgba(14, 22, 48, 0.22),
+    0 3px 10px rgba(14, 22, 48, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+}
+
+#students .skin-card .student-name {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(4, 8, 22, 0.92), 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+#students .skin-card .student-ident .small {
+  color: #eef3ff;
+  background: rgba(9, 15, 32, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+/* Keep left readability scrim smooth while preserving right-side character illustration */
+#students .textured .art-shade {
+  background:
+    linear-gradient(90deg, rgba(7, 12, 26, 0.88) 0%, rgba(7, 12, 26, 0.64) 38%, rgba(7, 12, 26, 0.16) 64%, transparent 86%),
+    linear-gradient(0deg, rgba(6, 11, 24, 0.94) 0%, rgba(6, 11, 24, 0.62) 38%, transparent 72%);
+}
+
+#students .textured.tier-1 .art-shade {
+  background:
+    linear-gradient(90deg, rgba(12, 20, 38, 0.86) 0%, rgba(12, 20, 38, 0.54) 44%, transparent 84%),
+    linear-gradient(0deg, rgba(8, 14, 28, 0.9) 0%, transparent 64%);
+}
+
+#students .skin-card .stars {
+  background: rgba(8, 14, 30, 0.66);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+#students .skin-card .stars .filled {
+  color: #ffe27a;
+  text-shadow: 0 0 9px rgba(255, 212, 92, 0.85);
+}
+
+#students .skin-card .level-row {
+  color: #e9effd;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  background: none;
+  padding: 0;
+}
+
+#students .skin-card .xp-track {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#students .skin-card .xp-track i {
+  background: linear-gradient(90deg, var(--skin-color), #fff2be);
+}
+
+#students .skin-card .skin-label {
+  color: #fff4d2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+}
+
+/* Clean T0 Mythic & SSSR Double Metallic Hairline Frame + Holo Foil (Zero Cross-Card Collisions) */
+#students .textured.tier-0 {
+  overflow: hidden !important;
+  border: 2px solid color-mix(in srgb, var(--skin-color) 85%, #fff0c2) !important;
+  box-shadow:
+    0 14px 32px rgba(14, 22, 48, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
+    0 0 22px color-mix(in srgb, var(--skin-color) 32%, transparent);
+  animation: glassT0Breath 4.2s ease-in-out infinite;
+}
+
+#students .textured.tier-0::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 17px;
+  border: 1px solid color-mix(in srgb, var(--skin-color) 62%, #fff8dc);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--skin-color) 26%, transparent);
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0.78;
+}
+
+/* Keep .skin-border in DOM for contract compatibility, prevent outer tile overflow */
+#students .textured.tier-0 .skin-border {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit;
+  opacity: 0 !important;
+  overflow: hidden;
+}
+
+#students .textured.tier-0 .awakening-seal {
+  top: 12px;
+  left: auto;
+  right: 52px;
+  z-index: 8;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(12, 18, 36, 0.78);
+  border: 1px solid color-mix(in srgb, var(--skin-color) 75%, #fff2c6);
+  color: #fff2c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Subtle diagonal Holo Foil shimmer on T0 and SSSR cards */
+#students .textured.tier-0::before,
+#students .pool-equipped.rank-2::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  inset: -40%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 36%,
+    rgba(255, 240, 200, 0.08) 45%,
+    rgba(190, 232, 255, 0.16) 50%,
+    rgba(255, 210, 245, 0.1) 55%,
+    transparent 64%
+  );
+  transform: translateX(-55%);
+  animation: glassHoloSweep 6.8s ease-in-out infinite;
+  opacity: 0.85;
+}
+
+@keyframes glassT0Breath {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px rgba(14, 22, 48, 0.22),
+      0 0 0 1px rgba(255, 255, 255, 0.24) inset,
+      0 0 18px color-mix(in srgb, var(--skin-color) 28%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px rgba(14, 22, 48, 0.26),
+      0 0 0 1px rgba(255, 255, 255, 0.34) inset,
+      0 0 28px color-mix(in srgb, var(--skin-color) 46%, transparent);
+  }
+}
+
+@keyframes glassHoloSweep {
+  0%, 18% { transform: translateX(-62%); opacity: 0; }
+  36% { opacity: 0.9; }
+  62%, 100% { transform: translateX(62%); opacity: 0; }
+}
+
+/* Card Rewards Footer Bar */
+#students .rewards {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 0 0 20px 20px;
+  background: rgba(248, 250, 255, 0.88);
+  border-top: 1px solid rgba(126, 146, 184, 0.18);
+  flex-wrap: nowrap;
+}
+
+#students .skin-card .rewards {
+  background: rgba(11, 17, 32, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4ead2;
+}
+
+#students .big-stars-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+
+#students .big {
+  font-size: 22px;
+  line-height: 1;
+  color: #f2ae14;
+}
+
+#students .empty-star {
+  color: rgba(148, 164, 194, 0.36);
+}
+
+/* High-contrast rainbow badge & dark pill behind ×N */
+#students .rewards .badge {
+  padding: 3px 6px 3px 7px;
+  border-radius: 11px;
+  gap: 5px;
+  min-height: 34px;
+  border: 1px solid rgba(126, 146, 184, 0.28);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  flex: none;
+}
+
+#students .skin-card .rewards .badge {
+  background: rgba(22, 31, 52, 0.92);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff6dc;
+}
+
+#students .rewards .badge .rainbow {
+  font-size: 24px;
+  line-height: 1;
+}
+
+#students .rewards .badge b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.15;
+  background: rgba(15, 23, 44, 0.86);
+  color: #fff9ea;
+  letter-spacing: 0.02em;
+}
+
+#students .rewards .badge.super-live {
+  border-color: #b776f5;
+  box-shadow: 0 0 14px rgba(176, 98, 245, 0.38);
+}
+
+#students .rewards .badge.super-live::before {
+  inset: -3px;
+  border-width: 1.5px;
+}
+
+#students .rewards .badge.super-live::after {
+  font-size: 15px;
+  right: -6px;
+  top: -10px;
+}
+
+#students .rewards .badge.super-live .rainbow {
+  font-size: 26px;
+}
+
+#students .rewards .deduct {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid rgba(207, 102, 130, 0.45);
+  background: rgba(255, 242, 245, 0.95);
+  color: #a62244;
+  white-space: nowrap;
+}
+
+#students .skin-card .rewards .deduct {
+  background: rgba(255, 240, 244, 0.92);
+  border-color: rgba(235, 132, 158, 0.6);
+  color: #9e1b3f;
+}
+
+#students .rewards .edit {
+  margin-left: auto;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(236, 241, 252, 0.9);
+  border: 1px solid rgba(126, 146, 184, 0.3);
+  color: var(--ink);
+}
+
+#students .skin-card .rewards .edit {
+  background: rgba(38, 50, 76, 0.92);
+  border-color: rgba(154, 174, 212, 0.34);
+  color: #f4f7ff;
+}
+
+/* Absent students: unified opacity + grayscale, zero animations or tilt */
+#students .card.absent {
+  opacity: 0.35;
+  filter: grayscale(0.75);
+  animation: none !important;
+  transform: none !important;
+}
+
+#students .card.absent::before,
+#students .card.absent::after,
+#students .card.absent .skin-art,
+#students .card.absent .badge.super-live,
+#students .card.absent .badge.super-live::before,
+#students .card.absent .badge.super-live::after,
+#students .card.absent .rainbow {
+  animation: none !important;
+}
+
+#students .card.absent .plus-gem {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Short-lived star-burst canvas layer (auto-destroyed after ~650ms) */
+.glass-star-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 14;
+  border-radius: inherit;
+}
+
+/* Responsive grid breakpoints: 6 cards above fold on 1280x800 & 1024x768 */
+@media (min-width: 1560px) {
+  #students.grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1120px) {
+  #students.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  #students .textured .add-student,
+  #students .add-student {
+    padding: 13px 13px 10px;
+  }
+
+  #students .student-top > .avatar,
+  #students .avatar {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+    flex: 0 0 56px !important;
+    font-size: 21px !important;
+  }
+
+  #students .level-badge {
+    top: 60px;
+    left: 41px;
+  }
+
+  #students .student-top .student-name,
+  #students .student-name {
+    font-size: 18px;
+    max-width: 135px;
+  }
+
+  #students .stars {
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+
+  #students .rewards {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  #students .big {
+    font-size: 19px;
+  }
+
+  #students .rewards .badge .rainbow,
+  #students .rewards .badge.super-live .rainbow {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 920px) {
+  #students.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 620px) {
+  #students.grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 4px 0 12px;
+  }
+
+  #students .textured .add-student,
+  #students .add-student {
+    padding: 14px 14px 11px;
+  }
+
+  #students .student-top > .avatar,
+  #students .avatar {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    flex: 0 0 60px !important;
+    font-size: 22px !important;
+  }
+
+  #students .level-badge {
+    top: 64px;
+    left: 44px;
+  }
+
+  #students .student-top .student-name,
+  #students .student-name {
+    font-size: 20px;
+    max-width: 200px;
+  }
+
+  #students .stars {
+    font-size: 16px;
+    max-width: 260px;
+  }
+}
+
+/* ==========================================================================
+   9. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
    Strip translate/scale/loop animations; preserve gentle opacity crossfades.
    ========================================================================== */
 .calm button:hover:not(:disabled),
 .calm button:active:not(:disabled),
 .calm .manage-menu,
-.calm .manage-menu[data-open="true"] {
+.calm .manage-menu[data-open="true"],
+.calm #students .card,
+.calm #students .card:hover:not(.absent),
+.calm #students .card:has(.add-student:active:not(:disabled)) {
   transform: none !important;
   scale: none !important;
 }
@@ -753,14 +1476,26 @@ dialog.reward-viewport-host[open] {
 }
 
 .calm dialog[open],
-.calm .toast {
+.calm .toast,
+.calm #students .textured.tier-0,
+.calm #students .textured.tier-0::before,
+.calm #students .pool-equipped.rank-2::before {
   animation: none !important;
+}
+
+.calm #students .textured.tier-0::before,
+.calm #students .pool-equipped.rank-2::before,
+.calm .glass-star-burst {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   button,
   button:hover:not(:disabled),
-  button:active:not(:disabled) {
+  button:active:not(:disabled),
+  #students .card,
+  #students .card:hover:not(.absent),
+  #students .card:has(.add-student:active:not(:disabled)) {
     transform: none !important;
     scale: none !important;
     transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease !important;
@@ -779,7 +1514,17 @@ dialog.reward-viewport-host[open] {
   }
 
   dialog[open],
-  .toast {
+  .toast,
+  #students .textured.tier-0,
+  #students .textured.tier-0::before,
+  #students .pool-equipped.rank-2::before {
     animation: none !important;
   }
+
+  #students .textured.tier-0::before,
+  #students .pool-equipped.rank-2::before,
+  .glass-star-burst {
+    display: none !important;
+  }
 }
+

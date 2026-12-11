@@ -29,3 +29,21 @@
 - 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、備份分支 `backup/pre-redesign-20261211-849b3ed`。
 - 下一步：實作第二批（學生卡排版、T0 邊框收斂、星能槽、加星短促粒子與觸控/滑鼠微互動）。
 
+## 2026-12-11 香港時間｜第二批：學生神獸卡全面升級與短促加星粒子
+
+- 工作分支：`feat/ui-redesign`（承接第一批 `ac0a0c9`）
+- 變更摘要：
+  - 調整 [index.html](../index.html) 的 `studentCardMarkup`：加入等級階層屬性 `data-lv-tier`、單一 `button.add-student[data-add]` 內右上角發光 `＋` 寶石視覺標記（確保點一下只加一星，無巢狀按鈕）、底部資訊遮罩層與精巧可及性編輯圖示鈕（保留原 `id`、`data-add`/`data-sub`/`data-edit`、`.level-badge` 與 `.skin-border` 契約）；同步以 `scripts/build-google-index.py` 重建 [google-backend/Index.html](../google-backend/Index.html)。
+  - 擴充 [theme-glass.css](../theme-glass.css)：學生卡網格 3 欄（間距 `18–22px`）於 `1280×800` 與 `1024×768` 一屏完整呈現兩排 6 張卡；角色原畫靠右、頭像姓名靠左；`Lv.` 徽章內嵌於分級色圓形頭像光環底緣；10 顆小星星升級為發光星能刻度槽；彩色星星 `×N` 加上高對比深色底框；T0 卡片收斂舊拼貼外溢邊框，改為雙層圓角金屬細框＋柔和呼吸光暈＋斜向淡虹光掃光（Holo Foil）；缺席學生連同外框套用 `opacity: 0.35; filter: grayscale(0.75)` 並停用動畫；`.calm` 與 `prefers-reduced-motion: reduce` 立即停用粒子、掃光與傾斜。
+  - 擴充 [ui-glass.js](../ui-glass.js)：加星時於右上角觸發短促（620ms 自動銷毀）原生 Canvas 金色爆星粒子（中央留給原畫）；僅在細指標滑鼠環境啟用輕微 3D 傾斜（±2.8°），觸控裝置（iPad）維持乾脆按壓回饋。
+- 卡片 ID／素材：無新增或替換。
+- 測試裝置與結果（隔離假學生與模擬後端）：
+  - `node --test tests/*.test.cjs`：36/36 全數通過（含 `progression.test.cjs` 與 `backend.test.cjs` 鏡像核對）。
+  - Chromium Playwright：`browser_wheel_alignment`、`browser_mecha_motion`、`browser_card_pools` 全數通過。
+  - 模擬視口實測：`1280×800`（第 6 張卡底緣 `674px < 800px`）、`1024×768`（第 6 張卡底緣 `636px < 768px`）、`390×844` 無橫向溢出與零卡片重疊；實拍 16:9 寬卡與 280×280 正方裁切均保持角色靠右清晰；加星短促粒子正常產生並自動銷毀；關閉動態時粒子數為 0。
+- 未驗項目：尚未在實機 iPad Safari 確認觸控手感、動態名片與掃光效能。
+- 發布狀態：僅於 `feat/ui-redesign` 分支提交，尚未合併至 `main`。
+- 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、備份分支 `backup/pre-redesign-20261211-849b3ed`、第一批提交 `ac0a0c9`。
+- 下一步：實作第三批（主題抽卡舞台限高與懸浮玻璃底座、覺醒全螢幕演出視覺升級與端到端流程驗收）。
+
+
