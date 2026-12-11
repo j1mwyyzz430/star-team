@@ -1,0 +1,161 @@
+[
+  {
+    "chapter": 1,
+    "language": "zh",
+    "durationMs": 252029,
+    "expectedChars": 904,
+    "matchedChars": 867,
+    "maxUnmatchedChars": 2,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 903,
+    "pageStartsMs": {
+      "1": 5400,
+      "2": 47700,
+      "3": 89780,
+      "4": 132100,
+      "5": 178370,
+      "6": 229920
+    },
+    "cueCount": 632
+  },
+  {
+    "chapter": 2,
+    "language": "zh",
+    "durationMs": 168516,
+    "expectedChars": 619,
+    "matchedChars": 593,
+    "maxUnmatchedChars": 2,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 618,
+    "pageStartsMs": {
+      "7": 3390,
+      "8": 47970,
+      "9": 99060,
+      "10": 137850
+    },
+    "cueCount": 432
+  },
+  {
+    "chapter": 3,
+    "language": "zh",
+    "durationMs": 261407,
+    "expectedChars": 1009,
+    "matchedChars": 977,
+    "maxUnmatchedChars": 2,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 1008,
+    "pageStartsMs": {
+      "11": 2660,
+      "12": 41100,
+      "13": 78670,
+      "14": 119360,
+      "15": 172120,
+      "16": 211720,
+      "17": 239810
+    },
+    "cueCount": 718
+  },
+  {
+    "chapter": 4,
+    "language": "zh",
+    "durationMs": 261068,
+    "expectedChars": 1059,
+    "matchedChars": 999,
+    "maxUnmatchedChars": 4,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 1058,
+    "pageStartsMs": {
+      "18": 2620,
+      "19": 35500,
+      "20": 84820,
+      "21": 133720,
+      "22": 176830,
+      "23": 210470,
+      "24": 245090
+    },
+    "cueCount": 746
+  },
+  {
+    "chapter": 5,
+    "language": "zh",
+    "durationMs": 267651,
+    "expectedChars": 1028,
+    "matchedChars": 986,
+    "maxUnmatchedChars": 1,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 1027,
+    "pageStartsMs": {
+      "25": 2960,
+      "26": 29600,
+      "27": 61620,
+      "28": 91080,
+      "29": 135920,
+      "30": 176900,
+      "31": 222070
+    },
+    "cueCount": 685
+  },
+  {
+    "chapter": 6,
+    "language": "zh",
+    "durationMs": 388284,
+    "expectedChars": 1622,
+    "matchedChars": 1546,
+    "maxUnmatchedChars": 6,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 1621,
+    "pageStartsMs": {
+      "32": 2280,
+      "33": 43490,
+      "34": 78250,
+      "35": 116950,
+      "36": 156060,
+      "37": 195300,
+      "38": 237400,
+      "39": 277880,
+      "40": 311740,
+      "41": 349300
+    },
+    "cueCount": 1139
+  },
+  {
+    "chapter": 7,
+    "language": "zh",
+    "durationMs": 328986,
+    "expectedChars": 1368,
+    "matchedChars": 1305,
+    "maxUnmatchedChars": 4,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 1367,
+    "pageStartsMs": {
+      "42": 2900,
+      "43": 46030,
+      "44": 87030,
+      "45": 132010,
+      "46": 181860,
+      "47": 232660,
+      "48": 277240,
+      "49": 299380
+    },
+    "cueCount": 975
+  },
+  {
+    "chapter": 8,
+    "language": "zh",
+    "durationMs": 234527,
+    "expectedChars": 890,
+    "matchedChars": 866,
+    "maxUnmatchedChars": 2,
+    "firstMatchedIndex": 0,
+    "lastMatchedIndex": 889,
+    "pageStartsMs": {
+      "50": 2660,
+      "51": 38190,
+      "52": 80230,
+      "53": 127360,
+      "54": 174860,
+      "55": 217780
+    },
+    "cueCount": 626
+  }
+]
