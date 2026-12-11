@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-HK" data-paper="cream" data-text-size="standard">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,17 +7,92 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    const appearanceStorageKey = 'xilihulu.readerAppearance';
+    try {
+      const savedAppearance = JSON.parse(localStorage.getItem(appearanceStorageKey));
+      if (['cream', 'white', 'green', 'blue', 'night'].includes(savedAppearance?.paper)) {
+        document.documentElement.dataset.paper = savedAppearance.paper;
+      }
+      if (['small', 'standard', 'large', 'largest'].includes(savedAppearance?.textSize)) {
+        document.documentElement.dataset.textSize = savedAppearance.textSize;
+      }
+    } catch {
+      // The default paper and text size also work when storage is unavailable.
+    }
+  </script>
   <style>
     :root {
       --paper: #FCF9F2;
       --ink: #27221E;
-      --muted: #78716C;
-      --amber: #D97706;
-      --amber-dark: #B45309;
-      --amber-soft: #FEF3C7;
-      --amber-border: rgba(217, 119, 6, 0.25);
+      --muted: #6E655B;
+      --stage-light: #F2EBDC;
+      --stage-dark: #DFD4BF;
+      --bar: #FFFCF6;
+      --control: #FFF8E9;
+      --control-quiet: #F3EDE2;
+      --book-edge: #D2C3A9;
+      --line: #D9CBB8;
+      --amber: #A35513;
+      --amber-dark: #813C0A;
+      --amber-soft: #F1E1BF;
+      --amber-text: #79430F;
       --badge: #5B6E82;
+      --reading-size: clamp(15.5px, 1.45vw, 17px);
+      color-scheme: light;
     }
+    :root[data-paper="white"] {
+      --paper: #FAFAF8;
+      --stage-light: #F2F2EF;
+      --stage-dark: #D9DBD9;
+      --bar: #FFFFFF;
+      --control: #F8F5EF;
+      --control-quiet: #EFEEEA;
+      --book-edge: #CDCEC8;
+      --line: #DADBD6;
+    }
+    :root[data-paper="green"] {
+      --paper: #EDF4E5;
+      --stage-light: #E5EFDF;
+      --stage-dark: #C8D5C0;
+      --bar: #F5F8F0;
+      --control: #F3F7EB;
+      --control-quiet: #E8EFE1;
+      --book-edge: #BCCBB4;
+      --line: #C9D6BF;
+    }
+    :root[data-paper="blue"] {
+      --paper: #EBF2F7;
+      --stage-light: #E3EDF4;
+      --stage-dark: #BFCDD9;
+      --bar: #F3F8FB;
+      --control: #EFF5F9;
+      --control-quiet: #E5EDF4;
+      --book-edge: #B4C3D0;
+      --line: #C6D4E0;
+    }
+    :root[data-paper="night"] {
+      --paper: #272D38;
+      --ink: #F1E8DA;
+      --muted: #BEBAC1;
+      --stage-light: #292F40;
+      --stage-dark: #151A24;
+      --bar: #1F2530;
+      --control: #333B48;
+      --control-quiet: #2C3440;
+      --book-edge: #485365;
+      --line: #505A69;
+      --amber: #A55327;
+      --amber-dark: #89431F;
+      --amber-soft: #483728;
+      --amber-text: #F5C382;
+      --badge: #526D89;
+      color-scheme: dark;
+    }
+    :root[data-text-size="small"] { --reading-size: clamp(14px, 1.28vw, 15px); }
+    :root[data-text-size="large"] { --reading-size: clamp(19px, 1.76vw, 20.5px); }
+    :root[data-text-size="largest"] { --reading-size: clamp(23px, 2.15vw, 25px); }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -26,7 +101,7 @@
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #F2EBDC 0%, #DFD4BF 100%);
+      background: radial-gradient(circle at 50% 35%, var(--stage-light), var(--stage-dark));
       color: var(--ink);
       font-family: 'Noto Serif TC', 'Songti TC', 'PingFang HK', 'PMingLiU', serif;
       display: flex;
@@ -38,13 +113,13 @@
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang HK', sans-serif;
     }
     .hidden { display: none !important; }
+    .paper-filter { position: absolute; pointer-events: none; }
 
     /* Header */
     .top-bar {
       width: 100%;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--amber-border);
+      background: var(--bar);
+      border-bottom: 1px solid var(--line);
       padding: 8px 18px;
       display: flex;
       align-items: center;
@@ -60,22 +135,19 @@
       flex-wrap: wrap;
     }
     .ctrl-select {
-      background: #FFFBEB;
-      border: 1px solid rgba(217, 119, 6, 0.32);
-      color: #292524;
+      background: var(--control);
+      border: 1px solid var(--line);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 600;
       border-radius: 8px;
       padding: 6px 10px;
       cursor: pointer;
-      outline: none;
       max-width: 210px;
       text-overflow: ellipsis;
     }
     .ctrl-select.neutral {
-      background: #F5F5F4;
-      border-color: #D6D3D1;
-      color: #44403C;
+      background: var(--control-quiet);
       font-weight: 500;
     }
     .ctrl-btn {
@@ -101,15 +173,93 @@
     }
     .ctrl-btn.playing:hover { background: #292524; }
     .ctrl-pill {
-      background: #FFFBEB;
-      border: 1px solid rgba(217, 119, 6, 0.3);
-      color: #92400E;
+      background: var(--control);
+      border: 1px solid var(--line);
+      color: var(--amber-text);
       font-size: 12px;
       font-weight: 500;
       border-radius: 8px;
       padding: 6px 10px;
       cursor: pointer;
     }
+    .settings-trigger { font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .settings-trigger:hover { background: var(--amber-soft); }
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--amber-text);
+      outline-offset: 2px;
+    }
+
+    /* Reading settings */
+    .reading-dialog {
+      width: min(440px, calc(100% - 28px));
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--ink);
+      background: var(--bar);
+      box-shadow: 0 20px 60px rgba(17, 18, 31, 0.24);
+      max-height: calc(100% - 24px);
+    }
+    .reading-dialog::backdrop { background: rgba(22, 19, 19, 0.43); }
+    .reading-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .reading-dialog h2 { font-size: 18px; margin: 0; }
+    .reading-dialog fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+    .reading-dialog fieldset + fieldset { margin-top: 17px; }
+    .reading-dialog legend { margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .reading-options { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .paper-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .reading-choice { position: relative; cursor: pointer; min-width: 0; }
+    .reading-choice input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .choice-label {
+      min-height: 44px;
+      padding: 8px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--control-quiet);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .reading-choice input:checked + .choice-label {
+      background: var(--amber-soft);
+      box-shadow: inset 0 0 0 1px var(--amber-text);
+      color: var(--amber-text);
+      font-weight: 700;
+    }
+    .reading-choice input:focus-visible + .choice-label {
+      outline: 2px solid var(--amber-text);
+      outline-offset: 2px;
+    }
+    .paper-swatch {
+      width: 23px;
+      height: 19px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--swatch);
+    }
+    .paper-swatch.cream { --swatch: #FCF9F2; }
+    .paper-swatch.white { --swatch: #FAFAF8; }
+    .paper-swatch.green { --swatch: #DDEBD3; }
+    .paper-swatch.blue { --swatch: #DCEBF5; }
+    .paper-swatch.night { --swatch: #272D38; }
 
     /* Main Open Book Stage */
     .stage {
@@ -125,17 +275,19 @@
       width: 100%;
       max-width: 1120px;
       height: 100%;
-      max-height: 690px;
+      max-height: 740px;
       background: var(--paper);
       border-radius: 12px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       overflow: hidden;
       position: relative;
+      touch-action: pan-y pinch-zoom;
       box-shadow:
-        0 24px 60px rgba(62, 46, 26, 0.22),
-        0 4px 12px rgba(62, 46, 26, 0.12),
-        inset 0 0 0 1px rgba(170, 146, 112, 0.28);
+        0 3px 0 var(--book-edge),
+        0 5px 0 var(--line),
+        0 20px 44px rgba(34, 28, 25, 0.26),
+        inset 0 0 0 1px var(--line);
     }
     .book-spread::before {
       content: "";
@@ -159,31 +311,37 @@
     .novel-page {
       height: 100%;
       min-height: 0;
+      min-width: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 18px 34px 14px;
+      padding: 18px clamp(21px, 2.5vw, 34px) 14px;
       position: relative;
+      background: var(--paper);
+      touch-action: pan-y pinch-zoom;
     }
     .left-page {
-      border-right: 1px solid rgba(217, 119, 6, 0.16);
+      border-right: 1px solid var(--line);
+    }
+    .novel-page.story-page {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      overscroll-behavior-y: contain;
     }
     @media (max-width: 859px) {
-      .book-spread { grid-template-columns: 1fr; }
+      .top-bar { display: grid; grid-template-columns: minmax(0, 1fr); padding: 6px 10px; gap: 6px; }
+      .bar-section { justify-content: space-between; flex-wrap: nowrap; }
+      .bar-section #chapterSelect { max-width: calc(100% - 88px); }
+      .audio-controls { gap: 5px; }
+      .audio-controls .ctrl-select { padding-inline: 7px; }
+      .audio-controls .ctrl-btn { padding-inline: 12px; }
+      .stage { padding: 9px 9px 12px; }
+      .book-spread { grid-template-columns: minmax(0, 1fr); }
       .book-spread::before { display: none; }
       .left-page { border-right: none; }
-      .right-page { display: none !important; }
-      .novel-page { padding: 14px 20px 10px; }
+      #rightPage { display: none !important; }
+      .novel-page { padding: 13px 16px 10px; }
       .hide-mobile { display: none !important; }
-
-      .novel-page.story-page { overflow-y: auto; }
-      .story-page .page-body-col,
-      .story-page .page-body-row { flex: 1 0 auto; overflow: visible; }
-      .story-page .novel-prose { overflow: visible; }
-      .story-page .img-box-top,
-      .story-page .img-box-bottom { height: 26vh; max-height: 180px; flex: 0 0 auto; }
-      .story-page .img-box-side { height: auto; max-height: 220px; }
-      .story-page .img-box-side .spot-img { max-height: 220px; }
     }
 
     /* Cover */
@@ -195,15 +353,15 @@
       justify-content: center;
     }
     .cover-art-wrap img {
-      max-height: 86%;
-      max-width: 94%;
+      max-height: 94%;
+      max-width: 100%;
       object-fit: contain;
     }
     .cover-caption {
       text-align: center;
       font-size: 11px;
       letter-spacing: 0.24em;
-      color: #A8A29E;
+      color: var(--muted);
       padding-top: 6px;
     }
     .cover-right-wrap {
@@ -219,25 +377,25 @@
     .cover-kicker {
       font-size: 12px;
       letter-spacing: 0.34em;
-      color: rgba(180, 83, 9, 0.78);
+      color: var(--amber-text);
       margin-bottom: 12px;
     }
     .cover-title {
       font-size: clamp(30px, 3.6vw, 46px);
       font-weight: 900;
-      color: #292524;
+      color: var(--ink);
       letter-spacing: 0.16em;
       margin: 0 0 18px;
     }
     .cover-rule {
       width: 48px;
       height: 2px;
-      background: rgba(217, 119, 6, 0.55);
+      background: var(--amber);
       margin-bottom: 22px;
     }
     .cover-desc {
       font-size: 14px;
-      color: #57534E;
+      color: var(--muted);
       line-height: 1.95;
       max-width: 310px;
       margin: 0 0 28px;
@@ -255,16 +413,19 @@
       transition: background 0.15s ease;
     }
     .start-btn:hover { background: var(--amber-dark); }
+    .end-illustration { max-height: 62%; max-width: 100%; min-height: 0; margin-bottom: 12px; }
+    .end-title { font-size: 18px; font-weight: 700; letter-spacing: 0.3em; margin-bottom: 8px; }
+    .end-summary { font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 280px; margin: 0; }
 
     /* Story Page Layout */
     .running-header {
       text-align: center;
       font-size: 11px;
       letter-spacing: 0.22em;
-      color: #A8A29E;
+      color: var(--muted);
       padding-bottom: 6px;
       margin-bottom: 8px;
-      border-bottom: 1px solid rgba(217, 119, 6, 0.16);
+      border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
     .chapter-header {
@@ -292,68 +453,57 @@
       margin: 0;
       font-size: 19px;
       font-weight: 700;
-      color: #292524;
+      color: var(--ink);
       letter-spacing: 0.12em;
     }
     .page-body-col {
-      flex: 1;
-      min-height: 0;
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
     }
     .page-body-row {
-      flex: 1;
-      min-height: 0;
+      flex: 1 0 auto;
       display: flex;
       align-items: center;
-      gap: 14px;
-      overflow: hidden;
+      gap: 12px;
     }
-    .img-box-top {
-      height: 33%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 8px;
-    }
-    .img-box-bottom {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 6px;
-    }
-    .img-box-side {
-      width: 34%;
-      height: 100%;
-      flex-shrink: 0;
+    .img-box-top, .img-box-side, .img-box-bottom {
+      height: clamp(188px, 32vh, 268px);
+      height: clamp(188px, 32dvh, 268px);
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .img-box-top { margin-bottom: 8px; }
+    .img-box-bottom { margin-top: 6px; }
+    .img-box-side { width: 43%; }
     .spot-img {
+      display: block;
       max-height: 100%;
-      max-width: 88%;
+      max-width: 100%;
       object-fit: contain;
-      mix-blend-mode: multiply;
-      filter: contrast(1.03) saturate(1.05);
+      filter: url(#transparent-paper);
       pointer-events: none;
     }
-    .img-box-side .spot-img {
-      max-height: 82%;
-      max-width: 100%;
+    .spot-img.paper-cleared { filter: none; }
+    .story-page .spot-img { width: 100%; height: 100%; }
+    @media (max-width: 859px) {
+      .page-body-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .img-box-side { width: 100%; }
+      .img-box-top, .img-box-side, .img-box-bottom {
+        height: clamp(178px, 32vh, 272px);
+        height: clamp(178px, 32dvh, 272px);
+      }
     }
     .novel-prose {
-      font-size: clamp(13.5px, 1.28vw, 15.2px);
+      font-size: var(--reading-size);
       line-height: 1.72;
       letter-spacing: 0.03em;
-      color: #2B2520;
+      color: var(--ink);
       text-align: justify;
-      overflow: hidden;
+      min-width: 0;
     }
     .novel-prose p {
       margin: 0 0 6px;
@@ -361,17 +511,17 @@
     }
     .novel-prose p.bang-line {
       text-indent: 0;
-      font-size: 26px;
+      font-size: 1.65em;
       font-weight: 900;
       text-align: center;
       letter-spacing: 0.22em;
-      color: #334155;
+      color: var(--ink);
       margin: 4px 0;
     }
     .page-footer {
       text-align: center;
       font-size: 12px;
-      color: #A8A29E;
+      color: var(--muted);
       padding-top: 6px;
       letter-spacing: 0.14em;
       flex-shrink: 0;
@@ -395,9 +545,8 @@
     /* Bottom Navigation Bar */
     .bottom-bar {
       width: 100%;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--amber-border);
+      background: var(--bar);
+      border-top: 1px solid var(--line);
       padding: 8px 22px;
       display: flex;
       align-items: center;
@@ -416,10 +565,10 @@
       transition: background 0.15s ease, opacity 0.15s ease;
     }
     .nav-btn.prev {
-      background: #F5F5F4;
-      color: #292524;
+      background: var(--control-quiet);
+      color: var(--ink);
     }
-    .nav-btn.prev:hover:not(:disabled) { background: #FEF3C7; }
+    .nav-btn.prev:hover:not(:disabled) { background: var(--amber-soft); }
     .nav-btn.next {
       background: var(--amber);
       color: #FFFFFF;
@@ -431,6 +580,7 @@
     }
     .progress-center {
       flex: 1;
+      min-width: 0;
       max-width: 440px;
       display: flex;
       flex-direction: column;
@@ -442,12 +592,14 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: #57534E;
+      color: var(--muted);
+      max-width: 100%;
     }
-    .status-page { font-weight: 700; color: #292524; }
-    .status-sep { color: #D6D3D1; }
+    .status-page { font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .status-sep { color: var(--muted); }
     .status-msg {
-      color: #92400E;
+      color: var(--amber-text);
+      min-width: 0;
       max-width: 280px;
       white-space: nowrap;
       overflow: hidden;
@@ -456,7 +608,7 @@
     .progress-track {
       width: 100%;
       height: 6px;
-      background: #FEF3C7;
+      background: var(--amber-soft);
       border-radius: 9999px;
       overflow: hidden;
       cursor: pointer;
@@ -468,27 +620,99 @@
       width: 0%;
       transition: width 0.25s ease;
     }
-
-    .page-flip-next { animation: flipNext 0.25s ease-out; }
-    .page-flip-prev { animation: flipPrev 0.25s ease-out; }
-    @keyframes flipNext {
-      from { opacity: 0.55; transform: translateX(14px); }
-      to   { opacity: 1; transform: translateX(0); }
+    @media (max-width: 540px) {
+      .bottom-bar {
+        gap: 8px;
+        padding: 6px 9px max(6px, env(safe-area-inset-bottom));
+      }
+      .nav-btn { min-height: 36px; padding-inline: 8px; white-space: nowrap; }
+      .status-row { flex-wrap: wrap; justify-content: center; column-gap: 0; row-gap: 1px; }
+      .status-sep { display: none; }
+      .status-msg { flex-basis: 100%; text-align: center; font-size: 11px; }
     }
-    @keyframes flipPrev {
-      from { opacity: 0.55; transform: translateX(-14px); }
-      to   { opacity: 1; transform: translateX(0); }
+
+    /* The front and reverse sides of the moving paper share one hinge. */
+    .page-turn {
+      position: absolute;
+      inset: 0;
+      perspective: 2200px;
+      z-index: 12;
+      pointer-events: none;
+      --turn-time: 510ms;
+      --turn-angle: -180deg;
+      --turn-fold: to right;
+    }
+    .page-turn.quick { --turn-time: 255ms; }
+    .page-turn[data-direction="prev"] { --turn-angle: 180deg; --turn-fold: to left; }
+    .turn-underlay, .turn-sheet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+    }
+    .page-turn[data-direction="next"] .turn-underlay,
+    .page-turn[data-direction="prev"] .turn-sheet { left: 0; }
+    .page-turn[data-direction="prev"] .turn-underlay,
+    .page-turn[data-direction="next"] .turn-sheet { right: 0; }
+    .turn-sheet {
+      transform-style: preserve-3d;
+      transform-origin: left center;
+      animation: turn-leaf var(--turn-time) cubic-bezier(.39, .04, .25, 1) both;
+    }
+    .page-turn[data-direction="prev"] .turn-sheet { transform-origin: right center; }
+    .turn-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translateZ(0.2px);
+    }
+    .turn-face.reverse { transform: rotateY(180deg) translateZ(0.2px); }
+    .turn-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(var(--turn-fold), rgba(40, 30, 19, 0.5), transparent 42%, rgba(40, 30, 19, 0.20));
+      animation: turn-shadow var(--turn-time) ease-in-out both;
+    }
+    .page-turn.single { --turn-angle: -96deg; }
+    .page-turn.single[data-direction="prev"] { --turn-angle: 96deg; }
+    .page-turn.single .turn-sheet { width: 100%; }
+    @keyframes turn-leaf {
+      from { transform: rotateY(0); }
+      to { transform: rotateY(var(--turn-angle)); }
+    }
+    @keyframes turn-shadow {
+      0%, 100% { opacity: 0; }
+      44% { opacity: 0.85; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .page-turn { display: none; }
     }
   </style>
 </head>
 <body>
 
+  <svg class="paper-filter" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="transparent-paper" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0
+                                           0 0 0 0 0
+                                           0 0 0 0 0
+                                          -.17 -.33 -.50 0 1" />
+      <feComponentTransfer result="paper-mask">
+        <feFuncA type="linear" slope="8.4" intercept="-0.21" />
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="paper-mask" operator="in" />
+    </filter>
+  </svg>
+
   <header class="top-bar ui-sans">
-    <div class="bar-group">
+    <div class="bar-group bar-section">
       <select id="chapterSelect" aria-label="章節目錄" class="ctrl-select"></select>
+      <button id="openReadingSettings" class="ctrl-pill settings-trigger" type="button" aria-haspopup="dialog" aria-controls="readingSettings">閱讀設定</button>
     </div>
 
-    <div class="bar-group">
+    <div class="bar-group audio-controls">
       <select id="voiceModeSelect" aria-label="朗讀語音模式" class="ctrl-select">
         <option value="cantonese" selected>粵語說書（AI）</option>
         <option value="mandarin">普通話說書（AI）</option>
@@ -513,6 +737,59 @@
       <button id="autoTurnBtn" class="ctrl-pill hide-mobile">自動翻頁：開</button>
     </div>
   </header>
+
+  <dialog id="readingSettings" class="reading-dialog ui-sans" aria-labelledby="readingSettingsTitle">
+    <form class="reading-dialog-header" method="dialog">
+      <h2 id="readingSettingsTitle">閱讀設定</h2>
+      <button class="ctrl-btn" type="submit">完成</button>
+    </form>
+    <fieldset>
+      <legend>紙色</legend>
+      <div class="reading-options paper-options">
+        <label class="reading-choice">
+          <input type="radio" name="paper" value="cream" checked />
+          <span class="choice-label"><span class="paper-swatch cream" aria-hidden="true"></span>暖米</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="paper" value="white" />
+          <span class="choice-label"><span class="paper-swatch white" aria-hidden="true"></span>柔白</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="paper" value="green" />
+          <span class="choice-label"><span class="paper-swatch green" aria-hidden="true"></span>淺綠</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="paper" value="blue" />
+          <span class="choice-label"><span class="paper-swatch blue" aria-hidden="true"></span>霧藍</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="paper" value="night" />
+          <span class="choice-label"><span class="paper-swatch night" aria-hidden="true"></span>深夜</span>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>文字大小</legend>
+      <div class="reading-options">
+        <label class="reading-choice">
+          <input type="radio" name="textSize" value="small" />
+          <span class="choice-label">小字</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="textSize" value="standard" checked />
+          <span class="choice-label">標準</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="textSize" value="large" />
+          <span class="choice-label">大字</span>
+        </label>
+        <label class="reading-choice">
+          <input type="radio" name="textSize" value="largest" />
+          <span class="choice-label">特大</span>
+        </label>
+      </div>
+    </fieldset>
+  </dialog>
 
   <main class="stage">
     <div id="bookSpread" class="book-spread">
@@ -561,6 +838,8 @@
     let deviceVoices = [];
     let deviceUtterance = null;
     let deviceReadingPageIdx = null;
+    let swipeStart = null;
+    let lastSwipeTime = -Infinity;
 
     const bookSpread = document.getElementById('bookSpread');
     const leftPageEl = document.getElementById('leftPage');
@@ -580,6 +859,37 @@
     const progressTrack = document.getElementById('progressTrack');
     const progressFill = document.getElementById('progressFill');
     const audioEl = document.getElementById('narratorAudio');
+    const settingsDialog = document.getElementById('readingSettings');
+    const openSettingsButton = document.getElementById('openReadingSettings');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const transparentIllustrations = new Map();
+
+    const readerAppearance = document.documentElement.dataset;
+    for (const option of settingsDialog.querySelectorAll('input')) {
+      if (readerAppearance[option.name] === option.value) option.checked = true;
+    }
+    openSettingsButton.addEventListener('click', () => settingsDialog.showModal());
+    settingsDialog.addEventListener('change', (event) => {
+      const option = event.target;
+      if (!option.matches('input[type="radio"]')) return;
+      readerAppearance[option.name] = option.value;
+      try {
+        localStorage.setItem(appearanceStorageKey, JSON.stringify({
+          paper: readerAppearance.paper,
+          textSize: readerAppearance.textSize,
+        }));
+      } catch {
+        // Reader preferences are still applied in this visit.
+      }
+    });
+    settingsDialog.addEventListener('click', (event) => {
+      if (event.target !== settingsDialog) return;
+      const bounds = settingsDialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right
+        || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        settingsDialog.close();
+      }
+    });
 
     function initChapterSelect() {
       chapterSelect.innerHTML = '';
@@ -656,9 +966,9 @@
       if (page.type === 'end_page') {
         return `
           <div class="cover-right-wrap">
-            <img src="${IMAGES[page.img]}" alt="${page.imageAlt || '全書完'}" class="spot-img" style="max-height: 50%; max-width: 78%; margin-bottom: 18px;" />
-            <div style="font-size: 18px; font-weight: 700; letter-spacing: 0.3em; color: #44403C; margin-bottom: 8px;">全書完</div>
-            <p style="font-size: 13px; color: #78716C; line-height: 1.8; max-width: 280px; margin: 0;">
+            <img src="${IMAGES[page.img]}" alt="${page.imageAlt || '全書完'}" class="spot-img end-illustration" />
+            <div class="end-title">全書完</div>
+            <p class="end-summary">
               小豬唏哩呼嚕跟著八哥小姐平安回家了！歡迎隨時翻回任意章節重聽故事。
             </p>
           </div>
@@ -717,35 +1027,167 @@
       return clamped;
     }
 
-    function renderSpread(direction = null) {
+    function clearBackgroundPaper({ data, width, height }) {
+      const count = width * height;
+      const paper = new Uint8Array(count);
+      const queue = new Int32Array(count);
+      const solidInk = 34;
+      const blankPaper = 5;
+      let head = 0;
+      let tail = 0;
+      for (let pixel = 0; pixel < count; pixel++) {
+        const i = pixel * 4;
+        const density = 255 - (0.17 * data[i] + 0.33 * data[i + 1] + 0.50 * data[i + 2]);
+        paper[pixel] = Math.min(solidInk, Math.round(density));
+      }
+
+      // Follow pale pixels in from the frame so highlights surrounded by paint stay opaque.
+      function visit(pixel) {
+        if (paper[pixel] >= solidInk) return;
+        const density = paper[pixel];
+        paper[pixel] = solidInk;
+        queue[tail++] = pixel;
+        const i = pixel * 4;
+        const coverage = Math.max(0, (density - blankPaper) / (solidInk - blankPaper));
+        const alpha = coverage * coverage * (3 - 2 * coverage);
+        data[i + 3] *= alpha;
+        if (alpha > 0) {
+          // Recover the paint color from its original white matte at the fading edge.
+          for (let channel = 0; channel < 3; channel++) {
+            data[i + channel] = 255 - (255 - data[i + channel]) / alpha;
+          }
+        }
+      }
+      for (let x = 0; x < width; x++) {
+        visit(x);
+        visit((height - 1) * width + x);
+      }
+      for (let y = 1; y < height - 1; y++) {
+        visit(y * width);
+        visit(y * width + width - 1);
+      }
+      while (head < tail) {
+        const pixel = queue[head++];
+        const x = pixel % width;
+        if (x > 0) visit(pixel - 1);
+        if (x + 1 < width) visit(pixel + 1);
+        if (pixel >= width) visit(pixel - width);
+        if (pixel + width < count) visit(pixel + width);
+      }
+    }
+
+    async function makeIllustrationTransparent(image) {
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const paintedPage = context.getImageData(0, 0, canvas.width, canvas.height);
+      clearBackgroundPaper(paintedPage);
+      context.putImageData(paintedPage, 0, 0);
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(URL.createObjectURL(blob));
+          else reject(new Error('Could not render illustration'));
+        }, 'image/png');
+      });
+    }
+
+    async function blendIllustration(page) {
+      const image = page.querySelector('.spot-img');
+      if (!image) return;
+      const source = image.getAttribute('src');
+      const painting = transparentIllustrations.get(source) ?? makeIllustrationTransparent(image);
+      transparentIllustrations.set(source, painting);
+      try {
+        const url = await painting;
+        if (!image.isConnected) return;
+        image.src = url;
+        await image.decode();
+        image.classList.add('paper-cleared');
+      } catch {
+        if (transparentIllustrations.get(source) === painting) transparentIllustrations.delete(source);
+        if (image.isConnected && image.getAttribute('src') !== source) image.src = source;
+      }
+    }
+
+    function snapshotPage(page, className) {
+      const copy = page.cloneNode(true);
+      copy.removeAttribute('id');
+      for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+      const face = document.createElement('div');
+      face.className = className;
+      face.append(copy);
+      return { face, copy, scrollTop: page.scrollTop };
+    }
+
+    function animatePageTurn(direction, quick, front, underneath) {
+      const overlay = document.createElement('div');
+      overlay.className = 'page-turn';
+      overlay.dataset.direction = direction;
+      overlay.classList.toggle('single', !isDesktop);
+      overlay.classList.toggle('quick', quick);
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.inert = true;
+
+      const sheet = document.createElement('div');
+      sheet.className = 'turn-sheet';
+      sheet.append(front.face);
+      const copies = [front];
+      if (underneath) {
+        const back = snapshotPage(direction === 'next' ? leftPageEl : rightPageEl, 'turn-face reverse');
+        sheet.append(back.face);
+        overlay.append(underneath.face);
+        copies.push(underneath, back);
+      }
+      overlay.append(sheet);
+      const clearTurn = (event) => {
+        if (event.target === sheet) overlay.remove();
+      };
+      sheet.addEventListener('animationend', clearTurn);
+      sheet.addEventListener('animationcancel', clearTurn);
+      bookSpread.append(overlay);
+      for (const { copy, scrollTop } of copies) copy.scrollTop = scrollTop;
+    }
+
+    function renderSpread(direction = null, quick = false) {
       currentIndex = normalizeIndex(currentIndex);
       const leftPage = PAGES[currentIndex];
       const rightPage = isDesktop ? PAGES[currentIndex + 1] : null;
 
+      bookSpread.querySelector('.page-turn')?.remove();
       clearHighlight();
+      const turning = direction && !reduceMotion.matches;
+      const front = turning
+        ? snapshotPage(isDesktop && direction === 'next' ? rightPageEl : leftPageEl, 'turn-face')
+        : null;
+      const underneath = turning && isDesktop
+        ? snapshotPage(direction === 'next' ? leftPageEl : rightPageEl, 'turn-underlay')
+        : null;
+
       visibleChars.clear();
       leftPageEl.innerHTML = renderSinglePage(leftPage, currentIndex);
       leftPageEl.classList.toggle('story-page', leftPage.type === 'story');
       leftPageEl.scrollTop = 0;
       visibleChars.set(currentIndex, Array.from(leftPageEl.querySelectorAll('.ch-span')));
+      blendIllustration(leftPageEl);
       if (isDesktop) {
         rightPageEl.style.display = 'flex';
         rightPageEl.innerHTML = rightPage ? renderSinglePage(rightPage, currentIndex + 1) : '';
+        rightPageEl.classList.toggle('story-page', rightPage?.type === 'story');
+        rightPageEl.scrollTop = 0;
         visibleChars.set(currentIndex + 1, Array.from(rightPageEl.querySelectorAll('.ch-span')));
+        blendIllustration(rightPageEl);
       } else {
         rightPageEl.style.display = 'none';
-      }
-
-      bookSpread.classList.remove('page-flip-next', 'page-flip-prev');
-      if (direction) {
-        void bookSpread.offsetWidth;
-        bookSpread.classList.add(direction === 'next' ? 'page-flip-next' : 'page-flip-prev');
       }
 
       const startBtn = document.getElementById('startReadBtn');
       if (startBtn) startBtn.addEventListener('click', () => goToPage(2, 'next'));
 
       updateIndicators();
+      if (front) animatePageTurn(direction, quick, front, underneath);
     }
 
     function updateIndicators() {
@@ -793,12 +1235,13 @@
       for (const char of elements) char.classList.add('ch-active');
       activeHighlight = { pIdx, firstChar, endChar, elements };
 
-      if (!isDesktop && leftPageEl.scrollHeight > leftPageEl.clientHeight) {
-        const pageBounds = leftPageEl.getBoundingClientRect();
+      const readingPage = isDesktop && pIdx === currentIndex + 1 ? rightPageEl : leftPageEl;
+      if (readingPage.scrollHeight > readingPage.clientHeight) {
+        const pageBounds = readingPage.getBoundingClientRect();
         const wordTop = elements[0].getBoundingClientRect().top;
         const wordBottom = elements[elements.length - 1].getBoundingClientRect().bottom;
         if (wordTop < pageBounds.top + 8 || wordBottom > pageBounds.bottom - 8) {
-          leftPageEl.scrollTop += wordTop - pageBounds.top - 40;
+          readingPage.scrollTop += wordTop - pageBounds.top - 40;
         }
       }
     }
@@ -857,6 +1300,15 @@
       return cue && timeMs < cue[1] ? cue : null;
     }
 
+    function showReadingPage(pIdx) {
+      if (visibleChars.has(pIdx)) return;
+      const page = normalizeIndex(pIdx);
+      const isAdjacent = currentIndex >= 2 && Math.abs(page - currentIndex) === (isDesktop ? 2 : 1);
+      const direction = page > currentIndex ? 'next' : 'prev';
+      currentIndex = page;
+      renderSpread(isAdjacent ? direction : null, true);
+    }
+
     function syncAudioLoop() {
       animationFrame = null;
       if (audioEl.paused || audioEl.ended || !audioRequest) return;
@@ -864,10 +1316,7 @@
       if (cue) {
         const [, , pIdx, firstChar, endChar] = cue;
         audioRequest.pIdx = pIdx;
-        if (!visibleChars.has(pIdx) && autoTurn) {
-          currentIndex = normalizeIndex(pIdx);
-          renderSpread();
-        }
+        if (autoTurn) showReadingPage(pIdx);
         highlightRange(pIdx, firstChar, endChar);
       } else {
         clearHighlight();
@@ -902,11 +1351,7 @@
       const page = PAGES[pIdx];
       if (!page || page.type !== 'story') return;
 
-      const targetSpread = normalizeIndex(pIdx);
-      if (targetSpread !== currentIndex) {
-        currentIndex = targetSpread;
-        renderSpread();
-      }
+      showReadingPage(pIdx);
 
       const fullText = getPagePlainText(page);
       if (cIdx >= fullText.length) cIdx = 0;
@@ -977,10 +1422,7 @@
     function playAudioAt(pIdx, startTime) {
       stopAllPlayback();
       const page = PAGES[pIdx];
-      if (!visibleChars.has(pIdx)) {
-        currentIndex = normalizeIndex(pIdx);
-        renderSpread();
-      }
+      showReadingPage(pIdx);
 
       const changedTrack = ensureChapterAudio(page.chapterId, WORD_CUES[voiceMode][page.chapterId]);
       const request = { pIdx };
@@ -1033,12 +1475,41 @@
 
     function goToPage(idx, dir = null) {
       stopAllPlayback();
-      currentIndex = normalizeIndex(idx);
-      renderSpread(dir);
+      const target = normalizeIndex(idx);
+      const direction = target !== currentIndex ? dir : null;
+      currentIndex = target;
+      audioStatus.textContent = '點任意一字，由該詞開始聽';
+      renderSpread(direction);
+    }
+
+    function turnPage(direction) {
+      const step = isDesktop ? 2 : 1;
+      const target = currentIndex + (direction === 'next' ? step : -step);
+      if (target >= 0 && target < PAGES.length) goToPage(target, direction);
     }
 
     playBtn.addEventListener('click', togglePlay);
+    bookSpread.addEventListener('pointerdown', (event) => {
+      lastSwipeTime = -Infinity;
+      if (event.pointerType === 'mouse') return;
+      swipeStart = event.isPrimary && !event.target.closest('button, a')
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+        : null;
+    });
+    bookSpread.addEventListener('pointercancel', (event) => {
+      if (swipeStart?.id === event.pointerId) swipeStart = null;
+    });
+    bookSpread.addEventListener('pointerup', (event) => {
+      if (swipeStart?.id !== event.pointerId) return;
+      const dx = event.clientX - swipeStart.x;
+      const dy = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      lastSwipeTime = event.timeStamp;
+      turnPage(dx < 0 ? 'next' : 'prev');
+    });
     bookSpread.addEventListener('click', (e) => {
+      if (e.timeStamp - lastSwipeTime < 320) return;
       const char = e.target.closest('.ch-span');
       if (char) playFromChar(Number(char.dataset.p), Number(char.dataset.c));
     });
@@ -1080,14 +1551,8 @@
     });
 
     chapterSelect.addEventListener('change', () => goToPage(parseInt(chapterSelect.value, 10)));
-    prevBtn.addEventListener('click', () => {
-      const step = isDesktop ? 2 : 1;
-      if (currentIndex > 0) goToPage(currentIndex - step, 'prev');
-    });
-    nextBtn.addEventListener('click', () => {
-      const step = isDesktop ? 2 : 1;
-      if (currentIndex + step < PAGES.length) goToPage(currentIndex + step, 'next');
-    });
+    prevBtn.addEventListener('click', () => turnPage('prev'));
+    nextBtn.addEventListener('click', () => turnPage('next'));
     progressTrack.addEventListener('click', (e) => {
       const rect = progressTrack.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -1095,10 +1560,14 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'SELECT') return;
-      if (e.key === 'ArrowRight') nextBtn.click();
-      else if (e.key === 'ArrowLeft') prevBtn.click();
-      else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+      if (settingsDialog.open || e.altKey || e.metaKey || e.ctrlKey || e.target.closest?.('input, select, textarea')) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        turnPage(e.key === 'ArrowRight' ? 'next' : 'prev');
+      } else if (e.key === ' ' && !e.target.closest?.('button, a')) {
+        e.preventDefault();
+        togglePlay();
+      }
     });
 
     window.addEventListener('resize', () => {
