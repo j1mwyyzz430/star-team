@@ -114,6 +114,7 @@
     }
     .hidden { display: none !important; }
     .paper-filter { position: absolute; pointer-events: none; }
+    button, select, input[type="radio"] { touch-action: manipulation; }
 
     /* Header */
     .top-bar {
@@ -868,7 +869,7 @@
     for (const option of settingsDialog.querySelectorAll('input')) {
       if (readerAppearance[option.name] === option.value) option.checked = true;
     }
-    openSettingsButton.addEventListener('click', () => settingsDialog.showModal());
+    bindReaderButton(openSettingsButton, () => settingsDialog.showModal());
     settingsDialog.addEventListener('change', (event) => {
       const option = event.target;
       if (!option.matches('input[type="radio"]')) return;
@@ -882,11 +883,12 @@
         // Reader preferences are still applied in this visit.
       }
     });
-    settingsDialog.addEventListener('click', (event) => {
+    settingsDialog.addEventListener('pointerdown', (event) => {
       if (event.target !== settingsDialog) return;
       const bounds = settingsDialog.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right
         || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        event.preventDefault();
         settingsDialog.close();
       }
     });
@@ -1488,7 +1490,34 @@
       if (target >= 0 && target < PAGES.length) goToPage(target, direction);
     }
 
-    playBtn.addEventListener('click', togglePlay);
+    function bindReaderButton(button, activate) {
+      let touch = null;
+      let activatedAt = -Infinity;
+      button.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' && event.isPrimary) {
+          touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        }
+      });
+      button.addEventListener('pointercancel', () => { touch = null; });
+      button.addEventListener('pointerup', (event) => {
+        if (touch?.id !== event.pointerId) return;
+        const distance = Math.hypot(event.clientX - touch.x, event.clientY - touch.y);
+        touch = null;
+        const bounds = button.getBoundingClientRect();
+        if (button.disabled || distance > 14 || event.clientX < bounds.left || event.clientX > bounds.right
+          || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+        activatedAt = event.timeStamp;
+        activate();
+      });
+      button.addEventListener('click', (event) => {
+        // A touch already handled on release may still generate a click.
+        const touchClick = event.pointerType === 'touch' || (!event.pointerType && event.detail > 0);
+        if (touchClick && event.timeStamp - activatedAt < 450) return;
+        activate();
+      });
+    }
+
+    bindReaderButton(playBtn, togglePlay);
     bookSpread.addEventListener('pointerdown', (event) => {
       lastSwipeTime = -Infinity;
       if (event.pointerType === 'mouse') return;
@@ -1506,7 +1535,8 @@
       swipeStart = null;
       if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
       lastSwipeTime = event.timeStamp;
-      turnPage(dx < 0 ? 'next' : 'prev');
+      // Finish dispatching the touch events before replacing the touched page.
+      requestAnimationFrame(() => turnPage(dx < 0 ? 'next' : 'prev'));
     });
     bookSpread.addEventListener('click', (e) => {
       if (e.timeStamp - lastSwipeTime < 320) return;
@@ -1551,8 +1581,8 @@
     });
 
     chapterSelect.addEventListener('change', () => goToPage(parseInt(chapterSelect.value, 10)));
-    prevBtn.addEventListener('click', () => turnPage('prev'));
-    nextBtn.addEventListener('click', () => turnPage('next'));
+    bindReaderButton(prevBtn, () => turnPage('prev'));
+    bindReaderButton(nextBtn, () => turnPage('next'));
     progressTrack.addEventListener('click', (e) => {
       const rect = progressTrack.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
