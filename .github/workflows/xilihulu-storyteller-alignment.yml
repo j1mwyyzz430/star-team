@@ -1,65 +1,63 @@
-name: Align the Xilihulu storyteller
+name: Verify the public Xilihulu storyteller
 on:
   push:
     branches: [codex/xilihulu-storyteller-20261211]
     paths: [.github/workflows/xilihulu-storyteller-alignment.yml]
 permissions:
   contents: read
-
 jobs:
-  align:
+  public-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 26
-    strategy:
-      fail-fast: false
-      matrix:
-        chapter: ['01','02','03','04','05','06','07','08']
+    timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install the speech aligner
-        run: python -m pip install 'faster-whisper>=1.1,<2' 'opencc-python-reimplemented==0.1.7'
-      - name: Align this recording with the book
-        run: python .github/xilihulu-storyteller.py align ${{ matrix.chapter }} cues/${{ matrix.chapter }}.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: storyteller-${{ matrix.chapter }}
-          path: cues/${{ matrix.chapter }}.json
-          retention-days: 1
-          if-no-files-found: error
+      - name: Check the student URL and all eight served recordings
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha1
+          from urllib.request import Request, urlopen
+          import time
 
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    needs: align
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: codex/xilihulu-storyteller-20261211
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: storyteller-*
-          path: cues
-          merge-multiple: true
-      - name: Install the voice and check all cue ranges
-        run: python .github/xilihulu-storyteller.py integrate cues
-      - name: Test narration, turns, and the original voices
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-          python .github/xilihulu-storyteller.py check
-      - name: Save the tested reader to the working branch
-        run: |
-          git diff --check
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add ebooks/xilihulu/index.html .github/xilihulu-alignment-report.json
-          git commit -m 'Add synchronized storyteller narration'
-          git push origin HEAD:refs/heads/codex/xilihulu-storyteller-20261211
+          root = "https://j1mwyyzz430.github.io/star-team/ebooks/xilihulu/"
+          reader = "0204555c4332ca96763157c659b2426e07bf23b7"
+          chapters = {"01":"db2d526dbfea96b286b29704893c29756089f3c1","04":"05316356e3b6df509074ae0b400cb6f3a8a698ea","02":"2336570c96ec5bc98e711052ab71e37bf6c253ef","03":"b0b4f4b175236a9160c149813edf24906841dc43","05":"17cc944108833892baaef50bc595a4c0228fc8eb","07":"29da101ff6ba38006de1d463deed7200088ddd6a","06":"b05818f8f4cf49fe1beb043f5c6fdd25a5ae1d2f","08":"3a87588a4a05b2f295def66bbcfc20917ca31a7f"}
+
+          def fetch(url, bounds=None):
+              headers = {"Cache-Control": "no-cache"}
+              if bounds:
+                  headers["Range"] = bounds
+              with urlopen(Request(url, headers=headers), timeout=20) as response:
+                  return response.status, response.read()
+
+          def git_blob(data):
+              return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+          for attempt in range(20):
+              try:
+                  status, body = fetch(root)
+                  if status == 200 and git_blob(body) == reader:
+                      print("The original student URL is serving the tested reader.")
+                      break
+              except OSError:
+                  pass
+              time.sleep(8)
+          else:
+              raise SystemExit("The tested reader did not reach the public URL.")
+
+          def verify(item):
+              chapter, expected = item
+              url = f"{root}audio/storyteller-{chapter}.mp3"
+              status, data = fetch(url)
+              if status != 200 or git_blob(data) != expected:
+                  raise ValueError(f"Chapter {chapter} returned different bytes.")
+              status, sample = fetch(url, "bytes=8192-8703")
+              if status != 206 or sample != data[8192:8704]:
+                  raise ValueError(f"Chapter {chapter} could not be read at a playback position.")
+              return chapter
+
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              verified = sorted(pool.map(verify, chapters.items()))
+          assert len(verified) == 8
+          print("Public URL verified all eight original audio files and byte-range seeking.", ", ".join(verified))
+          PY
