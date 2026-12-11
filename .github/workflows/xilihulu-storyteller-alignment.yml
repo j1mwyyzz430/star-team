@@ -1,0 +1,65 @@
+name: Align the Xilihulu storyteller
+on:
+  push:
+    branches: [codex/xilihulu-storyteller-20261211]
+    paths: [.github/workflows/xilihulu-storyteller-alignment.yml]
+permissions:
+  contents: read
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: ['01','02','03','04','05','06','07','08']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the speech aligner
+        run: python -m pip install 'faster-whisper>=1.1,<2' 'opencc-python-reimplemented==0.1.7'
+      - name: Align this recording with the book
+        run: python .github/xilihulu-storyteller.py align ${{ matrix.chapter }} cues/${{ matrix.chapter }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storyteller-${{ matrix.chapter }}
+          path: cues/${{ matrix.chapter }}.json
+          retention-days: 1
+          if-no-files-found: error
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    needs: align
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/xilihulu-storyteller-20261211
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: storyteller-*
+          path: cues
+          merge-multiple: true
+      - name: Install the voice and check all cue ranges
+        run: python .github/xilihulu-storyteller.py integrate cues
+      - name: Test narration, turns, and the original voices
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python .github/xilihulu-storyteller.py check
+      - name: Save the tested reader to the working branch
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ebooks/xilihulu/index.html .github/xilihulu-alignment-report.json
+          git commit -m 'Add synchronized storyteller narration'
+          git push origin HEAD:refs/heads/codex/xilihulu-storyteller-20261211
