@@ -1453,7 +1453,116 @@ dialog.reward-viewport-host[open] {
 }
 
 /* ==========================================================================
-   9. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
+   9. Theme Gacha Stage — Locked 350px Hero & One-Screen Frosted Summon Dock
+   ========================================================================== */
+#pools .pool-showcase {
+  padding: clamp(12px, 1.8vw, 20px);
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--pool-accent) 42%, rgba(255, 255, 255, 0.72));
+  box-shadow:
+    0 20px 52px rgba(18, 28, 62, 0.16),
+    0 0 42px color-mix(in srgb, var(--pool-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+#pools #pool-hero {
+  width: 100%;
+  height: clamp(275px, 31vw, 350px);
+  min-height: 265px;
+  max-height: 350px;
+  aspect-ratio: auto;
+}
+
+#pools .pool-copy {
+  padding: clamp(16px, 2.4vw, 30px) clamp(18px, 3vw, 42px);
+}
+
+#pools #pool-name {
+  font-size: clamp(28px, 3.8vw, 48px);
+}
+
+#pools .pool-divider {
+  margin: 4px 0 12px;
+}
+
+#pools #pool-themes {
+  padding: 7px 10px;
+  background: rgba(14, 11, 28, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+#pools #pool-themes button {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+#pools .pool-dock-wrap {
+  margin-top: 12px;
+}
+
+#pools .pool-draw-bar {
+  width: min(100%, 920px);
+  padding: 8px 12px 8px 10px;
+  background: linear-gradient(180deg, rgba(36, 28, 64, 0.86) 0%, rgba(20, 16, 40, 0.92) 100%);
+  border: 1px solid color-mix(in srgb, var(--pool-accent) 48%, rgba(255, 255, 255, 0.28));
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    0 14px 36px rgba(8, 5, 22, 0.45),
+    0 0 28px color-mix(in srgb, var(--pool-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+#pools #pool-draw {
+  min-height: 52px;
+  padding: 7px 24px;
+}
+
+#pools #pool-hint {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 1120px) {
+  #pools #pool-hero {
+    height: 295px;
+    min-height: 235px;
+    max-height: 300px;
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  #pools #pool-hero {
+    height: auto;
+    min-height: 240px;
+    max-height: 330px;
+    aspect-ratio: auto;
+  }
+
+  #pools .pool-draw-bar {
+    border-radius: 22px;
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  #pools .pool-dock-divider {
+    display: none;
+  }
+
+  #pools .pool-student-pill {
+    width: 100%;
+  }
+
+  #pools #pool-draw {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   10. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
    Strip translate/scale/loop animations; preserve gentle opacity crossfades.
    ========================================================================== */
 .calm button:hover:not(:disabled),

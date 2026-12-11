@@ -46,4 +46,27 @@
 - 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、備份分支 `backup/pre-redesign-20261211-849b3ed`、第一批提交 `ac0a0c9`。
 - 下一步：實作第三批（主題抽卡舞台限高與懸浮玻璃底座、覺醒全螢幕演出視覺升級與端到端流程驗收）。
 
+## 2026-12-11 香港時間｜第三批：抽卡舞台一屏化與覺醒全螢幕三段式演出
+
+- 工作分支：`feat/ui-redesign`（承接第二批 `aeef8f6`）
+- 變更摘要：
+  - 擴充 [theme-glass.css](../theme-glass.css)：鎖定主題抽卡海報 `#pool-hero` 高度上限 `350px`（寬度 100% 滿版無黑邊），並以隨卡池主色變換的環境光與毛玻璃召喚底座整合學員選擇、可用星星與召喚按鈕，於 `1280×800`、`1024×768` 與 `390×844` 皆一屏完成操作。
+  - 升級 [skins/awakening-scenes.js](../skins/awakening-scenes.js) 與 [skins/awakening-scenes.css](../skins/awakening-scenes.css)：維持全螢幕 `100vw × 100dvh` 邊對邊遮罩與既有影片／白光轉場契約；單人非影片大星與彩色星覺醒升級為三段節奏（多層旋轉星辰魔法陣聚能 → 0.25 秒白金衝擊波閃光 → 全圖定格展開），左下角置入皇冠頭像與「覺醒達成」徽章、正中 100% 留給原畫、下方正中壓上鎏金大字標題（神獸名稱＋`LV.X · MYTHIC AWAKENING`）。
+  - 完整保留現行 SR／SSR／SSSR 權重（30:10:3）、`gacha-sr/ssr/sssr.mp4?v=2` 與專屬片優先次序（`-gacha.mp4` 優先於 `-ultimate.mp4`）、Lv.100 神獸覺醒、Lv.120 神獸待機影片、機甲 1 大星解鎖與預載器。
+  - 更新 [index.html](../index.html) 靜態資源版本號並以 `scripts/build-google-index.py` 重建 [google-backend/Index.html](../google-backend/Index.html)（核心檔案與 Apps Script `Code.gs` 全數未動）。
+- 卡片 ID／素材：無新增或替換（25 張新卡留待後續上傳處理）。
+- 測試裝置與結果（隔離假學生與模擬後端）：
+  - `node --test tests/*.test.cjs`：36/36 全數通過（含 `google-backend/Index.html` 一致性核對）。
+  - Chromium Playwright 既有回歸：`browser_awakening`（5 視口 `1280×822`、`1024×768`、`820×1180`、`390×844`、`844×390` 加上 popover fallback）、`browser_card_pools`（桌機 `1280×820` 與手機觸控 `390×844`）全數通過。
+  - 端到端假學生驗收（`1280×800`、`1024×768`、`390×844`）：
+    - 全 7 個分頁切換、加扣星、撤銷、全班加星、缺席鎖定皆無報錯與零橫向溢出；抽卡舞台於三視口皆一屏可見召喚按鈕且海報滿版。
+    - 流程①（1 彩星 0 大星抽一次 → 餘 2 大星 0 彩星、只新增 1 卡）通過。
+    - 流程②（抽中後關閉不即時裝備 → 重載 → 學生編輯找到並裝備儲存）通過。
+    - 五條悟 `gojo-5-gacha.mp4` 13.2 秒長片自然播完揭曉、略過揭曉、Safari 自動播放拒播兜底、大星與彩色星全屏分別觸發、Lv.120 神獸待機影片皆實測通過。
+- 未驗項目：真機 iPad Safari（實體觸控、影片帶音效播片、主畫面全螢幕底緣、真機雲端登入與正式試算表同步）仍需於預覽或合併後以測試班確認。
+- 發布狀態：推上 `feat/ui-redesign` 並開啟 PR 交付預覽；`main` 與正式 GitHub Pages 仍保持 `849b3ed` 未動。
+- 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、備份分支 `backup/pre-redesign-20261211-849b3ed`、第一批 `ac0a0c9`、第二批 `aeef8f6`。
+- 下一步：老師檢視 PR 並於真機 iPad 測試；確認後合併至 `main`；待老師上傳 25 張新卡素材後再行編排擴池與機率報告。
+
+
 
