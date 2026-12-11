@@ -10,7 +10,7 @@ import wave
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from browser_sync import Backend, QuietHandler, ROOT, login
+from browser_sync import Backend, QuietHandler, ROOT, click_manage, login
 
 
 def wav():
@@ -22,7 +22,7 @@ def wav():
 
 
 def settings(page):
-    page.locator('#settings').click();page.locator('#deduct-sound-settings').click()
+    click_manage(page, '#settings');page.locator('#deduct-sound-settings').click()
     page.wait_for_function('!soundBusy')
 
 
@@ -65,10 +65,10 @@ def check(browser,base,options,label):
     assert backend.state['rosters']['p6'][0]['xp']==before['rosters']['p6'][0]['xp']
     assert backend.state['extras']==before['extras']
     page.evaluate("deduct(['s2','s3'])");assert page.evaluate('window.soundStarts.length')==2
-    page.locator('#sound').click();page.locator('[data-sub="s1"]').click(force=True);saved(page)
+    click_manage(page, '#sound');page.keyboard.press('Escape');page.locator('[data-sub="s1"]').click(force=True);saved(page)
     assert page.evaluate('window.soundStarts.length')==2
     page.locator('#grade-select').select_option('p4');page.wait_for_function("grade==='p4' && loaded && !loading")
-    page.locator('#sound').click();page.locator('[data-sub="s1"]').click(force=True)
+    click_manage(page, '#sound');page.keyboard.press('Escape');page.locator('[data-sub="s1"]').click(force=True)
     page.wait_for_function('window.soundStarts.length===3');saved(page)
     assert page.evaluate('window.soundStarts.at(-1)')==8
     page.reload();page.wait_for_function('loaded && !loading');page.evaluate('soundReady')
@@ -97,7 +97,7 @@ def check(browser,base,options,label):
     close_settings(page)
     page.locator('[data-sub="s1"]').click(force=True);saved(page)
     assert page.evaluate('window.soundStarts.length')==0
-    page.locator('#settings').click();page.once('dialog',lambda d:d.accept())
+    click_manage(page, '#settings');page.once('dialog',lambda d:d.accept())
     page.locator('#import-file').set_input_files({'name':'fixture-backup.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
     page.wait_for_function("studentSounds.has('global:deduct') && !dirty && !saving")
     close_settings(page)
@@ -107,7 +107,7 @@ def check(browser,base,options,label):
     # Invalid global sound keys must be rejected before altering any score or local clip.
     invalid=copy.deepcopy(backup);invalid['sounds'][0]['key']='global:unexpected'
     state=copy.deepcopy(backend.state)
-    page.locator('#settings').click()
+    click_manage(page, '#settings')
     page.locator('#import-file').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':json.dumps(invalid).encode()})
     page.wait_for_function("document.querySelector('#toast').textContent.includes('音訊格式錯誤')")
     assert backend.state==state

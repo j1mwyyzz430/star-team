@@ -5,7 +5,7 @@ import json
 import threading
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from browser_sync import Backend, QuietHandler, ROOT, login, snapshot
+from browser_sync import Backend, QuietHandler, ROOT, click_manage, login, snapshot
 
 
 def saved(page):
@@ -13,7 +13,7 @@ def saved(page):
 
 
 def change_rate(page, rate):
-    page.locator('#settings').click()
+    click_manage(page, '#settings')
     page.locator('#class-star-rate').fill(str(rate))
     page.locator('#class-rate-form button').click()
     saved(page)
@@ -109,12 +109,12 @@ def main():
                 assert page.evaluate('fixedGroups().map(g=>g.studentIds)')==[['s1','s2'],['s3']]
                 assert page.evaluate('rosters')==before['rosters']
                 # Student deletion removes only their group membership. Undo restores both together.
-                page.locator('[data-tab=score]').click();page.locator('#delete-students').click()
+                page.locator('[data-tab=score]').click();click_manage(page, '#delete-students')
                 page.locator('#delete-student-list input[value="s2"]').check();page.locator('#delete-selected').click();saved(page)
                 assert page.evaluate('fixedGroups()[0].studentIds')==['s1']
                 page.locator('#undo').click();saved(page);assert page.evaluate('fixedGroups()[0].studentIds')==['s1','s2']
                 # Normal backup includes class rules and fixed members.
-                page.locator('#settings').click()
+                click_manage(page, '#settings')
                 with page.expect_download() as download:page.locator('#export').click()
                 exported=json.loads(open(download.value.path()).read())
                 assert exported['extras']['classroom']==page.evaluate('extras.classroom')

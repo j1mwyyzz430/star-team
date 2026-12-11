@@ -5,7 +5,7 @@ from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
-from browser_sync import Backend, QuietHandler, ROOT, login
+from browser_sync import Backend, QuietHandler, ROOT, click_manage, login
 
 
 def check(browser, base, options, label):
@@ -58,9 +58,10 @@ def check(browser, base, options, label):
     assert [s['score'] for s in backend.state['rosters']['p6']] == [16, 13, 12, 3]
     assert [s['xp'] for s in backend.state['rosters']['p6']] == [6080, 6020, 6000, 4020]
 
-    page.locator('#motion').click()
+    click_manage(page, '#motion')
     assert page.locator('#students video').count() == 0
-    page.locator('#motion').click()
+    click_manage(page, '#motion')
+    page.keyboard.press('Escape')
     idle.wait_for(state='attached')
     page.emulate_media(reduced_motion='reduce')
     idle.wait_for(state='detached')

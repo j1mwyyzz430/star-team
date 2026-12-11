@@ -5,7 +5,7 @@ from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
-from browser_sync import Backend, QuietHandler, ROOT, login
+from browser_sync import Backend, QuietHandler, ROOT, click_manage, login
 
 
 MOTION_CARDS = ('melody-3', 'chiikawa-1', 'jojo-1', 'gojo-5', 'sawako-3', 'naruto-1')
@@ -182,9 +182,10 @@ def check(browser, base, viewport, touch=False):
     wait_for_video(page, '#card-s1 video')
     assert card.locator('[aria-label="大星星 2 顆"]').count() == 1
     assert card.locator('[aria-label="彩色超級星星 0 顆"]').count() == 1
-    page.locator('#motion').click()
+    click_manage(page, '#motion')
     assert card.locator('video').count() == 0
-    page.locator('#motion').click()
+    click_manage(page, '#motion')
+    page.keyboard.press('Escape')
 
     page.locator('[data-tab="pools"]').click()
     page.locator('[data-pool-index="1"]').click()

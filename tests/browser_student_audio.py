@@ -4,7 +4,7 @@ import functools
 import threading
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from browser_sync import Backend, QuietHandler, ROOT, login
+from browser_sync import Backend, QuietHandler, ROOT, click_manage, login
 
 
 def check(browser,base,options,label):
@@ -34,7 +34,7 @@ def check(browser,base,options,label):
     assert [round(s['duration'],1) for s in starts]==[1.1,1.2,1.3]
     assert page.evaluate('audioContext.state')=='running'
     assert abs(page.evaluate('soundMix.gain.value')-1/3)<.00001
-    page.locator('#sound').click();assert page.evaluate('playingSources.size')==0
+    click_manage(page, '#sound');page.keyboard.press('Escape');assert page.evaluate('playingSources.size')==0
     page.wait_for_function('!dirty && !saving')
     for i,student in enumerate(backend.state['rosters']['p6']):
         assert student['score']==original['rosters']['p6'][i]['score']+(1 if i<4 else 0)
@@ -44,7 +44,7 @@ def check(browser,base,options,label):
     # Muted awards do not schedule audio. Restore sound, then single and group awards.
     page.locator('#all').click();page.wait_for_function('!dirty && !saving')
     assert page.evaluate('window.audioStarts.length')==3
-    page.locator('#sound').click()
+    click_manage(page, '#sound');page.keyboard.press('Escape')
     page.locator('#students [data-add="s1"]').click(force=True)
     page.wait_for_function('window.audioStarts.length===4')
     assert round(page.evaluate('window.audioStarts.at(-1).duration'),1)==1.1
@@ -57,7 +57,7 @@ def check(browser,base,options,label):
     assert page.evaluate('playingSources.size')==0
     page.evaluate("delete document.hidden")
     page.wait_for_function('!dirty && !saving')
-    page.locator('#sound').click();assert page.evaluate('audioEnabled') is False
+    click_manage(page, '#sound');page.keyboard.press('Escape');assert page.evaluate('audioEnabled') is False
     # IndexedDB clips survive a reload and are still aligned on the next class award.
     page.reload();page.wait_for_function('loaded && !loading');page.evaluate('soundReady')
     assert page.evaluate("studentSounds.has('p6:s1')")
@@ -65,7 +65,7 @@ def check(browser,base,options,label):
     page.locator('#all').click();page.wait_for_function('window.audioStarts.length===3')
     starts=page.evaluate('window.audioStarts');assert len({s['at'] for s in starts})==1
     # Preview still plays while the global award sound toggle is off.
-    page.locator('#sound').click()
+    click_manage(page, '#sound');page.keyboard.press('Escape')
     page.locator('#students [data-edit="0"]').click(force=True)
     page.locator('#student-sound-settings').click();page.locator('#sound-preview').click()
     page.wait_for_function('window.audioStarts.length===4')

@@ -91,6 +91,18 @@ def login(page):
     page.wait_for_function("loaded && !loading")
 
 
+def open_manage(page):
+    toggle = page.locator("#manage-menu-toggle")
+    if toggle.count() and toggle.get_attribute("aria-expanded") != "true":
+        toggle.click()
+        page.wait_for_function("document.getElementById('manage-menu')?.dataset.open === 'true'")
+
+
+def click_manage(page, selector):
+    open_manage(page)
+    page.locator(selector).click()
+
+
 def snapshot(page):
     return page.evaluate("JSON.parse(JSON.stringify({rosters,extras}))")
 
@@ -278,7 +290,7 @@ def main():
                 await soundStore('readwrite',s=>s.put({key:'p6:s1',blob:new Blob(['fixture-sound'],{type:'audio/wav'})}));
                 dirty=true;
             }""")
-            forget.locator("#settings").click()
+            click_manage(forget, "#settings")
             forget.locator("#forget-login").click()
             assert forget.evaluate("loaded && !!localStorage.getItem(portableSessionKey())")
             forget.evaluate("dirty=false")

@@ -1,0 +1,1639 @@
+/* Star Team — Cold-Mist Pearl & Frosted Glass Design System
+ * Pure static CSS layered cleanly over existing DOM/ID/data-* contracts.
+ */
+
+:root {
+  /* Cold-mist pearl canvas */
+  --bg-mist-top: #f2f4f9;
+  --bg-mist-bottom: #e7ecf5;
+  --bg-glow-cool: rgba(168, 194, 240, 0.34);
+  --bg-glow-iris: rgba(196, 198, 246, 0.24);
+
+  /* Ink & accents */
+  --ink: #1a2742;
+  --ink-soft: #4e5f7d;
+  --muted: #5a6b88;
+  --blue: #4658e5;
+  --accent-indigo: #4f5ce8;
+  --accent-indigo-deep: #3844c7;
+  --accent-soft: rgba(79, 92, 232, 0.11);
+  --danger-ink: #b3263e;
+  --danger-bg: rgba(255, 241, 244, 0.92);
+  --danger-line: rgba(217, 74, 102, 0.36);
+
+  /* Frosted glass tokens */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-hairline: rgba(126, 146, 184, 0.22);
+  --glass-shadow:
+    0 12px 32px rgba(22, 38, 76, 0.08),
+    0 2px 8px rgba(22, 38, 76, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow-float:
+    0 20px 52px rgba(18, 34, 72, 0.14),
+    0 4px 14px rgba(18, 34, 72, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  /* Motion curves (oil-motion-effect exponential deceleration) */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+  --dur-press: 120ms;
+  --dur-enter: 210ms;
+  --dur-exit: 135ms;
+}
+
+/* ==========================================================================
+   1. Cold-Mist Pearl Canvas & Base Surface
+   ========================================================================== */
+html {
+  background: var(--bg-mist-bottom);
+  color-scheme: light;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 68% 48% at 14% 4%, var(--bg-glow-cool), transparent 62%),
+    radial-gradient(ellipse 56% 42% at 88% 12%, var(--bg-glow-iris), transparent 60%),
+    radial-gradient(ellipse 62% 52% at 50% 96%, rgba(214, 224, 245, 0.42), transparent 68%),
+    linear-gradient(168deg, var(--bg-mist-top) 0%, #edf1f8 52%, var(--bg-mist-bottom) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 12px 24px 32px;
+  overflow-x: clip;
+}
+
+/* Crisp glass buttons globally (preserving min-height: 44px for iPad touch) */
+button,
+input,
+select {
+  min-height: 44px;
+}
+
+button {
+  border: 1px solid var(--glass-hairline);
+  background: var(--glass-bg-strong);
+  color: var(--ink);
+  border-radius: 13px;
+  font-weight: 650;
+  transition:
+    transform var(--dur-press) var(--ease-out-expo),
+    box-shadow var(--dur-enter) var(--ease-out-expo),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px rgba(24, 42, 82, 0.1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button.primary {
+  background: linear-gradient(135deg, #5462ee 0%, #3f4dd6 100%);
+  border-color: rgba(56, 68, 199, 0.55);
+  color: #ffffff;
+  box-shadow:
+    0 6px 18px rgba(64, 78, 214, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5c6af5 0%, #4452df 100%);
+  box-shadow:
+    0 10px 24px rgba(64, 78, 214, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+button.danger {
+  color: var(--danger-ink);
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(79, 92, 232, 0.72);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. Floating Frosted-Glass Capsule Navigation
+   ========================================================================== */
+header.glass-nav {
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+}
+
+.glass-nav-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.glass-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.glass-nav .brand-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 22px;
+  background: linear-gradient(140deg, #5b69f0 0%, #4250d2 100%);
+  color: #ffd85c;
+  box-shadow:
+    0 5px 14px rgba(68, 82, 214, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: rotate(-5deg);
+}
+
+.glass-nav .grade-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+}
+
+.glass-nav .grade-switch-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.glass-nav #grade-select {
+  min-height: 40px;
+  padding: 6px 32px 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 130, 176, 0.28);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 14.5px;
+  box-shadow: 0 2px 6px rgba(24, 42, 82, 0.05);
+  max-width: 190px;
+  cursor: pointer;
+}
+
+.glass-nav .brand-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.glass-nav #grade-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.glass-nav #total {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(126, 146, 184, 0.2);
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.glass-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.glass-nav-actions button {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.glass-nav-actions #undo {
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink);
+  border-color: rgba(118, 138, 178, 0.26);
+}
+
+.glass-nav-actions #all {
+  padding: 7px 16px;
+}
+
+/* Integrated 7-tab segmented pill rail */
+.glass-nav .tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid rgba(130, 149, 188, 0.16);
+  border-radius: 16px;
+  background: rgba(232, 238, 249, 0.58);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.glass-nav .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.glass-nav .tabs button {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.glass-nav .tabs button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.66);
+  color: var(--ink);
+  transform: none;
+  box-shadow: none;
+}
+
+.glass-nav .tabs button.active {
+  background: #ffffff;
+  color: var(--accent-indigo-deep);
+  border-color: rgba(79, 92, 232, 0.22);
+  box-shadow:
+    0 4px 12px rgba(24, 42, 82, 0.09),
+    0 1px 2px rgba(24, 42, 82, 0.05);
+}
+
+/* ==========================================================================
+   3. Collapsible "班級管理 ⚙" Glass Dropdown (oil-motion-effect Recipe 3 & 4)
+   ========================================================================== */
+.manage-wrap {
+  position: relative;
+}
+
+#manage-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink);
+  border: 1px solid rgba(118, 138, 178, 0.28);
+  padding: 7px 14px;
+}
+
+#manage-menu-toggle[aria-expanded="true"] {
+  background: #ffffff;
+  border-color: rgba(79, 92, 232, 0.42);
+  color: var(--accent-indigo-deep);
+  box-shadow: 0 6px 18px rgba(79, 92, 232, 0.16);
+}
+
+.manage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22b07d;
+  box-shadow: 0 0 0 3px rgba(34, 176, 125, 0.18);
+  flex: none;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.manage-dot[data-state="busy"] {
+  background-color: #e59a1a;
+  box-shadow: 0 0 0 3px rgba(229, 154, 26, 0.22);
+}
+
+.manage-dot[data-state="error"] {
+  background-color: #e03352;
+  box-shadow: 0 0 0 4px rgba(224, 51, 82, 0.24);
+}
+
+.manage-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: min(356px, calc(100vw - 24px));
+  max-height: min(76dvh, 620px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--glass-shadow-float);
+  transform-origin: top right;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-exit) var(--ease-in-quick),
+    transform var(--dur-exit) var(--ease-in-quick),
+    visibility 0s linear var(--dur-exit);
+}
+
+.manage-menu[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-enter) var(--ease-out-expo),
+    transform var(--dur-enter) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+.manage-section + .manage-section {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(126, 146, 184, 0.18);
+}
+
+.manage-section-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.manage-sync-card {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(236, 241, 252, 0.72);
+  border: 1px solid rgba(126, 146, 184, 0.18);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.manage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.manage-grid button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(246, 248, 253, 0.92);
+  border-color: rgba(126, 146, 184, 0.22);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.manage-grid button:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(79, 92, 232, 0.34);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(24, 42, 82, 0.08);
+}
+
+.manage-grid button[aria-pressed="true"] {
+  background: rgba(79, 92, 232, 0.1);
+  border-color: rgba(79, 92, 232, 0.34);
+  color: var(--accent-indigo-deep);
+}
+
+.manage-grid button.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-ink);
+}
+
+.manage-grid .manage-span-2 {
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   4. Direct Sync Alert Bar (Hidden when healthy; prominent on error/conflict)
+   ========================================================================== */
+.savebar {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 650;
+  background: rgba(255, 245, 246, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(217, 56, 86, 0.42);
+  color: #8f1c32;
+  box-shadow: 0 10px 26px rgba(179, 38, 62, 0.14);
+}
+
+.savebar[data-alert="false"] {
+  display: none;
+}
+
+.savebar[data-alert="true"] {
+  display: flex;
+}
+
+.savebar #sync {
+  flex: 1 1 220px;
+}
+
+.savebar button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 750;
+  background: #ffffff;
+  color: #8f1c32;
+  border-color: rgba(217, 56, 86, 0.38);
+}
+
+.savebar #retry {
+  background: #c92646;
+  color: #ffffff;
+  border-color: #c92646;
+}
+
+/* ==========================================================================
+   5. Score Section Compactness & General Frosted Surfaces
+   ========================================================================== */
+#score .score-sr-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.panel,
+.group {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
+}
+
+.empty-class {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.legend,
+.bottom {
+  color: var(--ink-soft);
+}
+
+dialog {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  box-shadow: 0 28px 90px rgba(14, 26, 54, 0.24);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgba(18, 30, 58, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+dialog[open] {
+  animation: glassDialogIn var(--dur-enter) var(--ease-out-expo) both;
+}
+
+@keyframes glassDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Keep fullscreen dialogs edge-to-edge without glass card animation */
+dialog.summon-dialog[open],
+dialog#pool-dialog[open],
+dialog.reward-viewport-host[open] {
+  animation: none;
+}
+
+/* ==========================================================================
+   6. Top-Right Floating Glass Toast (Never Covers Student Cards)
+   ========================================================================== */
+.toast {
+  position: fixed;
+  top: max(122px, calc(env(safe-area-inset-top) + 118px));
+  right: max(20px, env(safe-area-inset-right));
+  bottom: auto;
+  left: auto;
+  transform: none;
+  z-index: 90;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(24, 34, 60, 0.88);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8faff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 14px 36px rgba(16, 26, 52, 0.22);
+  animation: glassToastIn 220ms var(--ease-out-expo) both;
+}
+
+@keyframes glassToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   7. Responsive Breakpoints (1280 / 1024 iPad Landscape / 390 Mobile)
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .wrap {
+    padding: 10px 16px 28px;
+  }
+
+  header.glass-nav {
+    padding: 9px 12px;
+    border-radius: 20px;
+  }
+
+  .glass-nav #grade-title {
+    font-size: 15px;
+  }
+
+  .glass-nav .tabs button {
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding: 8px 12px 24px;
+  }
+
+  header.glass-nav {
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+
+  .glass-nav-main {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .glass-nav-left {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .glass-nav .brand-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .glass-nav #grade-select {
+    max-width: 150px;
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+
+  .glass-nav #total {
+    display: none;
+  }
+
+  .glass-nav-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .glass-nav-actions #undo,
+  .glass-nav-actions #all,
+  #manage-menu-toggle {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 13.5px;
+  }
+
+  .glass-nav .tabs {
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .glass-nav .tabs button {
+    flex: 0 0 auto;
+    padding: 6px 11px;
+    font-size: 13.5px;
+  }
+
+  .manage-menu {
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+  }
+
+  .toast {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    left: 12px;
+    max-width: none;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   8. Student Cards — Floating Elevation, Right-Aligned Art & Clean T0 Frames
+   ========================================================================== */
+#students.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  row-gap: 22px;
+  column-gap: 22px;
+  padding: 6px 2px 14px;
+}
+
+#students .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), color-mix(in srgb, var(--tint, #dbe6ff) 32%, #ffffff));
+  box-shadow:
+    0 14px 30px rgba(18, 34, 72, 0.1),
+    0 3px 10px rgba(18, 34, 72, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(0);
+  transition:
+    transform 220ms var(--ease-out-expo),
+    box-shadow 260ms var(--ease-out-expo),
+    filter 200ms ease,
+    opacity 200ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #students .card:hover:not(.absent) {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-3px);
+    box-shadow:
+      0 20px 42px rgba(18, 34, 72, 0.16),
+      0 5px 14px rgba(18, 34, 72, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+}
+
+/* Crisp iPad / touch press feedback */
+#students .card:has(.add-student:active:not(:disabled)) {
+  transform: scale(0.982);
+  transition-duration: 95ms;
+}
+
+#students .textured .add-student,
+#students .add-student {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 15px 11px;
+  text-align: left;
+  border-radius: 22px 22px 0 0;
+  background: none;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+#students .add-student:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Top-right luminous gem "+" affordance inside the single add-student button */
+#students .plus-gem {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6272ff 0%, #4150dc 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 16px rgba(65, 80, 220, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 150ms var(--ease-out-expo), box-shadow 180ms ease;
+  pointer-events: none;
+}
+
+#students .skin-card .plus-gem {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--skin-color, #ffd56b) 88%, #ffffff), color-mix(in srgb, var(--skin-color, #f5b43c) 76%, #24153c));
+  color: #151c30;
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--skin-color, #ffd56b) 55%, rgba(0, 0, 0, 0.4)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+#students .add-student:active:not(:disabled) .plus-gem {
+  transform: scale(0.88);
+}
+
+/* Left-anchored student identity so right half stays clear for character art */
+#students .student-top {
+  position: relative;
+  z-index: 7;
+  display: flex !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  min-height: 0 !important;
+  max-width: calc(100% - 44px);
+  padding-bottom: 8px;
+}
+
+#students .student-ident {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#students .student-top > .avatar,
+#students .avatar {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  font-size: 24px !important;
+  border: 3px solid var(--lv-ring, #7ea8ff) !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 6px 16px rgba(16, 28, 56, 0.18) !important;
+  object-position: 50% 20%;
+}
+
+/* Tiered level ring colors */
+#students .card[data-lv-tier="1"] { --lv-ring: #6f94d6; --lv-bg: #eef4ff; --lv-ink: #1f3668; }
+#students .card[data-lv-tier="2"] { --lv-ring: #25b887; --lv-bg: #e7fbf3; --lv-ink: #0f513b; }
+#students .card[data-lv-tier="3"] { --lv-ring: #7c62f0; --lv-bg: #f1edff; --lv-ink: #382387; }
+#students .card[data-lv-tier="4"] { --lv-ring: #ef6a93; --lv-bg: #fff0f6; --lv-ink: #7d193d; }
+#students .card[data-lv-tier="5"] { --lv-ring: #f7c64b; --lv-bg: linear-gradient(135deg, #fff1b5, #f4b73f); --lv-ink: #2c1c05; }
+
+#students .skin-card .student-top > .avatar,
+#students .skin-card .avatar {
+  border-color: var(--lv-ring, var(--skin-color)) !important;
+  box-shadow:
+    0 0 0 2px rgba(10, 16, 32, 0.72),
+    0 0 16px color-mix(in srgb, var(--lv-ring, var(--skin-color)) 62%, transparent) !important;
+}
+
+#students .student-top .student-name,
+#students .student-name {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 850;
+  max-width: 175px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+#students .student-top .student-ident .small,
+#students .student-ident .small {
+  display: inline-block;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+/* Embedded Lv. badge anchored right onto the bottom arc of the circular avatar ring */
+#students .level-badge {
+  position: absolute;
+  top: 69px;
+  left: 47px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: var(--lv-bg, #483184);
+  color: var(--lv-ink, #ffffff);
+  border: 1.5px solid var(--lv-ring, #ffffff);
+  box-shadow: 0 3px 8px rgba(12, 22, 48, 0.3);
+}
+
+/* Lower meta stack — static positioning keeps .level-badge anchored to .add-student */
+#students .card-meta-stack {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+
+#students .card-meta-stack > * {
+  position: relative;
+  z-index: 7;
+}
+
+#students .card-meta-stack > .level-row {
+  position: static;
+}
+
+/* Refined 10-star luminous energy meter slot */
+#students .stars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(126, 146, 184, 0.22);
+  font-size: 16px;
+  line-height: 1;
+  color: rgba(120, 138, 170, 0.34);
+  filter: none;
+  max-width: 248px;
+}
+
+#students .stars span {
+  display: grid;
+  place-items: center;
+  transition: transform 180ms var(--ease-out-expo), color 180ms ease;
+}
+
+#students .stars .filled {
+  color: #f3a900;
+  text-shadow: 0 0 8px rgba(255, 198, 56, 0.68);
+  filter: none;
+}
+
+#students .level-row {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#students .xp-track {
+  height: 5px;
+  margin: 0;
+  max-width: 220px;
+  border-radius: 999px;
+  background: rgba(24, 42, 82, 0.14);
+  overflow: hidden;
+}
+
+#students .xp-track i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5c6af5, #9c5bf5);
+}
+
+#students .skin-label {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  gap: 6px;
+}
+
+#students .skin-label b {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+/* Artwork / Illustrated Skin Cards (Beast, Mecha, Pool SSR/SSSR) */
+#students .skin-card {
+  border: 1.5px solid color-mix(in srgb, var(--skin-color) 72%, rgba(255, 255, 255, 0.5)) !important;
+  box-shadow:
+    0 14px 32px rgba(14, 22, 48, 0.22),
+    0 3px 10px rgba(14, 22, 48, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+}
+
+#students .skin-card .student-name {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(4, 8, 22, 0.92), 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+#students .skin-card .student-ident .small {
+  color: #eef3ff;
+  background: rgba(9, 15, 32, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+/* Keep left readability scrim smooth while preserving right-side character illustration */
+#students .textured .art-shade {
+  background:
+    linear-gradient(90deg, rgba(7, 12, 26, 0.88) 0%, rgba(7, 12, 26, 0.64) 38%, rgba(7, 12, 26, 0.16) 64%, transparent 86%),
+    linear-gradient(0deg, rgba(6, 11, 24, 0.94) 0%, rgba(6, 11, 24, 0.62) 38%, transparent 72%);
+}
+
+#students .textured.tier-1 .art-shade {
+  background:
+    linear-gradient(90deg, rgba(12, 20, 38, 0.86) 0%, rgba(12, 20, 38, 0.54) 44%, transparent 84%),
+    linear-gradient(0deg, rgba(8, 14, 28, 0.9) 0%, transparent 64%);
+}
+
+#students .skin-card .stars {
+  background: rgba(8, 14, 30, 0.66);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+#students .skin-card .stars .filled {
+  color: #ffe27a;
+  text-shadow: 0 0 9px rgba(255, 212, 92, 0.85);
+}
+
+#students .skin-card .level-row {
+  color: #e9effd;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  background: none;
+  padding: 0;
+}
+
+#students .skin-card .xp-track {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#students .skin-card .xp-track i {
+  background: linear-gradient(90deg, var(--skin-color), #fff2be);
+}
+
+#students .skin-card .skin-label {
+  color: #fff4d2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+}
+
+/* Clean T0 Mythic & SSSR Double Metallic Hairline Frame + Holo Foil (Zero Cross-Card Collisions) */
+#students .textured.tier-0 {
+  overflow: hidden !important;
+  border: 2px solid color-mix(in srgb, var(--skin-color) 85%, #fff0c2) !important;
+  box-shadow:
+    0 14px 32px rgba(14, 22, 48, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
+    0 0 22px color-mix(in srgb, var(--skin-color) 32%, transparent);
+  animation: glassT0Breath 4.2s ease-in-out infinite;
+}
+
+#students .textured.tier-0::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 17px;
+  border: 1px solid color-mix(in srgb, var(--skin-color) 62%, #fff8dc);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--skin-color) 26%, transparent);
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0.78;
+}
+
+/* Keep .skin-border in DOM for contract compatibility, prevent outer tile overflow */
+#students .textured.tier-0 .skin-border {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit;
+  opacity: 0 !important;
+  overflow: hidden;
+}
+
+#students .textured.tier-0 .awakening-seal {
+  top: 12px;
+  left: auto;
+  right: 52px;
+  z-index: 8;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(12, 18, 36, 0.78);
+  border: 1px solid color-mix(in srgb, var(--skin-color) 75%, #fff2c6);
+  color: #fff2c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Subtle diagonal Holo Foil shimmer on T0 and SSSR cards */
+#students .textured.tier-0::before,
+#students .pool-equipped.rank-2::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  inset: -40%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 36%,
+    rgba(255, 240, 200, 0.08) 45%,
+    rgba(190, 232, 255, 0.16) 50%,
+    rgba(255, 210, 245, 0.1) 55%,
+    transparent 64%
+  );
+  transform: translateX(-55%);
+  animation: glassHoloSweep 6.8s ease-in-out infinite;
+  opacity: 0.85;
+}
+
+@keyframes glassT0Breath {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px rgba(14, 22, 48, 0.22),
+      0 0 0 1px rgba(255, 255, 255, 0.24) inset,
+      0 0 18px color-mix(in srgb, var(--skin-color) 28%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px rgba(14, 22, 48, 0.26),
+      0 0 0 1px rgba(255, 255, 255, 0.34) inset,
+      0 0 28px color-mix(in srgb, var(--skin-color) 46%, transparent);
+  }
+}
+
+@keyframes glassHoloSweep {
+  0%, 18% { transform: translateX(-62%); opacity: 0; }
+  36% { opacity: 0.9; }
+  62%, 100% { transform: translateX(62%); opacity: 0; }
+}
+
+/* Card Rewards Footer Bar */
+#students .rewards {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 0 0 20px 20px;
+  background: rgba(248, 250, 255, 0.88);
+  border-top: 1px solid rgba(126, 146, 184, 0.18);
+  flex-wrap: nowrap;
+}
+
+#students .skin-card .rewards {
+  background: rgba(11, 17, 32, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4ead2;
+}
+
+#students .big-stars-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+
+#students .big {
+  font-size: 22px;
+  line-height: 1;
+  color: #f2ae14;
+}
+
+#students .empty-star {
+  color: rgba(148, 164, 194, 0.36);
+}
+
+/* High-contrast rainbow badge & dark pill behind ×N */
+#students .rewards .badge {
+  padding: 3px 6px 3px 7px;
+  border-radius: 11px;
+  gap: 5px;
+  min-height: 34px;
+  border: 1px solid rgba(126, 146, 184, 0.28);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  flex: none;
+}
+
+#students .skin-card .rewards .badge {
+  background: rgba(22, 31, 52, 0.92);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff6dc;
+}
+
+#students .rewards .badge .rainbow {
+  font-size: 24px;
+  line-height: 1;
+}
+
+#students .rewards .badge b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.15;
+  background: rgba(15, 23, 44, 0.86);
+  color: #fff9ea;
+  letter-spacing: 0.02em;
+}
+
+#students .rewards .badge.super-live {
+  border-color: #b776f5;
+  box-shadow: 0 0 14px rgba(176, 98, 245, 0.38);
+}
+
+#students .rewards .badge.super-live::before {
+  inset: -3px;
+  border-width: 1.5px;
+}
+
+#students .rewards .badge.super-live::after {
+  font-size: 15px;
+  right: -6px;
+  top: -10px;
+}
+
+#students .rewards .badge.super-live .rainbow {
+  font-size: 26px;
+}
+
+#students .rewards .deduct {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid rgba(207, 102, 130, 0.45);
+  background: rgba(255, 242, 245, 0.95);
+  color: #a62244;
+  white-space: nowrap;
+}
+
+#students .skin-card .rewards .deduct {
+  background: rgba(255, 240, 244, 0.92);
+  border-color: rgba(235, 132, 158, 0.6);
+  color: #9e1b3f;
+}
+
+#students .rewards .edit {
+  margin-left: auto;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(236, 241, 252, 0.9);
+  border: 1px solid rgba(126, 146, 184, 0.3);
+  color: var(--ink);
+}
+
+#students .skin-card .rewards .edit {
+  background: rgba(38, 50, 76, 0.92);
+  border-color: rgba(154, 174, 212, 0.34);
+  color: #f4f7ff;
+}
+
+/* Absent students: unified opacity + grayscale, zero animations or tilt */
+#students .card.absent {
+  opacity: 0.35;
+  filter: grayscale(0.75);
+  animation: none !important;
+  transform: none !important;
+}
+
+#students .card.absent::before,
+#students .card.absent::after,
+#students .card.absent .skin-art,
+#students .card.absent .badge.super-live,
+#students .card.absent .badge.super-live::before,
+#students .card.absent .badge.super-live::after,
+#students .card.absent .rainbow {
+  animation: none !important;
+}
+
+#students .card.absent .plus-gem {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Short-lived star-burst canvas layer (auto-destroyed after ~650ms) */
+.glass-star-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 14;
+  border-radius: inherit;
+}
+
+/* Responsive grid breakpoints: 6 cards above fold on 1280x800 & 1024x768 */
+@media (min-width: 1560px) {
+  #students.grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1120px) {
+  #students.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  #students .textured .add-student,
+  #students .add-student {
+    padding: 13px 13px 10px;
+  }
+
+  #students .student-top > .avatar,
+  #students .avatar {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+    flex: 0 0 56px !important;
+    font-size: 21px !important;
+  }
+
+  #students .level-badge {
+    top: 60px;
+    left: 41px;
+  }
+
+  #students .student-top .student-name,
+  #students .student-name {
+    font-size: 18px;
+    max-width: 135px;
+  }
+
+  #students .stars {
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+
+  #students .rewards {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  #students .big {
+    font-size: 19px;
+  }
+
+  #students .rewards .badge .rainbow,
+  #students .rewards .badge.super-live .rainbow {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 920px) {
+  #students.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 620px) {
+  #students.grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 4px 0 12px;
+  }
+
+  #students .textured .add-student,
+  #students .add-student {
+    padding: 14px 14px 11px;
+  }
+
+  #students .student-top > .avatar,
+  #students .avatar {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    flex: 0 0 60px !important;
+    font-size: 22px !important;
+  }
+
+  #students .level-badge {
+    top: 64px;
+    left: 44px;
+  }
+
+  #students .student-top .student-name,
+  #students .student-name {
+    font-size: 20px;
+    max-width: 200px;
+  }
+
+  #students .stars {
+    font-size: 16px;
+    max-width: 260px;
+  }
+}
+
+/* ==========================================================================
+   9. Theme Gacha Stage — Locked 350px Hero & One-Screen Frosted Summon Dock
+   ========================================================================== */
+#pools .pool-showcase {
+  padding: clamp(12px, 1.8vw, 20px);
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--pool-accent) 42%, rgba(255, 255, 255, 0.72));
+  box-shadow:
+    0 20px 52px rgba(18, 28, 62, 0.16),
+    0 0 42px color-mix(in srgb, var(--pool-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+#pools #pool-hero {
+  width: 100%;
+  height: clamp(275px, 31vw, 350px);
+  min-height: 265px;
+  max-height: 350px;
+  aspect-ratio: auto;
+}
+
+#pools .pool-copy {
+  padding: clamp(16px, 2.4vw, 30px) clamp(18px, 3vw, 42px);
+}
+
+#pools #pool-name {
+  font-size: clamp(28px, 3.8vw, 48px);
+}
+
+#pools .pool-divider {
+  margin: 4px 0 12px;
+}
+
+#pools #pool-themes {
+  padding: 7px 10px;
+  background: rgba(14, 11, 28, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+#pools #pool-themes button {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+#pools .pool-dock-wrap {
+  margin-top: 12px;
+}
+
+#pools .pool-draw-bar {
+  width: min(100%, 920px);
+  padding: 8px 12px 8px 10px;
+  background: linear-gradient(180deg, rgba(36, 28, 64, 0.86) 0%, rgba(20, 16, 40, 0.92) 100%);
+  border: 1px solid color-mix(in srgb, var(--pool-accent) 48%, rgba(255, 255, 255, 0.28));
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    0 14px 36px rgba(8, 5, 22, 0.45),
+    0 0 28px color-mix(in srgb, var(--pool-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+#pools #pool-draw {
+  min-height: 52px;
+  padding: 7px 24px;
+}
+
+#pools #pool-hint {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 1120px) {
+  #pools #pool-hero {
+    height: 295px;
+    min-height: 235px;
+    max-height: 300px;
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  #pools #pool-hero {
+    height: auto;
+    min-height: 240px;
+    max-height: 330px;
+    aspect-ratio: auto;
+  }
+
+  #pools .pool-draw-bar {
+    border-radius: 22px;
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  #pools .pool-dock-divider {
+    display: none;
+  }
+
+  #pools .pool-student-pill {
+    width: 100%;
+  }
+
+  #pools #pool-draw {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   10. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
+   Strip translate/scale/loop animations; preserve gentle opacity crossfades.
+   ========================================================================== */
+.calm button:hover:not(:disabled),
+.calm button:active:not(:disabled),
+.calm .manage-menu,
+.calm .manage-menu[data-open="true"],
+.calm #students .card,
+.calm #students .card:hover:not(.absent),
+.calm #students .card:has(.add-student:active:not(:disabled)) {
+  transform: none !important;
+  scale: none !important;
+}
+
+.calm .manage-menu {
+  transition: opacity 140ms ease, visibility 0s linear 140ms !important;
+}
+
+.calm .manage-menu[data-open="true"] {
+  transition: opacity 140ms ease, visibility 0s linear 0s !important;
+}
+
+.calm dialog[open],
+.calm .toast,
+.calm #students .textured.tier-0,
+.calm #students .textured.tier-0::before,
+.calm #students .pool-equipped.rank-2::before {
+  animation: none !important;
+}
+
+.calm #students .textured.tier-0::before,
+.calm #students .pool-equipped.rank-2::before,
+.calm .glass-star-burst {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  button:hover:not(:disabled),
+  button:active:not(:disabled),
+  #students .card,
+  #students .card:hover:not(.absent),
+  #students .card:has(.add-student:active:not(:disabled)) {
+    transform: none !important;
+    scale: none !important;
+    transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease !important;
+  }
+
+  .manage-menu {
+    transform: none !important;
+    scale: none !important;
+    transition: opacity 140ms ease, visibility 0s linear 140ms !important;
+  }
+
+  .manage-menu[data-open="true"] {
+    transform: none !important;
+    scale: none !important;
+    transition: opacity 140ms ease, visibility 0s linear 0s !important;
+  }
+
+  dialog[open],
+  .toast,
+  #students .textured.tier-0,
+  #students .textured.tier-0::before,
+  #students .pool-equipped.rank-2::before {
+    animation: none !important;
+  }
+
+  #students .textured.tier-0::before,
+  #students .pool-equipped.rank-2::before,
+  .glass-star-burst {
+    display: none !important;
+  }
+}
+

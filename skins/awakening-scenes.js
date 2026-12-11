@@ -103,7 +103,11 @@ function awakeningMount(scene,page){
   }).join('')+'</div>';
   if(showCaption)content+='<div class="awakening-copy awakening-team-copy"><span class="awakening-eyebrow">'+scene.participants.length+' 位同學 · '+label+'</span><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':'一起努力，一起閃耀')+'</small></div>';
  }else{
-  content='<div class="awakening-hero">'+awakeningFace(members[0])+awakeningCrownSvg()+'</div>';
+  const isShowcase=!ultimateSrc&&(kind==='big'||kind==='rainbow');
+  const lv=levelOf(members[0]).level;
+  const sigBadge=isShowcase?'<div class="awakening-signature"><strong>'+esc(members[0].name)+'</strong><span>覺醒達成</span></div>':'';
+  const gilded=isShowcase?'<div class="awakening-gilded-banner"><strong>'+esc(k.name)+'</strong><span>LV.'+lv+' · '+(k.pool?'ULTIMATE AWAKENING':'MYTHIC AWAKENING')+'</span></div>':'';
+  content='<div class="awakening-hero">'+awakeningFace(members[0])+awakeningCrownSvg()+'</div>'+sigBadge+gilded;
   if(showCaption)content+='<div class="awakening-copy"><span class="awakening-eyebrow">'+(scene.preview?'專屬演出預覽 · ':'')+label+'</span><strong class="awakening-name">'+esc(members[0].name)+'</strong><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':esc(k.name))+'</small></div>';
  }
  const playSrc=ultimateSrc?(window.mediaCache?window.mediaCache.src(ultimateSrc):ultimateSrc):'';
@@ -240,23 +244,61 @@ function awakeningDraw(c,scene,w,h,t,p,elapsed){
  const fade=Math.max(0,Math.min(1,p*6,(1-p)*5));
  c.save();c.globalCompositeOperation='lighter';
 
- // 1. Impact flash + high-speed anime speedlines for Big / Wheel / Rainbow
+ // 1. Three-beat cinematic choreography for Big / Wheel / Rainbow single-student scenes
  if((big||rainbow)&&!group){
-  const impact=Math.max(0,1-t/.55);
+  // Beat 1 (0 - 0.72s): Multi-layer rotating astral magic circle charge
+  if(t<0.78){
+   const charge=Math.sin(Math.min(1,t/0.72)*Math.PI);
+   const baseR=short*(0.2+0.14*(t/0.72));
+   c.save();c.translate(cx,cy);
+   for(let ring=0;ring<3;ring++){
+    c.save();c.rotate(t*(ring%2?-2.4:1.9)+ring*0.6);
+    const rr=baseR*(0.68+ring*0.24);
+    c.globalAlpha=charge*(0.65-ring*0.14);
+    c.strokeStyle=ring===1?'#fff5cf':color;
+    c.shadowColor=color;c.shadowBlur=18;c.lineWidth=ring===0?2.6:1.6;
+    if(ring===2)c.setLineDash([10,8]);
+    c.beginPath();c.arc(0,0,rr,0,Math.PI*2);c.stroke();
+    c.setLineDash([]);
+    // Inscribed sacred star polygon on ring 0
+    if(ring===0){
+     c.beginPath();
+     for(let v=0;v<6;v++){
+      const a1=v*Math.PI/3,a2=(v+2)*Math.PI/3;
+      c.moveTo(Math.cos(a1)*rr,Math.sin(a1)*rr);
+      c.lineTo(Math.cos(a2)*rr,Math.sin(a2)*rr);
+     }
+     c.stroke();
+    }
+    c.restore();
+   }
+   c.restore();
+  }
+  // Beat 2 (0.55 - 0.80s): 0.25s platinum-gold shockwave flash unveiling full artwork
+  if(t>=0.52&&t<=0.84){
+   const flash=Math.sin(((t-0.52)/0.32)*Math.PI);
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(w,h)*0.68);
+   g.addColorStop(0,'rgba(255,255,255,'+(flash*0.88)+')');
+   g.addColorStop(0.32,'rgba(255,244,206,'+(flash*0.65)+')');
+   g.addColorStop(0.68,color);
+   g.addColorStop(1,'transparent');
+   c.save();c.globalAlpha=flash*0.92;c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
+  }
+  // Opening impact flash + perimeter anime speedlines (leaves center clear for artwork)
+  const impact=Math.max(0,1-t/.5);
   if(impact>0){
-   const g=c.createRadialGradient(cx,cy,0,cx,cy,short*.75);
-   g.addColorStop(0,'rgba(255,255,255,'+(impact*.65)+')');
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,short*.72);
+   g.addColorStop(0,'rgba(255,255,255,'+(impact*.55)+')');
    g.addColorStop(.35,color);
    g.addColorStop(1,'transparent');
-   c.globalAlpha=impact*.85;c.fillStyle=g;c.fillRect(0,0,w,h);
+   c.globalAlpha=impact*.75;c.fillStyle=g;c.fillRect(0,0,w,h);
   }
-  // Anime radial speedlines around the perimeter
   const rayCount=rainbow?44:34;
   for(let i=0;i<rayCount;i++){
    const ang=(i/rayCount)*Math.PI*2+awakeningSeed(i+5)*.08;
    const pulse=(t*1.6+awakeningSeed(i+19))%1;
-   const r1=short*(.26+awakeningSeed(i+31)*.18+pulse*.12),r2=Math.hypot(w,h)*.72;
-   c.globalAlpha=fade*(.12+Math.sin(pulse*Math.PI)*.28);
+   const r1=short*(.36+awakeningSeed(i+31)*.18+pulse*.1),r2=Math.hypot(w,h)*.74;
+   c.globalAlpha=fade*(.1+Math.sin(pulse*Math.PI)*.24);
    c.strokeStyle=rainbow?'hsl('+((i*24+t*90)%360)+' 95% 78%)':(i%3?color:'#fff4d2');
    c.lineWidth=1+awakeningSeed(i+7)*2.4;
    c.beginPath();c.moveTo(cx+Math.cos(ang)*r1,cy+Math.sin(ang)*r1);c.lineTo(cx+Math.cos(ang)*r2,cy+Math.sin(ang)*r2);c.stroke();
