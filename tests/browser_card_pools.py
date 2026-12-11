@@ -154,7 +154,7 @@ def check(browser, base, viewport, touch=False):
     page.locator('#pool-draw').click()
     page.locator('#pool-confirm').click()
     page.locator('#pool-dialog[data-phase="opening"]').wait_for()
-    assert 'gacha-sssr.mp4' in page.locator('#pool-gacha-video').get_attribute('src')
+    assert 'gacha-sssr.mp4' in (page.locator('#pool-gacha-video').get_attribute('data-source') or '')
     assert page.locator('#pool-gacha-video').evaluate('v => v.muted === true')
     page.wait_for_function('syncError')
     page.locator('#pool-skip-cinema').click()
@@ -165,7 +165,7 @@ def check(browser, base, viewport, touch=False):
     if touch:
         page.locator('#pool-skip-cinema').click()
     else:
-        page.wait_for_function("() => ($('#pool-gacha-video').getAttribute('src') || '').includes('jojo-1-ultimate.mp4')", timeout=9000)
+        page.wait_for_function("() => ($('#pool-gacha-video').getAttribute('data-source') || '').includes('jojo-1-ultimate.mp4')", timeout=9000)
     page.locator('#pool-dialog[data-phase="result"]').wait_for(timeout=12000)
     assert backend.draw_attempts[0] == backend.draw_attempts[1]
     assert 'SSSR · 動態名片' == page.locator('#pool-result-rank').inner_text()

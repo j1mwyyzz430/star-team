@@ -72,7 +72,7 @@ collectionPlay=function(s,kind,{preview=false,participants,names=[s.name],stage=
  const members=awakeningMembers(s,participants,preview);if(!members.length)return false;
  const k=skinOf(s)||{id:'plain',name:'星星小隊',color:'#f5c96f',dark:'#211734',fx:'rainbow'};
  const now=performance.now();
- if(!preview&&members.length===1&&kind==='small'&&collectionScene&&collectionScene.kind!=='small'&&now-collectionScene.start<collectionScene.duration){
+ if(!preview&&members.length===1&&kind==='small'&&collectionScene&&collectionScene.kind!=='small'&&(collectionScene.videoMode||now-collectionScene.start<collectionScene.duration)){
   collectionScene.pulses.push({at:now,color:k.color});collectionScene.pulses=collectionScene.pulses.slice(-4);
   const follow=$('#collection-followup');if(follow)follow.textContent=s.name+' ＋1 ★';return;
  }
@@ -106,7 +106,8 @@ function awakeningMount(scene,page){
   content='<div class="awakening-hero">'+awakeningFace(members[0])+awakeningCrownSvg()+'</div>';
   if(showCaption)content+='<div class="awakening-copy"><span class="awakening-eyebrow">'+(scene.preview?'專屬演出預覽 · ':'')+label+'</span><strong class="awakening-name">'+esc(members[0].name)+'</strong><b class="awakening-title">'+awakeningCaption(kind)+'</b><small id="collection-followup">'+(scene.preview?'試看演出 · 分數與收藏進度不變':esc(k.name))+'</small></div>';
  }
- const videoLayer=ultimateSrc?'<div class="awakening-video-wrap"><video class="awakening-ultimate-video" src="'+ultimateSrc+'" playsinline preload="auto"></video><div class="awakening-video-vignette"></div></div><div class="awakening-whiteout" aria-hidden="true"></div>':'';
+ const playSrc=ultimateSrc?(window.mediaCache?window.mediaCache.src(ultimateSrc):ultimateSrc):'';
+ const videoLayer=ultimateSrc?'<div class="awakening-video-wrap"><video class="awakening-ultimate-video" src="'+esc(playSrc)+'" data-source="'+esc(ultimateSrc)+'" playsinline preload="auto"></video><div class="awakening-video-vignette"></div></div><div class="awakening-whiteout" aria-hidden="true"></div>':'';
  const metaText=group?'第 '+(page+1)+' / '+Math.ceil(scene.participants.length/scene.perPage)+' 幕':'LV.'+levelOf(members[0]).level+' · '+(k.pool&&k.rank===2?'ULTIMATE':'AWAKENING');
  $('#collection-scene').innerHTML='<div class="awakening-world">'+awakeningArt(k)+'<div class="awakening-world-shade"></div></div>'+videoLayer+'<div class="awakening-aura"></div><div class="awakening-slash"></div><div class="awakening-cinema-bars"></div><div class="awakening-summon-star" aria-hidden="true">✦</div>'+content+'<div class="awakening-topline"><span class="awakening-hud-pill"><b class="awakening-hud-tier">'+esc(awakeningTierTag(k))+'</b>'+esc(k.name)+'</span><span class="awakening-hud-meta">'+metaText+'</span></div><button type="button" id="awakening-close" aria-label="略過演出">略過 ×</button><div class="awakening-progress"><i></i></div>';
  $('#awakening-close').onclick=()=>collectionEnd();
@@ -136,16 +137,24 @@ function awakeningMount(scene,page){
    const fallbackToVisual=()=>{
     if(collectionScene!==scene)return;
     scene.videoMode=false;
+    scene.video=null;
+    scene.finishVideo=null;
+    scene.start=performance.now();
     scene.pageDuration=awakeningDurations[kind]||4400;
     scene.duration=scene.pageDuration;
     awakeningOverlay.classList.remove('awakening-has-video');
     vid.closest('.awakening-video-wrap')?.remove();
     white?.remove();
    };
+   scene.video=vid;
+   scene.videoLastTime=-1;
+   scene.videoLastMove=performance.now();
+   scene.videoStarted=false;
+   scene.finishVideo=finishWithWhiteout;
    vid.muted=typeof audioEnabled!=='undefined'?!audioEnabled:false;
    vid.addEventListener('loadedmetadata',()=>{
     if(collectionScene===scene&&Number.isFinite(vid.duration)&&vid.duration>0){
-     scene.pageDuration=Math.max(2000,Math.min(12000,Math.ceil(vid.duration*1000)+600));
+     scene.pageDuration=Math.max(2000,Math.ceil(vid.duration*1000));
      scene.duration=scene.pageDuration;
     }
    },{once:true});
@@ -172,7 +181,13 @@ function awakeningRenderAt(scene,elapsed){
  const local=Math.max(0,elapsed-page*scene.pageDuration),p=local/scene.pageDuration;
  scene.animations.forEach(a=>a.currentTime=local);
  awakeningOverlay.style.opacity=String(scene.videoMode?Math.min(1,local/120):Math.min(1,local/150,(scene.pageDuration-local)/230));
- const progress=$('.awakening-progress i');if(progress)progress.style.transform='scaleX('+Math.max(0,1-elapsed/scene.duration)+')';
+ const progress=$('.awakening-progress i');
+ if(progress){
+  const frac=scene.videoMode&&scene.video&&Number.isFinite(scene.video.duration)&&scene.video.duration>0
+   ?Math.max(0,1-scene.video.currentTime/scene.video.duration)
+   :Math.max(0,1-elapsed/scene.duration);
+  progress.style.transform='scaleX('+frac+')';
+ }
  const rect=awakeningOverlay.getBoundingClientRect(),canvas=$('#collection-canvas'),w=rect.width,h=rect.height,d=Math.min(devicePixelRatio||1,1.25);
  if(!w||!h)return;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
@@ -182,7 +197,18 @@ function awakeningRenderAt(scene,elapsed){
 collectionTick=function(now){
  const scene=collectionScene;if(!scene)return;
  if(document.hidden||motionReduced()){collectionEnd();return}
- if(now-scene.start>=scene.duration){
+ if(scene.videoMode&&scene.video){
+  const v=scene.video,t=v.currentTime||0;
+  if(t>0.05)scene.videoStarted=true;
+  if(Math.abs(t-scene.videoLastTime)>0.01){
+   scene.videoLastTime=t;
+   scene.videoLastMove=now;
+  }else if(!v.ended&&now-scene.videoLastMove>=(scene.videoStarted?8000:10000)){
+   if(scene.finishVideo)scene.finishVideo();
+   else collectionEnd();
+   return;
+  }
+ }else if(now-scene.start>=scene.duration){
   const next=scene.followup;
   collectionEnd();
   if(next)collectionPlay(next.members[0],next.kind,{participants:next.members});

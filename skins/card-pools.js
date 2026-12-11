@@ -11,10 +11,11 @@
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
  const cinema = $('#pool-cinema'), gachaVideo = $('#pool-gacha-video'), whiteout = $('#pool-whiteout');
  const gachaClips = ['./skins/motion/gacha-sr.mp4?v=2', './skins/motion/gacha-ssr.mp4?v=2', './skins/motion/gacha-sssr.mp4?v=2'];
+ window.poolGachaClips = gachaClips;
  const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
  const revealDelay = 1900;
- let index = 0, selectedClass, pending = null, previewId, revealTimer;
+ let index = 0, selectedClass, pending = null, previewId, revealTimer, cinemaWatch = 0;
 
  const pool = () => cardPools[index];
  const student = () => students.find(s => s.id === select.value);
@@ -242,8 +243,39 @@
   whiteout.classList.remove('flash', 'flash-bridge');
   whiteout.classList.add('to-white');
  }
+ function stopCinemaWatch() {
+  clearInterval(cinemaWatch);
+  cinemaWatch = 0;
+ }
+ function startCinemaWatch() {
+  stopCinemaWatch();
+  let lastTime = -1, lastMove = performance.now(), started = false;
+  cinemaWatch = setInterval(() => {
+   if (!dialog.open || dialog.dataset.phase !== 'opening' || !dialog.classList.contains('cinema-active') || !gachaVideo) {
+    stopCinemaWatch();
+    return;
+   }
+   if (document.hidden) {
+    lastMove = performance.now();
+    return;
+   }
+   const t = gachaVideo.currentTime || 0;
+   if (t > 0.05) started = true;
+   if (Math.abs(t - lastTime) > 0.01) {
+    lastTime = t;
+    lastMove = performance.now();
+    return;
+   }
+   const limit = started ? 8000 : 10000;
+   if (performance.now() - lastMove >= limit) {
+    stopCinemaWatch();
+    reveal(true);
+   }
+  }, 400);
+ }
  function stopCinema() {
   clearTimeout(revealTimer);
+  stopCinemaWatch();
   clearTimeout(whiteoutTimer);
   whiteoutTimer = 0;
   whiteoutAt = 0;
@@ -252,6 +284,7 @@
   if (cinema) cinema.hidden = true;
   if (gachaVideo) {
    gachaVideo.pause();
+   delete gachaVideo.dataset.source;
    if (gachaVideo.hasAttribute('src')) {
     gachaVideo.removeAttribute('src');
     gachaVideo.load();
@@ -312,12 +345,15 @@
    return;
   }
   clearTimeout(revealTimer);
+  stopCinemaWatch();
   clearTimeout(whiteoutTimer);
   whiteoutTimer = 0;
   whiteoutAt = 0;
   cinemaStage = 'ultimate';
   triggerWhiteout('flash-bridge');
-  gachaVideo.src = ultSrc;
+  const playSrc = window.mediaCache ? window.mediaCache.src(ultSrc) : ultSrc;
+  gachaVideo.dataset.source = ultSrc;
+  gachaVideo.src = playSrc;
   gachaVideo.currentTime = 0;
   gachaVideo.muted = typeof audioEnabled !== 'undefined' ? !audioEnabled : false;
   gachaVideo.play().catch(() => {
@@ -327,16 +363,10 @@
   }).catch(() => {
    if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate') reveal(true);
   });
-  revealTimer = setTimeout(() => reveal(true), 20000);
+  startCinemaWatch();
  }
 
  if (gachaVideo) {
-  gachaVideo.addEventListener('loadedmetadata', () => {
-   if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate' && Number.isFinite(gachaVideo.duration) && gachaVideo.duration > 0) {
-    clearTimeout(revealTimer);
-    revealTimer = setTimeout(() => reveal(true), Math.max(2500, Math.min(25000, Math.ceil(gachaVideo.duration * 1000) + 1500)));
-   }
-  });
   gachaVideo.addEventListener('timeupdate', () => {
    if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate' && Number.isFinite(gachaVideo.duration) && gachaVideo.duration > 0 && gachaVideo.duration - gachaVideo.currentTime <= 0.24) {
     startFadeToWhite();
@@ -397,7 +427,9 @@
    cinemaStage = 'gacha';
    dialog.classList.add('cinema-active');
    cinema.hidden = false;
-   if (gachaVideo.getAttribute('src') !== clipSrc) gachaVideo.src = clipSrc;
+   const playSrc = window.mediaCache ? window.mediaCache.src(clipSrc) : clipSrc;
+   gachaVideo.dataset.source = clipSrc;
+   if (gachaVideo.getAttribute('src') !== playSrc) gachaVideo.src = playSrc;
    gachaVideo.currentTime = 0;
    gachaVideo.muted = true;
    skipCinemaBtn?.focus();
@@ -406,7 +438,7 @@
     stopCinema();
     revealTimer = setTimeout(reveal, revealDelay);
    });
-   revealTimer = setTimeout(() => reveal(true), 9500);
+   startCinemaWatch();
   } else {
    $('#pool-close').focus();
    revealTimer = setTimeout(reveal, revealDelay);
