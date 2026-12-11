@@ -3,38 +3,47 @@
  */
 
 :root {
-  /* Cold-mist pearl canvas */
+  /* Customizable color palette tokens (live-editable via 🎨 自訂網站配色) */
   --bg-mist-top: #f2f4f9;
   --bg-mist-bottom: #e7ecf5;
-  --bg-glow-cool: rgba(168, 194, 240, 0.34);
-  --bg-glow-iris: rgba(196, 198, 246, 0.24);
-
-  /* Ink & accents */
+  --bg-glow-color: #a8c2f0;
+  --nav-bg-color: #ffffff;
+  --tab-track-color: #e8eef9;
+  --tab-active-bg: #ffffff;
+  --tab-active-ink: #3844c7;
+  --btn-primary: #4f5ce8;
+  --btn-primary-ink: #ffffff;
+  --btn-bg: #ffffff;
+  --btn-ink: #1a2742;
+  --danger-ink: #b3263e;
   --ink: #1a2742;
   --ink-soft: #4e5f7d;
-  --muted: #5a6b88;
-  --blue: #4658e5;
-  --accent-indigo: #4f5ce8;
-  --accent-indigo-deep: #3844c7;
-  --accent-soft: rgba(79, 92, 232, 0.11);
-  --danger-ink: #b3263e;
-  --danger-bg: rgba(255, 241, 244, 0.92);
-  --danger-line: rgba(217, 74, 102, 0.36);
+  --surface-bg: #ffffff;
+  --star-fill: #f3a900;
 
-  /* Frosted glass tokens */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
-  --glass-border: rgba(255, 255, 255, 0.86);
-  --glass-hairline: rgba(126, 146, 184, 0.22);
+  /* Derived tokens */
+  --muted: var(--ink-soft);
+  --blue: var(--btn-primary);
+  --accent-indigo: var(--btn-primary);
+  --accent-indigo-deep: var(--tab-active-ink);
+  --accent-soft: color-mix(in srgb, var(--btn-primary) 13%, transparent);
+  --danger-bg: color-mix(in srgb, var(--danger-ink) 10%, var(--surface-bg));
+  --danger-line: color-mix(in srgb, var(--danger-ink) 38%, transparent);
+
+  /* Frosted glass tokens derived from customizable colors */
+  --glass-bg: color-mix(in srgb, var(--nav-bg-color) 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--surface-bg) 90%, transparent);
+  --glass-bg-subtle: color-mix(in srgb, var(--surface-bg) 62%, transparent);
+  --glass-border: color-mix(in srgb, var(--nav-bg-color) 85%, rgba(255, 255, 255, 0.55));
+  --glass-hairline: color-mix(in srgb, var(--ink-soft) 24%, transparent);
   --glass-shadow:
-    0 12px 32px rgba(22, 38, 76, 0.08),
-    0 2px 8px rgba(22, 38, 76, 0.045),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 12px 32px rgba(22, 38, 76, 0.09),
+    0 2px 8px rgba(22, 38, 76, 0.05),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 70%, transparent);
   --glass-shadow-float:
-    0 20px 52px rgba(18, 34, 72, 0.14),
-    0 4px 14px rgba(18, 34, 72, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 20px 52px rgba(18, 34, 72, 0.16),
+    0 4px 14px rgba(18, 34, 72, 0.08),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 78%, transparent);
 
   /* Motion curves (oil-motion-effect exponential deceleration) */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -45,11 +54,10 @@
 }
 
 /* ==========================================================================
-   1. Cold-Mist Pearl Canvas & Base Surface
+   1. Customizable Canvas & Base Surface
    ========================================================================== */
 html {
   background: var(--bg-mist-bottom);
-  color-scheme: light;
 }
 
 body {
@@ -57,10 +65,9 @@ body {
   overflow-x: clip;
   color: var(--ink);
   background:
-    radial-gradient(ellipse 68% 48% at 14% 4%, var(--bg-glow-cool), transparent 62%),
-    radial-gradient(ellipse 56% 42% at 88% 12%, var(--bg-glow-iris), transparent 60%),
-    radial-gradient(ellipse 62% 52% at 50% 96%, rgba(214, 224, 245, 0.42), transparent 68%),
-    linear-gradient(168deg, var(--bg-mist-top) 0%, #edf1f8 52%, var(--bg-mist-bottom) 100%);
+    radial-gradient(ellipse 68% 48% at 14% 4%, color-mix(in srgb, var(--bg-glow-color) 38%, transparent), transparent 62%),
+    radial-gradient(ellipse 56% 42% at 88% 12%, color-mix(in srgb, var(--bg-glow-color) 28%, transparent), transparent 60%),
+    linear-gradient(168deg, var(--bg-mist-top) 0%, color-mix(in srgb, var(--bg-mist-top) 50%, var(--bg-mist-bottom)) 52%, var(--bg-mist-bottom) 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -81,8 +88,8 @@ select {
 
 button {
   border: 1px solid var(--glass-hairline);
-  background: var(--glass-bg-strong);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--btn-bg) 92%, transparent);
+  color: var(--btn-ink);
   border-radius: 13px;
   font-weight: 650;
   transition:
@@ -95,7 +102,7 @@ button {
 
 button:hover:not(:disabled) {
   transform: translateY(-1.5px);
-  box-shadow: 0 8px 20px rgba(24, 42, 82, 0.1);
+  box-shadow: 0 8px 20px rgba(24, 42, 82, 0.12);
 }
 
 button:active:not(:disabled) {
@@ -103,18 +110,18 @@ button:active:not(:disabled) {
 }
 
 button.primary {
-  background: linear-gradient(135deg, #5462ee 0%, #3f4dd6 100%);
-  border-color: rgba(56, 68, 199, 0.55);
-  color: #ffffff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--btn-primary) 92%, #ffffff) 0%, color-mix(in srgb, var(--btn-primary) 86%, #000000) 100%);
+  border-color: color-mix(in srgb, var(--btn-primary) 72%, #000000);
+  color: var(--btn-primary-ink);
   box-shadow:
-    0 6px 18px rgba(64, 78, 214, 0.28),
+    0 6px 18px color-mix(in srgb, var(--btn-primary) 34%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 button.primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5c6af5 0%, #4452df 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--btn-primary) 86%, #ffffff) 0%, var(--btn-primary) 100%);
   box-shadow:
-    0 10px 24px rgba(64, 78, 214, 0.34),
+    0 10px 24px color-mix(in srgb, var(--btn-primary) 42%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
@@ -127,7 +134,7 @@ button.danger {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(79, 92, 232, 0.72);
+  outline: 3px solid color-mix(in srgb, var(--btn-primary) 75%, transparent);
   outline-offset: 2px;
 }
 
@@ -176,10 +183,10 @@ header.glass-nav {
   flex: none;
   border-radius: 12px;
   font-size: 22px;
-  background: linear-gradient(140deg, #5b69f0 0%, #4250d2 100%);
-  color: #ffd85c;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--btn-primary) 92%, #ffffff) 0%, color-mix(in srgb, var(--btn-primary) 82%, #000000) 100%);
+  color: var(--star-fill);
   box-shadow:
-    0 5px 14px rgba(68, 82, 214, 0.28),
+    0 5px 14px color-mix(in srgb, var(--btn-primary) 30%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transform: rotate(-5deg);
 }
@@ -207,9 +214,9 @@ header.glass-nav {
   min-height: 40px;
   padding: 6px 32px 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(110, 130, 176, 0.28);
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--ink);
+  border: 1px solid var(--glass-hairline);
+  background: color-mix(in srgb, var(--btn-bg) 90%, transparent);
+  color: var(--btn-ink);
   font-weight: 750;
   font-size: 14.5px;
   box-shadow: 0 2px 6px rgba(24, 42, 82, 0.05);
@@ -240,8 +247,8 @@ header.glass-nav {
   font-size: 13.5px;
   font-weight: 700;
   color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(126, 146, 184, 0.2);
+  background: color-mix(in srgb, var(--surface-bg) 74%, transparent);
+  border: 1px solid var(--glass-hairline);
   border-radius: 999px;
   padding: 4px 11px;
   white-space: nowrap;
@@ -265,9 +272,9 @@ header.glass-nav {
 }
 
 .glass-nav-actions #undo {
-  background: rgba(255, 255, 255, 0.84);
-  color: var(--ink);
-  border-color: rgba(118, 138, 178, 0.26);
+  background: color-mix(in srgb, var(--btn-bg) 88%, transparent);
+  color: var(--btn-ink);
+  border-color: var(--glass-hairline);
 }
 
 .glass-nav-actions #all {
@@ -281,9 +288,9 @@ header.glass-nav {
   gap: 6px;
   margin: 0;
   padding: 4px;
-  border: 1px solid rgba(130, 149, 188, 0.16);
+  border: 1px solid var(--glass-hairline);
   border-radius: 16px;
-  background: rgba(232, 238, 249, 0.58);
+  background: color-mix(in srgb, var(--tab-track-color) 72%, transparent);
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -309,18 +316,18 @@ header.glass-nav {
 }
 
 .glass-nav .tabs button:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.66);
+  background: color-mix(in srgb, var(--tab-active-bg) 62%, transparent);
   color: var(--ink);
   transform: none;
   box-shadow: none;
 }
 
 .glass-nav .tabs button.active {
-  background: #ffffff;
-  color: var(--accent-indigo-deep);
-  border-color: rgba(79, 92, 232, 0.22);
+  background: var(--tab-active-bg);
+  color: var(--tab-active-ink);
+  border-color: color-mix(in srgb, var(--tab-active-ink) 24%, transparent);
   box-shadow:
-    0 4px 12px rgba(24, 42, 82, 0.09),
+    0 4px 12px rgba(24, 42, 82, 0.1),
     0 1px 2px rgba(24, 42, 82, 0.05);
 }
 
@@ -335,17 +342,17 @@ header.glass-nav {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--ink);
-  border: 1px solid rgba(118, 138, 178, 0.28);
+  background: color-mix(in srgb, var(--btn-bg) 90%, transparent);
+  color: var(--btn-ink);
+  border: 1px solid var(--glass-hairline);
   padding: 7px 14px;
 }
 
 #manage-menu-toggle[aria-expanded="true"] {
-  background: #ffffff;
-  border-color: rgba(79, 92, 232, 0.42);
-  color: var(--accent-indigo-deep);
-  box-shadow: 0 6px 18px rgba(79, 92, 232, 0.16);
+  background: var(--tab-active-bg);
+  border-color: color-mix(in srgb, var(--btn-primary) 46%, transparent);
+  color: var(--tab-active-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--btn-primary) 18%, transparent);
 }
 
 .manage-dot {
@@ -378,10 +385,10 @@ header.glass-nav {
   overflow-y: auto;
   padding: 14px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.96);
+  background: color-mix(in srgb, var(--surface-bg) 96%, transparent);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow-float);
   transform-origin: top right;
   opacity: 0;
@@ -408,7 +415,7 @@ header.glass-nav {
 .manage-section + .manage-section {
   margin-top: 11px;
   padding-top: 11px;
-  border-top: 1px solid rgba(126, 146, 184, 0.18);
+  border-top: 1px solid var(--glass-hairline);
 }
 
 .manage-section-title {
@@ -416,14 +423,14 @@ header.glass-nav {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .manage-sync-card {
   padding: 10px 12px;
   border-radius: 13px;
-  background: rgba(236, 241, 252, 0.72);
-  border: 1px solid rgba(126, 146, 184, 0.18);
+  background: color-mix(in srgb, var(--tab-track-color) 72%, transparent);
+  border: 1px solid var(--glass-hairline);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--ink);
@@ -444,23 +451,23 @@ header.glass-nav {
   font-size: 13.5px;
   font-weight: 700;
   text-align: center;
-  background: rgba(246, 248, 253, 0.92);
-  border-color: rgba(126, 146, 184, 0.22);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--btn-bg) 88%, var(--tab-track-color));
+  border-color: var(--glass-hairline);
+  color: var(--btn-ink);
   box-shadow: none;
 }
 
 .manage-grid button:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: rgba(79, 92, 232, 0.34);
+  background: var(--btn-bg);
+  border-color: color-mix(in srgb, var(--btn-primary) 42%, transparent);
   transform: translateY(-1px);
   box-shadow: 0 5px 14px rgba(24, 42, 82, 0.08);
 }
 
 .manage-grid button[aria-pressed="true"] {
-  background: rgba(79, 92, 232, 0.1);
-  border-color: rgba(79, 92, 232, 0.34);
-  color: var(--accent-indigo-deep);
+  background: color-mix(in srgb, var(--btn-primary) 14%, var(--btn-bg));
+  border-color: color-mix(in srgb, var(--btn-primary) 42%, transparent);
+  color: var(--tab-active-ink);
 }
 
 .manage-grid button.danger {
@@ -559,11 +566,29 @@ header.glass-nav {
   color: var(--ink-soft);
 }
 
+.pill {
+  background: color-mix(in srgb, var(--tab-track-color) 82%, var(--surface-bg));
+  color: var(--ink);
+}
+
+.hint {
+  background: color-mix(in srgb, var(--tab-track-color) 65%, var(--surface-bg));
+  color: var(--ink);
+  border: 1px solid var(--glass-hairline);
+}
+
+.field input:not([type="checkbox"]):not([type="color"]),
+.field select {
+  background: color-mix(in srgb, var(--surface-bg) 94%, transparent);
+  color: var(--ink);
+  border-color: var(--glass-hairline);
+}
+
 dialog {
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--surface-bg) 95%, transparent);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--glass-border);
   border-radius: 24px;
   box-shadow: 0 28px 90px rgba(14, 26, 54, 0.24);
   color: var(--ink);
@@ -607,7 +632,7 @@ dialog.reward-viewport-host[open] {
   bottom: auto;
   left: auto;
   transform: none;
-  z-index: 90;
+  z-index: 140;
   max-width: min(360px, calc(100vw - 32px));
   padding: 10px 16px;
   border-radius: 999px;
@@ -750,12 +775,12 @@ dialog.reward-viewport-host[open] {
   flex-direction: column;
   border-radius: 22px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), color-mix(in srgb, var(--tint, #dbe6ff) 32%, #ffffff));
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface-bg) 94%, transparent), color-mix(in srgb, var(--tint, #dbe6ff) 24%, var(--surface-bg)));
   box-shadow:
     0 14px 30px rgba(18, 34, 72, 0.1),
     0 3px 10px rgba(18, 34, 72, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    inset 0 1px 0 color-mix(in srgb, #ffffff 75%, transparent);
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(0);
   transition:
     transform 220ms var(--ease-out-expo),
@@ -771,7 +796,7 @@ dialog.reward-viewport-host[open] {
     box-shadow:
       0 20px 42px rgba(18, 34, 72, 0.16),
       0 5px 14px rgba(18, 34, 72, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      inset 0 1px 0 color-mix(in srgb, #ffffff 82%, transparent);
   }
 }
 
@@ -803,43 +828,6 @@ dialog.reward-viewport-host[open] {
   box-shadow: none !important;
 }
 
-/* Top-right luminous gem "+" affordance inside the single add-student button */
-#students .plus-gem {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 8;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1;
-  color: #ffffff;
-  background: linear-gradient(135deg, #6272ff 0%, #4150dc 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.82);
-  box-shadow:
-    0 6px 16px rgba(65, 80, 220, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 150ms var(--ease-out-expo), box-shadow 180ms ease;
-  pointer-events: none;
-}
-
-#students .skin-card .plus-gem {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--skin-color, #ffd56b) 88%, #ffffff), color-mix(in srgb, var(--skin-color, #f5b43c) 76%, #24153c));
-  color: #151c30;
-  border-color: rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 4px 16px color-mix(in srgb, var(--skin-color, #ffd56b) 55%, rgba(0, 0, 0, 0.4)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-
-#students .add-student:active:not(:disabled) .plus-gem {
-  transform: scale(0.88);
-}
-
 /* Left-anchored student identity so right half stays clear for character art */
 #students .student-top {
   position: relative;
@@ -849,7 +837,7 @@ dialog.reward-viewport-host[open] {
   flex-wrap: nowrap;
   gap: 12px;
   min-height: 0 !important;
-  max-width: calc(100% - 44px);
+  max-width: 100%;
   padding-bottom: 8px;
 }
 
@@ -910,7 +898,7 @@ dialog.reward-viewport-host[open] {
   color: var(--ink-soft);
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--surface-bg) 78%, var(--tab-track-color));
 }
 
 /* Embedded Lv. badge anchored right onto the bottom arc of the circular avatar ring */
@@ -960,11 +948,11 @@ dialog.reward-viewport-host[open] {
   margin: 0;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(126, 146, 184, 0.22);
+  background: color-mix(in srgb, var(--surface-bg) 72%, transparent);
+  border: 1px solid var(--glass-hairline);
   font-size: 16px;
   line-height: 1;
-  color: rgba(120, 138, 170, 0.34);
+  color: color-mix(in srgb, var(--ink-soft) 36%, transparent);
   filter: none;
   max-width: 248px;
 }
@@ -976,8 +964,8 @@ dialog.reward-viewport-host[open] {
 }
 
 #students .stars .filled {
-  color: #f3a900;
-  text-shadow: 0 0 8px rgba(255, 198, 56, 0.68);
+  color: var(--star-fill);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--star-fill) 65%, transparent);
   filter: none;
 }
 
@@ -999,13 +987,13 @@ dialog.reward-viewport-host[open] {
   margin: 0;
   max-width: 220px;
   border-radius: 999px;
-  background: rgba(24, 42, 82, 0.14);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
   overflow: hidden;
 }
 
 #students .xp-track i {
   border-radius: 999px;
-  background: linear-gradient(90deg, #5c6af5, #9c5bf5);
+  background: linear-gradient(90deg, var(--btn-primary), color-mix(in srgb, var(--btn-primary) 72%, #d47bff));
 }
 
 #students .skin-label {
@@ -1065,8 +1053,8 @@ dialog.reward-viewport-host[open] {
 }
 
 #students .skin-card .stars .filled {
-  color: #ffe27a;
-  text-shadow: 0 0 9px rgba(255, 212, 92, 0.85);
+  color: var(--star-fill);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--star-fill) 82%, #ffffff);
 }
 
 #students .skin-card .level-row {
@@ -1125,7 +1113,7 @@ dialog.reward-viewport-host[open] {
 #students .textured.tier-0 .awakening-seal {
   top: 12px;
   left: auto;
-  right: 52px;
+  right: 12px;
   z-index: 8;
   padding: 2px 7px;
   border-radius: 999px;
@@ -1188,8 +1176,8 @@ dialog.reward-viewport-host[open] {
   gap: 7px;
   padding: 9px 12px;
   border-radius: 0 0 20px 20px;
-  background: rgba(248, 250, 255, 0.88);
-  border-top: 1px solid rgba(126, 146, 184, 0.18);
+  background: color-mix(in srgb, var(--surface-bg) 90%, var(--bg-mist-bottom));
+  border-top: 1px solid var(--glass-hairline);
   flex-wrap: nowrap;
 }
 
@@ -1209,11 +1197,11 @@ dialog.reward-viewport-host[open] {
 #students .big {
   font-size: 22px;
   line-height: 1;
-  color: #f2ae14;
+  color: var(--star-fill);
 }
 
 #students .empty-star {
-  color: rgba(148, 164, 194, 0.36);
+  color: color-mix(in srgb, var(--ink-soft) 36%, transparent);
 }
 
 /* High-contrast rainbow badge & dark pill behind ×N */
@@ -1222,8 +1210,8 @@ dialog.reward-viewport-host[open] {
   border-radius: 11px;
   gap: 5px;
   min-height: 34px;
-  border: 1px solid rgba(126, 146, 184, 0.28);
-  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--glass-hairline);
+  background: color-mix(in srgb, var(--surface-bg) 94%, transparent);
   color: var(--ink);
   flex: none;
 }
@@ -1279,16 +1267,16 @@ dialog.reward-viewport-host[open] {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 800;
-  border: 1px solid rgba(207, 102, 130, 0.45);
-  background: rgba(255, 242, 245, 0.95);
-  color: #a62244;
+  border: 1px solid var(--danger-line);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
   white-space: nowrap;
 }
 
 #students .skin-card .rewards .deduct {
-  background: rgba(255, 240, 244, 0.92);
-  border-color: rgba(235, 132, 158, 0.6);
-  color: #9e1b3f;
+  background: color-mix(in srgb, var(--danger-ink) 14%, #ffffff);
+  border-color: color-mix(in srgb, var(--danger-ink) 52%, transparent);
+  color: var(--danger-ink);
 }
 
 #students .rewards .edit {
@@ -1301,9 +1289,9 @@ dialog.reward-viewport-host[open] {
   line-height: 1;
   display: inline-grid;
   place-items: center;
-  background: rgba(236, 241, 252, 0.9);
-  border: 1px solid rgba(126, 146, 184, 0.3);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--btn-bg) 90%, var(--tab-track-color));
+  border: 1px solid var(--glass-hairline);
+  color: var(--btn-ink);
 }
 
 #students .skin-card .rewards .edit {
@@ -1328,11 +1316,6 @@ dialog.reward-viewport-host[open] {
 #students .card.absent .badge.super-live::after,
 #students .card.absent .rainbow {
   animation: none !important;
-}
-
-#students .card.absent .plus-gem {
-  opacity: 0.45;
-  box-shadow: none;
 }
 
 /* Short-lived star-burst canvas layer (auto-destroyed after ~650ms) */
@@ -1562,13 +1545,308 @@ dialog.reward-viewport-host[open] {
 }
 
 /* ==========================================================================
-   10. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
+   10. Floating Full-Site Color Customizer Drawer (#theme-panel)
+   Uses self-contained high-contrast palette so the panel itself stays 100%
+   readable even when the user tests extreme dark or bright page colors.
+   ========================================================================== */
+.theme-panel {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 120;
+  width: min(392px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(154, 174, 212, 0.42);
+  box-shadow:
+    0 24px 64px rgba(14, 26, 54, 0.24),
+    0 4px 14px rgba(14, 26, 54, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #18253e;
+  color-scheme: light;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(28px) scale(0.985);
+  transition:
+    opacity var(--dur-exit) var(--ease-in-quick),
+    transform var(--dur-exit) var(--ease-in-quick),
+    visibility 0s linear var(--dur-exit);
+}
+
+.theme-panel[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  transition:
+    opacity var(--dur-enter) var(--ease-out-expo),
+    transform var(--dur-enter) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+.theme-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(132, 152, 190, 0.24);
+  background: rgba(246, 249, 255, 0.92);
+  flex: none;
+}
+
+.theme-panel-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 850;
+  color: #18253e;
+  letter-spacing: 0.01em;
+}
+
+.theme-panel-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #536484;
+  line-height: 1.35;
+}
+
+.theme-panel-close {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(132, 152, 190, 0.34);
+  background: #ffffff;
+  color: #18253e;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  flex: none;
+}
+
+.theme-panel-close:hover:not(:disabled) {
+  background: #f0f4fc;
+}
+
+.theme-panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-section-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #56688a;
+  padding: 0 2px;
+}
+
+.theme-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.theme-preset-btn {
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(132, 152, 190, 0.34);
+  background: #ffffff;
+  color: #18253e;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(18, 34, 72, 0.04);
+  transition: transform 110ms var(--ease-out-expo), background-color 90ms ease, border-color 90ms ease, color 90ms ease;
+}
+
+.theme-preset-btn:hover:not(:disabled) {
+  background: #f4f7fe;
+  border-color: rgba(79, 92, 232, 0.45);
+}
+
+.theme-preset-btn[aria-pressed="true"] {
+  border-color: #4f5ce8;
+  background: rgba(79, 92, 232, 0.1);
+  color: #2f3bb8;
+  box-shadow: 0 0 0 2px rgba(79, 92, 232, 0.18);
+}
+
+.theme-preset-dots {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.theme-preset-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(24, 37, 62, 0.16);
+  display: inline-block;
+}
+
+.theme-preset-dots i + i {
+  margin-left: -4px;
+}
+
+.theme-field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-color-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 94px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: rgba(244, 247, 253, 0.9);
+  border: 1px solid rgba(132, 152, 190, 0.22);
+}
+
+.theme-color-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #1f2e4b;
+  line-height: 1.25;
+}
+
+.theme-color-swatch {
+  width: 36px;
+  height: 32px;
+  min-height: 32px;
+  padding: 2px;
+  border-radius: 9px;
+  border: 1px solid rgba(132, 152, 190, 0.48);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.theme-color-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.theme-color-swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: 6px;
+}
+
+.theme-color-hex {
+  width: 100%;
+  min-height: 32px;
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(132, 152, 190, 0.44);
+  background: #ffffff;
+  color: #18253e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.theme-color-hex:focus-visible {
+  outline: 2px solid #4f5ce8;
+  outline-offset: 1px;
+  border-color: #4f5ce8;
+}
+
+.theme-color-hex[data-invalid="true"] {
+  border-color: #c92646;
+  background: #fff3f5;
+  color: #9b1a34;
+}
+
+.theme-panel-foot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding: 11px 14px;
+  border-top: 1px solid rgba(132, 152, 190, 0.24);
+  background: rgba(246, 249, 255, 0.94);
+  flex: none;
+}
+
+.theme-panel-foot button {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 750;
+  border: 1px solid rgba(132, 152, 190, 0.36);
+  background: #ffffff;
+  color: #18253e;
+  white-space: nowrap;
+}
+
+.theme-panel-foot button:hover:not(:disabled) {
+  background: #eef3fc;
+}
+
+.theme-panel-foot button.theme-reset-btn {
+  border-color: rgba(201, 38, 70, 0.34);
+  background: #fff4f6;
+  color: #a62244;
+}
+
+.theme-panel-foot button.theme-reset-btn:hover:not(:disabled) {
+  background: #ffe6eb;
+}
+
+@media (max-width: 620px) {
+  .theme-panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    height: min(74dvh, 620px);
+    transform: translateY(24px) scale(0.985);
+  }
+
+  .theme-panel[data-open="true"] {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   11. Reduced Motion & Classroom Calm Mode (oil-motion-effect Recipe 5)
    Strip translate/scale/loop animations; preserve gentle opacity crossfades.
    ========================================================================== */
 .calm button:hover:not(:disabled),
 .calm button:active:not(:disabled),
 .calm .manage-menu,
 .calm .manage-menu[data-open="true"],
+.calm .theme-panel,
+.calm .theme-panel[data-open="true"],
 .calm #students .card,
 .calm #students .card:hover:not(.absent),
 .calm #students .card:has(.add-student:active:not(:disabled)) {
@@ -1576,11 +1854,13 @@ dialog.reward-viewport-host[open] {
   scale: none !important;
 }
 
-.calm .manage-menu {
+.calm .manage-menu,
+.calm .theme-panel {
   transition: opacity 140ms ease, visibility 0s linear 140ms !important;
 }
 
-.calm .manage-menu[data-open="true"] {
+.calm .manage-menu[data-open="true"],
+.calm .theme-panel[data-open="true"] {
   transition: opacity 140ms ease, visibility 0s linear 0s !important;
 }
 
@@ -1603,6 +1883,7 @@ dialog.reward-viewport-host[open] {
   button:hover:not(:disabled),
   button:active:not(:disabled),
   #students .card,
+  #students .card:hover:not(:disabled),
   #students .card:hover:not(.absent),
   #students .card:has(.add-student:active:not(:disabled)) {
     transform: none !important;
@@ -1610,13 +1891,15 @@ dialog.reward-viewport-host[open] {
     transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease !important;
   }
 
-  .manage-menu {
+  .manage-menu,
+  .theme-panel {
     transform: none !important;
     scale: none !important;
     transition: opacity 140ms ease, visibility 0s linear 140ms !important;
   }
 
-  .manage-menu[data-open="true"] {
+  .manage-menu[data-open="true"],
+  .theme-panel[data-open="true"] {
     transform: none !important;
     scale: none !important;
     transition: opacity 140ms ease, visibility 0s linear 0s !important;

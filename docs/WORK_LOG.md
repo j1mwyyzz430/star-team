@@ -68,5 +68,18 @@
 - 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、備份分支 `backup/pre-redesign-20261211-849b3ed`、第一批 `ac0a0c9`、第二批 `aeef8f6`。
 - 下一步：老師檢視 PR 並於真機 iPad 測試；確認後合併至 `main`；待老師上傳 25 張新卡素材後再行編排擴池與機率報告。
 
+## 2026-12-11 香港時間｜上線後微調：移除卡片「＋」按鈕與新增全站即時配色面板
 
-
+- 工作分支：`main`（PR #1 已於 `1baa73d` 合併並部署 GitHub Pages）
+- 變更摘要：
+  - 修改 [index.html](../index.html)、[theme-glass.css](../theme-glass.css) 與 [ui-glass.js](../ui-glass.js)：
+    - 移除學生卡右上角 `.plus-gem`「＋」圓鈕，保留整張卡片點擊加一星，並將爆星粒子動畫起點改為對齊實際點擊座標（鍵盤觸發退回右上角），同時將 T0 `.awakening-seal` 移至右上角 `right: 12px`。
+    - 將全站 16 項核心視覺色票參數化為可即時改寫的 CSS 變數（涵蓋背景頂／底／柔光、懸浮導覽列底色、分頁膠囊底槽與作用中分頁底色／文字、主要按鈕與一般按鈕底色／文字、扣分危險色、主次文字、面板／預設卡片底色與星星發光色）。
+    - 於 `班級管理 ⚙` → `顯示與設定` 加入 `🎨 自訂網站配色` 按鈕，展開右側懸浮非阻塞抽屜 `#theme-panel`（手機版自動轉為底部抽屜），面板採獨立高對比淺色介面確保不因極端配色而失讀；提供 6 套一鍵主題（冷霧珠光、原版夢幻紫、暖陽奶油、薄荷晴空、櫻花柔粉、星夜深色）、16 項選色器＋`#色號` 雙向即時輸入（支援 `#RRGGBB`、`RRGGBB`、`#RGB`）、自動儲存至 `localStorage`（`star-team-theme-colors-v1`）、跨裝置「複製色碼／匯入色碼」與「恢復預設」，並完整連動 `.calm` 與 `prefers-reduced-motion`。
+  - 使用 `scripts/build-google-index.py` 重建 [google-backend/Index.html](../google-backend/Index.html)（核心檔案與 Apps Script 後端未動）。
+- 測試結果（隔離假學生與模擬後端）：
+  - `node --test tests/*.test.cjs`：36/36 全數通過（含 `google-backend/Index.html` 一致性檢查）。
+  - Chromium Playwright（`1280×800`、`1024×768`、`390×844`）：驗證學生卡 `.plus-gem` 數量為 0、點卡精準 `+1 ★`、`#theme-panel` 開關與 `Escape` 關閉、一鍵套用主題、輸入 6 碼／3 碼色號即時連動選色器與 CSS 變數、非法色號失焦自動回復、重載頁面自動保留設定、恢復預設清除設定，以及三視口零主控台錯誤與零橫向溢出；並以實際截圖確認視覺呈現。
+- 發布狀態：直接提交並推送至 `main` 更新 GitHub Pages 正式站。
+- 回退點：標籤 `v-stable-before-redesign`（`849b3ed`）、PR #1 合併提交 `1baa73d`。
+- 下一步：老師可於真機 iPad 測試配色面板選色與字體對比；待上傳 25 張新卡素材後再行編排擴池。
