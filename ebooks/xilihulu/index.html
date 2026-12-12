@@ -863,7 +863,7 @@
       <div class="status-row">
         <span id="pageIndicator" class="status-page">封面</span>
         <span class="status-sep">|</span>
-        <span id="audioStatus" class="status-msg">點任意一字，由該詞開始聽</span>
+        <span role="status" id="audioStatus" class="status-msg">點任意一字，由該詞開始聽</span>
       </div>
       <div id="progressTrack" class="progress-track" title="點擊跳頁">
         <div id="progressFill" class="progress-fill"></div>
@@ -900,8 +900,12 @@
     let autoTurn = true;
     let voiceMode = 'cantonese';
     let loadedTrack = null;
-    let audioRequest = null;
-    let resumeAudio = null;
+    // Only one foreground session may own the media element and the highlight loop.
+    const reader = { phase:'idle', session:null, checkpoint:null, timer:0 };
+    const playStates = {
+      idle:['▶','開始朗讀'], loading:['…','載入中'], playing:['⏸','暫停朗讀'],
+      paused:['▶','繼續朗讀'], failed:['▶','再試一次']
+    };
     let animationFrame = null;
     let activeHighlight = null;
     const visibleChars = new Map();
@@ -1332,26 +1336,39 @@
     }
 
     function isAnyPlaying() {
-      return Boolean(audioRequest || deviceUtterance);
+      return Boolean(reader.session || deviceUtterance);
     }
 
-    function updatePlayButtonUI(playing) {
-      playBtn.removeAttribute('aria-label');
-      if (playing) {
-        playIcon.textContent = '⏸';
-        playLabel.textContent = '暫停朗讀';
-        playBtn.classList.add('playing');
-      } else {
-        playIcon.textContent = '▶';
-        playLabel.textContent = '開始朗讀';
-        playBtn.classList.remove('playing');
-      }
+    function setPhase(phase, message) {
+      reader.phase = phase;
+      const [icon,label] = playStates[phase];
+      playIcon.textContent = icon;
+      playLabel.textContent = label;
+      playBtn.classList.toggle('playing',phase==='playing');
+      playBtn.setAttribute('aria-busy',String(phase==='loading'));
+      if (message) audioStatus.textContent = message;
+    }
+
+    function savePosition() {
+      const s = reader.session;
+      if (!s) return null;
+      const time = s.started && !audioEl.seeking ? audioEl.currentTime : s.target;
+      return {pIdx:s.pIdx, char:s.char, time};
+    }
+
+    function suspendReading(error) {
+      const position = savePosition();
+      stopAllPlayback();
+      reader.checkpoint = position;
+      if (error) loadedTrack = null;
+      setPhase(error ? 'failed':'paused', error || '已暫停朗讀');
     }
 
     function stopAllPlayback() {
       document.querySelector('.chapter-header.speaking')?.classList.remove('speaking');
-      audioRequest = null;
-      resumeAudio = null;
+      clearTimeout(reader.timer);
+      reader.session = null;
+      reader.checkpoint = null;
       if (animationFrame !== null) cancelAnimationFrame(animationFrame);
       animationFrame = null;
       if (!audioEl.paused) audioEl.pause();
@@ -1361,12 +1378,12 @@
       }
       deviceReadingPageIdx = null;
       clearHighlight();
-      updatePlayButtonUI(false);
+      setPhase('idle');
     }
 
     // Warm just the selected chapter. Reuse the same media element on iOS.
     function prepareChapter() {
-      if (voiceMode === 'device' || audioRequest || resumeAudio) return;
+      if (voiceMode === 'device' || reader.session || reader.checkpoint) return;
       const p = PAGES[focusPage];
       if (!p || p.type === 'end_page') return;
       const id = p.chapterId || 1;
@@ -1411,13 +1428,13 @@
 
     function syncAudioLoop() {
       animationFrame = null;
-      if (audioEl.paused || audioEl.ended || !audioRequest) return;
+      if (audioEl.paused || audioEl.ended || !reader.session || reader.phase !== 'playing') return;
       const intro = audioEl.currentTime*1000 < loadedTrack.cues[0][0]-60;
-      if (audioRequest.intro !== intro || audioRequest.face !== leftPageEl.firstElementChild) {
-        audioRequest.intro = intro;
-        audioRequest.face = leftPageEl.firstElementChild;
-        const p = PAGES[audioRequest.pIdx];
-        const side = audioRequest.pIdx === currentIndex ? leftPageEl : rightPageEl;
+      if (reader.session.intro !== intro || reader.session.face !== leftPageEl.firstElementChild) {
+        reader.session.intro = intro;
+        reader.session.face = leftPageEl.firstElementChild;
+        const p = PAGES[reader.session.pIdx];
+        const side = reader.session.pIdx === currentIndex ? leftPageEl : rightPageEl;
         side.querySelector('.chapter-header')?.classList.toggle('speaking',intro);
         audioStatus.textContent = intro ? '正在讀章名 · '+p.runningTitle :
           audioVoiceNames[voiceMode]+'朗讀中 · '+p.runningTitle;
@@ -1425,8 +1442,8 @@
       const cue = !audioEl.seeking && findActiveCue(loadedTrack.cues, audioEl.currentTime * 1000);
       if (cue) {
         const [, , pIdx, firstChar, endChar] = cue;
-        audioRequest.pIdx = pIdx;
-        audioRequest.char = firstChar;
+        reader.session.pIdx = pIdx;
+        reader.session.char = firstChar;
         if (autoTurn) bookmark = PAGES[pIdx].start + firstChar;
         if (autoTurn) showReadingPage(pIdx);
         highlightRange(pIdx, firstChar, endChar);
@@ -1436,17 +1453,47 @@
       animationFrame = requestAnimationFrame(syncAudioLoop);
     }
 
+    function waitForSound(session) {
+      clearTimeout(reader.timer);
+      session.stalledAt = audioEl.currentTime;
+      setPhase('loading','正在載入語音…');
+      reader.timer = setTimeout(() => {
+        if (reader.session === session && reader.phase === 'loading')
+          suspendReading('載入逾時，請再試一次');
+      }, 20000);
+    }
+
+    function started(session) {
+      if (!session || session !== reader.session || audioEl.paused || audioEl.ended) return;
+      clearTimeout(reader.timer);
+      session.started = true;
+      session.intro = null;
+      setPhase('playing');
+      if (animationFrame === null) syncAudioLoop();
+    }
+
     audioEl.addEventListener('waiting', () => {
-      if (!audioRequest) return;
-      audioRequest.intro = null;
-      audioStatus.textContent = '正在載入語音…';
+      if (reader.session && !audioEl.paused && audioEl.readyState < 3) waitForSound(reader.session);
     });
-    audioEl.addEventListener('playing', () => {
-      if (audioRequest) audioRequest.intro = null;
+    audioEl.addEventListener('playing', () => started(reader.session));
+    // WebKit can resume its media clock after a seek without a second 'playing'.
+    // Only resume highlighting on real forward progress, never on a seek alone.
+    audioEl.addEventListener('seeked', () => {
+      if (reader.session) reader.session.stalledAt = audioEl.currentTime;
+    });
+    audioEl.addEventListener('timeupdate', () => {
+      const s = reader.session;
+      if (s && reader.phase === 'loading' && !audioEl.seeking &&
+          audioEl.currentTime > s.stalledAt + 0.02) started(s);
+    });
+    audioEl.addEventListener('pause', () => {
+      // An interruption by the OS should offer resume, not leave a false playing state.
+      if (reader.session?.started && audioEl.paused && !audioEl.ended && !audioEl.error
+          && audioEl.currentTime < audioEl.duration) suspendReading();
     });
 
     audioEl.addEventListener('ended', () => {
-      if (!audioRequest || !audioEl.ended) return;
+      if (!reader.session || !audioEl.ended) return;
       const nextChapter = loadedTrack.chapterId + 1;
       const nextPage = PAGES.findIndex(p => p.type === 'story' && p.chapterId === nextChapter);
       if (autoTurn && nextPage !== -1) {
@@ -1458,9 +1505,8 @@
     });
 
     audioEl.addEventListener('error', () => {
-      if (!audioRequest || !audioEl.error) return;
-      stopAllPlayback();
-      audioStatus.textContent = '朗讀載入失敗，請再試一次';
+      if (!reader.session || !audioEl.error) return;
+      suspendReading('朗讀載入失敗，請再試一次');
     });
 
     function playDeviceFromPageChar(pIdx, cIdx) {
@@ -1480,7 +1526,7 @@
       if (!subText.trim()) return;
 
       deviceReadingPageIdx = pIdx;
-      updatePlayButtonUI(true);
+      setPhase('playing');
 
       const utter = new SpeechSynthesisUtterance(subText);
       deviceUtterance = utter;
@@ -1552,55 +1598,45 @@
     function playAudioAt(pIdx, startTime) {
       stopAllPlayback();
       const page = PAGES[pIdx];
-      showReadingPage(pIdx);
-
-      ensureChapterAudio(page.chapterId, WORD_CUES[voiceMode][page.chapterId]);
-      const request = { pIdx, char: findActiveCue(loadedTrack.cues, startTime*1000+56)?.[3] ?? 0 };
-      audioRequest = request;
-
-      audioStatus.textContent = '正在準備朗讀…';
-      updatePlayButtonUI(true);
-      playLabel.textContent = '載入中…';
-      playBtn.setAttribute('aria-label','取消載入');
-      audioEl.playbackRate = parseFloat(speedSelect.value);
-      if (Math.abs(audioEl.currentTime - startTime) >= 0.001) {
-        audioEl.currentTime = startTime;
+      const session = { pIdx, char:0, target:startTime, started:false };
+      reader.session = session;
+      waitForSound(session);
+      // Enter play() in the native click, before any page replacement or async work.
+      // Page rendering cannot preload a different track while the session owns it.
+      try {
+        ensureChapterAudio(page.chapterId, WORD_CUES[voiceMode][page.chapterId]);
+        session.char = findActiveCue(loadedTrack.cues, startTime*1000+56)?.[3] ?? 0;
+        audioEl.playbackRate = Number(speedSelect.value);
+        if (Math.abs(audioEl.currentTime-startTime) >= 0.001) audioEl.currentTime = startTime;
+        const pending = audioEl.play();
+        showReadingPage(pIdx);
+        pending?.then(() => started(session), () => {
+          if (reader.session === session) suspendReading('未能開始朗讀，請再試一次');
+        });
+      } catch {
+        if (reader.session === session) suspendReading('無法開啟錄音，請再試一次');
       }
-
-      // Keep play() in the tap handler so Safari can use its user activation.
-      audioEl.play().then(() => {
-        if (audioRequest !== request) return;
-        updatePlayButtonUI(true);
-        syncAudioLoop();
-      }).catch(() => {
-        if (audioRequest !== request) return;
-        stopAllPlayback();
-        audioStatus.textContent = '請再次點擊「開始朗讀」播放音訊';
-      });
     }
 
     function togglePlay() {
-      if (isAnyPlaying()) {
-        const pIdx = audioRequest?.pIdx;
-        const position = audioRequest && visibleChars.has(pIdx)
-          ? { pIdx, char: audioRequest.char, time: audioEl.currentTime }
-          : null;
+      // Repeated taps while the first media request is pending must not cancel it.
+      if (reader.phase === 'loading') return;
+      if (reader.session) { suspendReading(); return; }
+      if (deviceUtterance) {
         stopAllPlayback();
-        resumeAudio = position;
-        if (position) playLabel.textContent = '繼續朗讀';
-        audioStatus.textContent = '已暫停朗讀';
+        audioStatus.textContent = '已停止裝置朗讀';
         return;
       }
-      if (resumeAudio) {
-        playAudioAt(resumeAudio.pIdx, resumeAudio.time);
+      const saved = reader.checkpoint;
+      if (saved) { playAudioAt(saved.pIdx, saved.time); return; }
+      const page = PAGES[focusPage];
+      if (page.type === 'end_page') return;
+      if (page.chapterId === 0) {
+        const first = PAGES.findIndex(p => p.type === 'story');
+        if (first >= 0) playFromChar(first, 0);
         return;
       }
-      if (PAGES[currentIndex].chapterId === 0) {
-        playFromChar(2, 0);
-        return;
-      }
-      const start = PAGES[focusPage]?.type === 'story' ? focusPage : currentIndex;
-      playFromChar(start, owner[bookmark]===start ? bookmark-PAGES[start].start : 0);
+      playFromChar(focusPage, owner[bookmark]===focusPage ? bookmark-page.start : 0);
     }
 
     function goToPage(idx, dir = null) {
@@ -1619,31 +1655,10 @@
       if (target >= 0 && target < PAGES.length) goToPage(target, direction);
     }
 
+    // Native button activation covers touch, mouse, keyboard and assistive technology.
+    // WebKit can follow a touch pointerup with a mouse click for the same tap.
     function bindReaderButton(button, activate) {
-      let touch = null;
-      let activatedAt = -Infinity;
-      button.addEventListener('pointerdown', (event) => {
-        if (event.pointerType === 'touch' && event.isPrimary) {
-          touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        }
-      });
-      button.addEventListener('pointercancel', () => { touch = null; });
-      button.addEventListener('pointerup', (event) => {
-        if (touch?.id !== event.pointerId) return;
-        const distance = Math.hypot(event.clientX - touch.x, event.clientY - touch.y);
-        touch = null;
-        const bounds = button.getBoundingClientRect();
-        if (button.disabled || distance > 14 || event.clientX < bounds.left || event.clientX > bounds.right
-          || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
-        activatedAt = event.timeStamp;
-        activate();
-      });
-      button.addEventListener('click', (event) => {
-        // A touch already handled on release may still generate a click.
-        const touchClick = event.pointerType === 'touch' || (!event.pointerType && event.detail > 0);
-        if (touchClick && event.timeStamp - activatedAt < 450) return;
-        activate();
-      });
+      button.addEventListener('click', activate);
     }
 
     bindReaderButton(playBtn, togglePlay);
@@ -1768,7 +1783,7 @@
       layoutKey = key;
       const old = PAGES[focusPage];
       const location = (i,c=0) => (PAGES[i]?.start ?? 0) + c;
-      const playing = audioRequest || resumeAudio;
+      const playing = reader.session || reader.checkpoint;
       const saved = playing && location(playing.pIdx,playing.char);
       const device = deviceUtterance && location(deviceReadingPageIdx,activeHighlight?.firstChar);
       const anchor = device ?? (autoTurn ? saved : null) ?? bookmark ?? old?.start;
