@@ -10,7 +10,7 @@
  const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
  const cinema = $('#pool-cinema'), gachaVideo = $('#pool-gacha-video'), whiteout = $('#pool-whiteout');
- const gachaClips = ['./skins/motion/gacha-sr-mix.mp4', './skins/motion/gacha-ssr-mix.mp4', './skins/motion/gacha-sssr-mix.mp4'];
+ const gachaClips = ['./skins/motion/gacha-sr-original.mp4', './skins/motion/gacha-ssr-original.mp4', './skins/motion/gacha-sssr-original.mp4'];
  window.poolGachaClips = gachaClips;
  const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
@@ -29,7 +29,7 @@
   image.src = card.artwork;
   video.pause();
   video.classList.remove('is-playing');
-  video.dataset.clip = card.clips?.includes('idle') ? './skins/motion/' + card.id + '-idle.mp4' + (card.id === 'naruto-1' ? '?v=duo13' : '') : '';
+  video.dataset.clip = card.clips?.includes('idle') ? './skins/motion/' + card.id + '-idle.mp4' + (card.id.startsWith('naruto-') ? '?v=idle14' : '') : '';
   if (video.hasAttribute('src')) {
    video.removeAttribute('src');
    video.load();

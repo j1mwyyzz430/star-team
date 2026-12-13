@@ -437,13 +437,13 @@ const cardPools = [
         "id": "naruto-1",
         "name": "漩渦鳴人・終結之谷螺旋丸",
         "rank": 2,
-        "clips": ["idle", "gacha"]
+        "clips": ["idle"]
       },
       {
         "id": "naruto-2",
         "name": "宇智波佐助・寫輪眼千鳥",
         "rank": 2,
-        "clips": ["idle", "gacha"]
+        "clips": ["idle"]
       },
       {
         "id": "naruto-3",
@@ -517,7 +517,7 @@ const poolRanks = ['SR', 'SSR', 'SSSR'];
 const poolWeights = [30, 10, 3];
 const poolCatalog = new Map(cardPools.flatMap(pool => pool.cards.map(card => [card.id, {
  ...card, color: pool.color, dark: '#211932', fx: 'spark', tier: 1, pattern: 'diamond',
- art: 0, artwork: './skins/pools/' + card.id + '.webp' + (card.id === 'naruto-1' || card.id === 'naruto-2' ? '?v=duo13' : ''), pool: pool.name
+ art: 0, artwork: './skins/pools/' + card.id + '.webp' + (card.id === 'naruto-1' || card.id === 'naruto-2' ? '?v=idle14' : ''), pool: pool.name
 }])));
 function validPoolCards(student) {
  const ids = student.poolCards ?? [];
