@@ -28,7 +28,7 @@
     video.playsInline = true;
     video.preload = 'auto';
     video.loop = loop;
-    video.src = `./skins/motion/${skin}-${name}.mp4`;
+    video.src = `./skins/motion/${skin}-${name}.mp4` + (skin === 'naruto-1' ? '?v=duo13' : '');
     return video;
   }
 

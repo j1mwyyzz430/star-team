@@ -10,7 +10,7 @@
  const cover = {image: $('#pool-cover'), video: $('#pool-cover-motion')};
  const prize = {image: $('#pool-prize'), video: $('#pool-prize-motion')};
  const cinema = $('#pool-cinema'), gachaVideo = $('#pool-gacha-video'), whiteout = $('#pool-whiteout');
- const gachaClips = ['./skins/motion/gacha-sr.mp4?v=2', './skins/motion/gacha-ssr.mp4?v=2', './skins/motion/gacha-sssr.mp4?v=2'];
+ const gachaClips = ['./skins/motion/gacha-sr-mix.mp4', './skins/motion/gacha-ssr-mix.mp4', './skins/motion/gacha-sssr-mix.mp4'];
  window.poolGachaClips = gachaClips;
  const rankColors = ['#c7a8ff', '#ffda80', '#ff92c8'];
  const drawCost = 10;
@@ -29,7 +29,7 @@
   image.src = card.artwork;
   video.pause();
   video.classList.remove('is-playing');
-  video.dataset.clip = card.clips?.includes('idle') ? './skins/motion/' + card.id + '-idle.mp4' : '';
+  video.dataset.clip = card.clips?.includes('idle') ? './skins/motion/' + card.id + '-idle.mp4' + (card.id === 'naruto-1' ? '?v=duo13' : '') : '';
   if (video.hasAttribute('src')) {
    video.removeAttribute('src');
    video.load();
@@ -86,7 +86,12 @@
   $('#pool-subtitle').textContent = theme.subtitle || '';
   $('#pool-badge').textContent = top.clips ? 'SSSR · 動態名片' : 'SSSR 名片';
   $('#pool-feature').textContent = '特選大獎：' + top.name;
-  setArt(cover, top);
+  hero.classList.toggle('duo-cover', !!theme.cover);
+  if (theme.cover) {
+   $('#pool-badge').textContent = 'SSSR · 雙大獎';
+   $('#pool-feature').textContent = '漩渦鳴人 × 宇智波佐助';
+  }
+  setArt(cover, theme.cover || top);
   themeButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 
   const avatarEl = $('#pool-student-avatar');
@@ -331,7 +336,7 @@
   showActions('完成','立即裝備', canAgain);
   $('#pool-close').focus();
   syncMedia();
-  tone(card.rank >= 1 ? 1 : 0);
+  if (drawSound) tone(card.rank >= 1 ? 1 : 0);
  }
  function reveal(fromCinema = false) {
   if (!dialog.open || dialog.dataset.phase !== 'opening') return;
@@ -355,12 +360,7 @@
   gachaVideo.dataset.source = ultSrc;
   gachaVideo.src = playSrc;
   gachaVideo.currentTime = 0;
-  gachaVideo.muted = typeof audioEnabled !== 'undefined' ? !audioEnabled : false;
-  gachaVideo.play().catch(() => {
-   if (!dialog.open || dialog.dataset.phase !== 'opening' || cinemaStage !== 'ultimate') return;
-   gachaVideo.muted = true;
-   return gachaVideo.play();
-  }).catch(() => {
+  playMovie('ultimate').catch(() => {
    if (dialog.open && dialog.dataset.phase === 'opening' && cinemaStage === 'ultimate') reveal(true);
   });
   startCinemaWatch();
@@ -404,6 +404,38 @@
    revealTimer = setTimeout(reveal, revealDelay);
   });
  }
+ const soundButtons = [$('#pool-audio'), $('#cinema-audio')];
+ let drawSound = true;
+ try { drawSound = localStorage.getItem('pool.sound') !== 'off'; } catch {}
+ function syncDrawSound() {
+  const enabled = audioEnabled && drawSound;
+  gachaVideo.muted = !enabled;
+  for (const button of soundButtons) {
+   button.textContent = '抽卡音效：' + (enabled ? '開' : '關');
+   button.setAttribute('aria-pressed', String(enabled));
+   button.title = audioEnabled ? '切換抽卡音效' : '總音效已關閉，點按會同時開啟總音效';
+  }
+ }
+ for (const button of soundButtons) button.onclick = () => {
+  drawSound = !(audioEnabled && drawSound);
+  if (!audioEnabled) $('#sound').click();
+  try { localStorage.setItem('pool.sound', drawSound ? 'on' : 'off'); } catch {}
+  syncDrawSound();
+  if (dialog.open && cinemaStage && gachaVideo.paused) gachaVideo.play().catch(()=>{});
+ };
+ $('#sound').addEventListener('click', () => queueMicrotask(syncDrawSound));
+ syncDrawSound();
+ function playMovie(stage) {
+  syncDrawSound();
+  const record = pending;
+  return gachaVideo.play().catch(error => {
+   if (pending !== record || cinemaStage !== stage || !dialog.open) return;
+   if (error.name !== 'NotAllowedError' || gachaVideo.muted) throw error;
+   drawSound = false;
+   syncDrawSound();
+   return gachaVideo.play();
+  });
+ }
  const skipCinemaBtn = $('#pool-skip-cinema');
  if (skipCinemaBtn) skipCinemaBtn.onclick = () => {
   if (dialog.dataset.phase === 'opening') reveal(true);
@@ -431,9 +463,8 @@
    gachaVideo.dataset.source = clipSrc;
    if (gachaVideo.getAttribute('src') !== playSrc) gachaVideo.src = playSrc;
    gachaVideo.currentTime = 0;
-   gachaVideo.muted = true;
    skipCinemaBtn?.focus();
-   gachaVideo.play().catch(() => {
+   playMovie('gacha').catch(() => {
     if (!dialog.open || dialog.dataset.phase !== 'opening') return;
     stopCinema();
     revealTimer = setTimeout(reveal, revealDelay);
