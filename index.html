@@ -65,21 +65,47 @@ body{background:linear-gradient(125deg,#d9c9ff 0%,#f7d0e5 50%,#ffde98 100%);min-
 </style><link rel="stylesheet" href="./class-tools.css?v=20261016-classes1"><link rel="stylesheet" href="./skins/effects-v3.css">
 <link rel="stylesheet" href="./skins/effects-v4.css"><link rel="stylesheet" href="./skins/collection-v5.css?v=20261209-pool5"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./focused-fixes.css"><link rel="stylesheet" href="./skins/awakening-scenes.css?v=20261211-glass3"><link rel="stylesheet" href="./classroom-tools.css?v=20261202-classroom1"><link rel="stylesheet" href="./theme-glass.css?v=20261211-color1"><style>
 #edit-dialog[open] {
- display:flex; flex-direction:column; padding:0; overflow:hidden;
- max-height:90vh; max-height:90dvh; width:min(91vw,860px);
+ display:grid; place-items:center; background:transparent; border:0; box-shadow:none;
+ width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0;
+ overflow:hidden; animation:none; backdrop-filter:none; -webkit-backdrop-filter:none;
 }
-#edit-dialog .dialog-head {
- flex:none; padding:10px clamp(12px,3vw,26px);
- border-bottom:1px solid var(--glass-border,#ddd);
+#editor-panel {
+ display:flex; flex-direction:column; min-height:0; width:min(90vw,860px);
+ height:88vh; height:88dvh; max-height:960px; border-radius:21px;
+ background:var(--surface-bg,#fff); overflow:hidden; box-shadow:0 20px 80px #10173555;
 }
-#edit-heading { flex:1; font-size:clamp(17px,3vw,22px); }
-#edit-dialog .dialog-head button { min-height:44px; min-width:44px; margin:0; }
-#edit-form {
- min-height:0; overflow-y:auto; overscroll-behavior:contain;
- padding:4px clamp(14px,3vw,28px) 24px;
+#edit-dialog .dialog-head {flex:none;padding:10px 16px;border-bottom:1px solid #aab4cd55;gap:8px}
+#edit-heading {flex:1;font-size:clamp(16px,3vw,22px)}
+#edit-dialog .dialog-head button {min-height:44px;margin:0;padding:6px 12px}
+#edit-form {flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 clamp(12px,3vw,24px) 24px}
+#edit-form,#edit-skin-grid {touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+#editor-wardrobe {background:#eef2ff;color:#223158;border:1px solid #c2ceec;border-radius:16px;padding:12px;margin:14px 0}
+#editor-wardrobe-bar,.card-paging {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#editor-wardrobe-bar strong {margin-right:auto}
+#editor-wardrobe select{font: 500 16px/1.4 "PingFang TC","Noto Sans CJK TC",sans-serif!important;height:44px;line-height:normal;font-size:16px;padding-block:0!important}
+#editor-wardrobe select,.card-paging button {font:inherit;font-size:14px;color:#263969;border:1px solid #b4c1df;background:white;border-radius:10px;padding:8px;min-height:42px;max-width:100%}
+#edit-skin-grid {display:grid;grid-auto-rows:max-content;align-content:start;max-height:none;height:40vh;height:clamp(170px,40dvh,445px);overflow-y:auto;overflow-x:hidden;gap:10px;margin:10px 0;border-radius:12px;background:#d9e2f7;padding:8px;scrollbar-color:#5d6cb1 #d9e2f7}
+#edit-skin-grid::-webkit-scrollbar{width:9px}
+#edit-skin-grid::-webkit-scrollbar-thumb{background:#6977bd;border-radius:9px}
+#edit-skin-grid .equip-option {min-width:0;touch-action:pan-y pinch-zoom}
+#edit-skin-grid .equip-mini {pointer-events:none}
+#edit-skin-grid .equip-mini .art-shade{background:linear-gradient(90deg,#071327cc,transparent 75%)}
+#edit-skin-grid .equip-mini .skin-art{opacity:1;filter:none}
+#edit-skin-grid .equip-option[aria-pressed=true] {outline:3px solid #6857d8;outline-offset:0}
+#edit-skin-grid .equip-option[aria-pressed=true] small:last-child {color:#ffe390}
+.card-paging {font-size:14px}
+#card-range {margin-right:auto}
+#editor-wardrobe progress {display:block;width:100%;height:7px;accent-color:#6556cf;margin-bottom:8px}
+#edit-dialog .card-paging button:disabled {opacity:.45}
+#edit-dialog .edit-hint {margin:0;padding:6px;text-align:center;font-size:13px;background:#eef2ff;color:#405386}
+@media(max-width:600px){
+ #edit-dialog .dialog-head{padding:6px 9px;gap:4px}
+ #edit-dialog .dialog-head button{padding:5px 8px;font-size:14px}
+ #editor-wardrobe{padding:7px}
+ #edit-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #card-range{width:100%}
 }
-#edit-skin-grid { max-height:none; overflow:visible; }
-html:has(#edit-dialog[open]),body:has(#edit-dialog[open]) { overflow:hidden; }
+html:has(#edit-dialog[open]),body:has(#edit-dialog[open]) {overflow:hidden}
 </style></head><body><div class="wrap">
 <header class="glass-nav"><div class="glass-nav-main"><div class="glass-nav-left"><div class="brand-icon" aria-hidden="true">★</div><label class="grade-switch"><span class="grade-switch-label">選擇班別</span><select id="grade-select" aria-label="切換班別"><option value="p4">四年級</option><option value="p5">五年級</option><option value="p6" selected>六年級</option></select></label><div class="brand-copy"><h1 id="grade-title">六年級 · 星星小隊</h1><span id="total" class="small"></span></div></div><div class="glass-nav-actions"><button id="undo" disabled>↶ 撤銷</button><button id="all" class="primary">全班 +1 ★</button><div class="manage-wrap"><button id="manage-menu-toggle" type="button" aria-expanded="false" aria-controls="manage-menu"><span id="manage-status-dot" class="manage-dot" data-state="ok" aria-hidden="true"></span>班級管理 ⚙</button><div id="manage-menu" class="manage-menu" role="region" aria-label="班級與系統管理" data-open="false" aria-hidden="true"><div class="manage-section"><div class="manage-section-title">學生名單</div><div class="manage-grid"><button id="add-student">＋ 新增學生</button><button id="batch-add">＋ 批量加入</button><button id="delete-students" class="danger manage-span-2">刪除學生</button></div></div><div class="manage-section"><div class="manage-section-title">班別管理</div><div class="manage-grid"><button id="add-grade">＋ 新增班別</button><button id="manage-class">管理班別</button></div></div><div class="manage-section"><div class="manage-section-title">顯示與設定</div><div class="manage-grid"><button id="motion" aria-pressed="true">動態：開</button><button id="sound" aria-pressed="true">音效：開</button><button id="fullscreen">全螢幕</button><button id="settings">設定</button><button id="theme-customizer-btn" type="button" class="manage-span-2">🎨 自訂網站配色</button></div></div><div class="manage-section"><div class="manage-section-title">雲端同步與說明</div><div id="manage-sync-text" class="manage-sync-card">正在讀取你的雲端分數…</div><div class="manage-grid"><button id="refresh">同步最新分數</button><button id="help">使用說明</button></div></div></div></div></div></div><nav class="tabs" aria-label="課堂工具"><button data-tab="score" class="active" aria-current="page">★ 集星板</button><button data-tab="draw">◉ 幸運轉盤</button><button data-tab="group">⊞ 分組加分</button><button data-tab="wardrobe">✦ 名片收藏</button><button data-tab="pools">✧ 主題抽卡</button><button data-tab="shop">🎁 禮物商店</button><button data-tab="timer">◷ 計時器</button></nav></header>
 <div class="savebar" data-alert="false" role="alert"><span id="sync" role="status">正在讀取你的雲端分數…</span><button id="retry" hidden>重試儲存</button><button id="reload" hidden>重新載入雲端</button></div>
@@ -179,7 +205,12 @@ html:has(#edit-dialog[open]),body:has(#edit-dialog[open]) { overflow:hidden; }
 <section id="shop" hidden><div class="toolbar"><div><div class="eyebrow">STAR REWARDS</div><h2>把努力換成小驚喜</h2></div><button id="gift-new" class="primary">＋ 新增禮物</button></div><div id="gift-list" class="gift-grid"></div><div class="panel lucky-panel"><div><div class="eyebrow">LUCKY GIFT</div><h2>幸運抽禮物</h2><p class="small">先按設定抽稀有度，再選該級有庫存的禮物。依學生已保存的最近 10 次抽獎紀錄，抽過越多次的禮物機會越低，上一次抽中的再降低；仍有機會重複。同級只有一款時仍會抽中該款。</p><div class="panel shop-controls"><div class="field"><strong>選擇抽獎／兌換的學生</strong><div id="gift-students" class="gift-student-groups" role="group" aria-label="選擇獲得禮物的學生"></div></div><div><strong id="gift-balance"></strong><p class="small">彩色星星依所選學生的班別比例計算，可在「設定」調整。未滿一顆的進度保留，消費不扣經驗和等級。</p></div></div><div class="row"><label>每次 <input id="draw-cost" type="number" min="0" max="33333" step="1" style="width:100px"> <span class="currency-star" aria-label="彩色星星">★</span></label><button id="draw-cost-save">儲存費用</button><button id="gift-draw" class="primary">開啟星門抽禮物</button></div><p id="gift-odds" class="small"></p></div><div id="gift-result" class="gift-result" role="status">🎁<span>今天會遇上甚麼驚喜？</span></div></div><div class="panel"><div class="row" style="justify-content:space-between"><h2>禮物紀錄</h2><button id="receipts-clear">清理已完成紀錄</button></div><p class="small">確認上方「已自動儲存」後才派發。未派發可取消並退回當時支付的星星及庫存；最多保存 300 筆。</p><div id="gift-history"></div></div></section><section id="wardrobe" hidden><div class="toolbar"><div><div class="eyebrow">THE SIGNATURE COLLECTION</div><h2>每一份努力，都有專屬光芒</h2></div><label>選擇學生 <select id="skin-student"></select></label></div><div class="panel"><p id="skin-progress"></p><p class="small">升級免費解鎖，換裝不扣星星。1–100 級收集角色；到 100 級一次解鎖 18 隻神獸的全部覺醒（專屬邊框、出場及終極演出）；之後繼續升級，累積經驗解鎖三款星核機甲。每顆小星星得 20 經驗；彩色星星額外加 40 經驗。已有經驗全部計算，免費解鎖。 <a href="./previews/living-cards/" target="_blank" rel="noopener">✦ 試看 18 神獸循環原畫與星級外觀</a></p><div class="row" id="skin-filters"><button data-tier="all" aria-pressed="true">全部</button><button data-tier="2" aria-pressed="false">T2 精緻</button><button data-tier="1" aria-pressed="false">T1 史詩</button><button data-tier="0" aria-pressed="false">T0 傳說</button></div></div><div id="collection-tabs" class="row collection-tabs" role="group" aria-label="收藏系列"><button data-collection="beasts" aria-pressed="true">角色收藏</button><button data-collection="awakening" aria-pressed="false">100 級 · 覺醒全解鎖</button><button data-collection="motion" aria-pressed="false">Lv.120 · 動態神獸</button><button data-collection="mecha" aria-pressed="false">星核機甲</button></div><div id="collection-summary"></div><div id="skin-grid" class="skin-grid"></div></section><section id="timer" hidden><div class="panel center"><div class="eyebrow">FOCUS TIME</div><h2 style="margin-top:10px">專心小任務</h2><div class="row" style="justify-content:center"><button data-min="1">1 分鐘</button><button data-min="3">3 分鐘</button><button data-min="5">5 分鐘</button><button data-min="10">10 分鐘</button></div><div id="clock" class="clock" role="timer">03:00</div><div class="row" style="justify-content:center"><button id="timer-start" class="primary">開始</button><button id="timer-reset">重設</button></div><p class="small">時間到會顯示提醒；開啟音效可播放提示音。</p></div></section></main></div>
 <dialog id="grade-dialog" aria-labelledby="grade-dialog-title"><div class="dialog-head"><h2 id="grade-dialog-title">新增班別</h2><button class="close" data-close aria-label="關閉">×</button></div><form id="grade-form"><p>輸入班別名稱，建立後便可加入學生。分數各班獨立，禮物商店共用。</p><label class="field">班別名稱<input id="new-grade" required maxlength="30" placeholder="例如：3A、星期五代課班"></label><p id="grade-message" class="small" role="status"></p><button id="grade-save" class="primary" type="submit">建立班別</button></form></dialog>
 <dialog id="batch-dialog" aria-labelledby="batch-title"><div class="dialog-head"><h2 id="batch-title">批量加入學生</h2><button class="close" data-close aria-label="關閉">×</button></div><p id="batch-class" class="batch-class"></p><div class="batch-setup"><label class="field">學生姓名（一行一位）<textarea id="batch-names" rows="5" maxlength="2000" placeholder="例如：&#10;陳小明&#10;李小美"></textarea></label><div><label class="field">一次上載多張照片<input id="batch-photos" type="file" multiple accept="image/jpeg,image/png,image/webp"><span class="small">照片檔名與姓名相同會自動配對，例如「陳小明.jpg」。也可以先只選照片，直接用檔名作姓名。</span></label><button id="batch-preview" type="button">更新姓名及照片預覽</button></div></div><p class="small">在下方核對姓名及頭像。可改名、改選照片或移除某一位；沒有照片也可以加入。</p><p id="batch-status" role="status" aria-live="polite"></p><div id="batch-list" class="batch-list"></div><div class="batch-actions"><strong id="batch-count"></strong><button id="batch-save" class="primary" type="button" disabled>確認加入</button></div></dialog>
-<dialog id="edit-dialog"><div class="dialog-head"><h2 id="edit-heading">學生資料</h2><button type="submit" class="primary" form="edit-form" id="edit-save-top">儲存</button><button type="button" id="edit-exit" class="close" aria-label="關閉">×</button></div><form id="edit-form"><label class="field"><span>姓名／暱稱</span><input id="edit-name" maxlength="20" required></label><label class="field"><span>學生照片</span><input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="small">自動裁成正方形頭像；照片會安全保存在此私人網站。</span></label><div class="row"><span id="photo-preview"></span><button id="remove-photo" type="button">移除照片</button></div><label class="field"><input id="edit-present" type="checkbox"> 今天出席</label><label class="field"><span>累計小星星（可修正分數）</span><input id="edit-score" type="number" min="0" max="999999" step="1" required></label><label class="field"><span>累計經驗值（用來計算等級）</span><input id="edit-xp" type="number" min="0" max="99999999" step="1" required><span class="small">星星和經驗值分開計算。要調低等級，請在這裡調低經驗值。</span></label><p class="small" id="level-explain" aria-live="polite"></p><div class="field"><span>選擇裝備名片（可預覽整張卡片）</span><input id="edit-theme" type="hidden"><div id="edit-skin-grid" class="equip-grid"></div></div><button class="primary" id="edit-save">儲存資料</button><button type="button" class="danger" id="delete-student">刪除此學生</button></form></dialog>
+<dialog id="edit-dialog" aria-labelledby="edit-heading"><div id="editor-panel"><div class="dialog-head"><h2 id="edit-heading">學生資料</h2><button type="button" id="jump-cards">選名片 ↓</button><button type="submit" class="primary" form="edit-form" id="edit-save-top">儲存</button><button type="button" id="edit-exit" class="close" aria-label="關閉">×</button></div><form id="edit-form"><label class="field"><span>姓名／暱稱</span><input id="edit-name" maxlength="20" required></label><label class="field"><span>學生照片</span><input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="small">自動裁成正方形頭像；照片會安全保存在此私人網站。</span></label><div class="row"><span id="photo-preview"></span><button id="remove-photo" type="button">移除照片</button></div><label class="field"><input id="edit-present" type="checkbox"> 今天出席</label><label class="field"><span>累計小星星（可修正分數）</span><input id="edit-score" type="number" min="0" max="999999" step="1" required></label><label class="field"><span>累計經驗值（用來計算等級）</span><input id="edit-xp" type="number" min="0" max="99999999" step="1" required><span class="small">星星和經驗值分開計算。要調低等級，請在這裡調低經驗值。</span></label><p class="small" id="level-explain" aria-live="polite"></p><section id="editor-wardrobe">
+<div id="editor-wardrobe-bar"><strong>裝備名片</strong><select id="card-series" aria-label="篩選名片系列"></select><select id="card-order" aria-label="收藏排序"><option value="recent">最新獲得優先</option><option value="old">最早獲得優先</option></select></div>
+<input id="edit-theme" type="hidden"><div id="edit-skin-grid" class="equip-grid" tabindex="0" aria-label="上下滑動選擇名片"></div>
+<progress id="card-progress" max="1" value="0" aria-label="名片瀏覽進度"></progress>
+<div class="card-paging"><span id="card-range"></span><button type="button" id="cards-up">↑ 上一頁</button><button type="button" id="cards-down">↓ 下一頁</button></div>
+</section><button class="primary" id="edit-save">儲存資料</button><button type="button" class="danger" id="delete-student">刪除此學生</button></form><p class="edit-hint">輕觸視窗外即可儲存並離開</p></div></dialog>
 <dialog id="gift-dialog"><div class="dialog-head"><h2 id="gift-heading">新增禮物</h2><button class="close" data-close aria-label="關閉">×</button></div><form id="gift-form"><label class="field">禮物名稱<input id="gift-name" maxlength="60" required placeholder="例如：貼紙、選課堂遊戲"></label><div id="gift-image-preview"></div><label class="field">禮物圖片<input id="gift-photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="small">上載照片會自動壓縮及儲存。</span></label><button id="gift-photo-reset" type="button">使用預設圖片</button><label class="field">兌換所需彩色星星 <span class="currency-star" aria-hidden="true">★</span><input id="gift-cost" type="number" min="0" max="33333" step="1" required value="1"></label><label class="field">抽獎稀有度<select id="gift-rarity"><option value="2">2★ · 金色（常見）</option><option value="3">3★ · 鑽石（稀有）</option><option value="4">4★ · 彩虹（超稀有）</option></select><span class="small">影響抽獎機率；兌換價格另設。</span></label><label class="field">庫存（−1 代表不限量）<input id="gift-stock" type="number" min="-1" max="999999" step="1" required value="-1"></label><label class="field"><input id="gift-in-draw" type="checkbox" checked> 加入抽禮物池</label><button class="primary" id="gift-save" type="submit">儲存禮物</button></form></dialog><dialog id="settings-dialog"><div class="dialog-head"><h2>課堂設定</h2><button class="close" data-close aria-label="關閉">×</button></div><p>可匯出完整備份，保存全部已新增班別的分數、名字、頭像、等級、配色，以及共用禮物和兌換紀錄。</p><div class="row"><button id="export">匯出備份</button><button id="import">匯入備份</button><button id="forget-login" type="button">忘記這部裝置的登入</button><input type="file" id="import-file" accept="application/json,.json" hidden></div><p class="hint">分數、姓名和頭像會自動儲存。下次開啟這個網址便可繼續；離開前請確認上方顯示「已自動儲存」。你亦可匯出額外備份。</p><button id="reset-scores" class="danger">清除全班分數</button></dialog>
 <dialog id="help-dialog"><div class="dialog-head"><h2>使用說明</h2><button class="close" data-close aria-label="關閉">×</button></div><p><button id="preview-super" class="primary">預覽超級星星特效</button></p><p>① 點卡片加 1 星，按「−1 ★」扣 1 星（最低 0 分），誤按可撤銷；10 星自動換大星星，30 星自動換彩色超級星星。換星後繼續累計。</p><p>② 上方可切換班別，按「新增班別」加入小一至小六。各班分數獨立，禮物商店共用。按「新增學生」加入一人，或按「批量加入」一次輸入多人及上載相片；缺席者不會加入全班加星、抽籤及分組。</p><p>③ 每次修改會自動存到雲端。重新開啟、重新整理，或用另一部裝置登入同一帳戶，均可接續已儲存的分數。</p><p class="hint">班別可自由命名；在「管理班別」改名或刪除，在集星板單個／批量加入及刪除學生。原有學生資料保存在 Google Sheets。遇到網絡問題時，畫面會顯示未儲存；請保留分頁並按重試。</p><p>每加 1 小星星獲得經驗：每顆 20 經驗；每獲得 1 顆彩色星星額外加 40 經驗。Lv.100 解鎖全部神獸覺醒，之後仍可繼續升級及解鎖機甲。扣分和兌換不扣經驗。商店每 30 小星星可抵 1 顆彩色星星，所有新價格以彩色星星計算；舊禮物自動換算向上取整，舊紀錄保留原價及退款單位。</p><p>誤按可用「撤銷」。抽籤、組別與計時器是當堂工具，不會儲存到雲端。多裝置同時修改時會提示衝突，避免靜默覆蓋。</p></dialog>
 <dialog id="summon-dialog" class="summon-dialog" aria-labelledby="summon-title"><div id="summon-scene" class="summon-scene" data-phase="ready"><div class="summon-mist"></div><div class="summon-content"><p class="summon-kicker">STAR GATE · 禮物召喚</p><h2 id="summon-title">星門正在等待你</h2><p id="summon-caption" role="status" aria-live="polite">點擊星門，看看這次的驚喜。</p><div class="summon-orbit"><span class="summon-ring ring-one"></span><span class="summon-ring ring-two"></span><span id="summon-core" class="summon-core">✦</span></div><div id="summon-tier" class="summon-tier" aria-live="polite"></div><div id="summon-prize" class="summon-prize" hidden></div><div class="summon-actions"><button id="summon-start" type="button" class="primary">觸碰星門，開始抽卡</button><button id="summon-skip" type="button">直接揭曉</button><button id="summon-close" type="button" hidden>回到禮物商店</button></div></div></div></dialog>
@@ -315,23 +346,35 @@ studentEditor.addEventListener('cancel', e => {
  e.preventDefault();
  dismissStudentEditor();
 });
-function onEditorBackdrop(e) {
- const r = studentEditor.getBoundingClientRect();
- return e.target === studentEditor && (e.clientX < r.left || e.clientX >= r.right ||
-  e.clientY < r.top || e.clientY >= r.bottom);
-}
 studentEditor.addEventListener('pointerdown', e => {
- backdropPress = e.isPrimary && e.button === 0 && onEditorBackdrop(e) ? e : null;
+ backdropPress = e.isPrimary && e.button===0 && e.target===studentEditor ? e : null;
 });
-for (const event of ['pointercancel','close']) {
- studentEditor.addEventListener(event, () => { backdropPress = null; });
-}
+for (const event of ['pointercancel','close']) studentEditor.addEventListener(event,()=>{backdropPress=null});
 studentEditor.addEventListener('click', e => {
- const start = backdropPress;
- backdropPress = null;
- if (start && onEditorBackdrop(e) &&
-     Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY) < 10) dismissStudentEditor();
+ const start=backdropPress;
+ backdropPress=null;
+ if (!start || e.target!==studentEditor || Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>12) return;
+ if (photoLoading) {toast('照片處理中，請稍候。');return}
+ if (editing<students.length && studentDraft().every((v,i)=>v===initialStudentDraft[i])) studentEditor.close();
+ else $('#edit-save').click();
 });
+const cardGrid=$('#edit-skin-grid'),seriesFilter=$('#card-series'),cardOrder=$('#card-order');
+function cardProgress(){
+ const max=cardGrid.scrollHeight-cardGrid.clientHeight,top=cardGrid.scrollTop;
+ $('#cards-up').disabled=top<2;
+ $('#cards-down').disabled=top>=max-2;
+ $('#card-progress').value=max>0?(top+cardGrid.clientHeight)/cardGrid.scrollHeight:1;
+ const count=cardGrid.childElementCount;
+ $('#card-range').textContent=count+' 張 · '+(max<=1?'全部顯示':top>=max-2?'已到底部':'上下滑動選卡');
+}
+cardGrid.addEventListener('scroll',cardProgress,{passive:true});
+new ResizeObserver(cardProgress).observe(cardGrid);
+for(const [id,dir] of [['#cards-up',-1],['#cards-down',1]]) $(id).onclick=()=>cardGrid.scrollBy({top:dir*(cardGrid.clientHeight-36),behavior:'smooth'});
+$('#jump-cards').onclick=()=>{
+ const box=$('#editor-wardrobe');
+ editorForm.scrollTop+=box.getBoundingClientRect().top-editorForm.getBoundingClientRect().top-8;
+ cardProgress();
+};
 function openStudentEditor(index){if(!usable()||!Object.hasOwn(rosters,grade))return;const isNew=index===students.length;if(isNew&&students.length>=studentLimit()){toast('每班最多 '+studentLimit()+' 位學生。');return}editing=index;const s=isNew?{id:'s'+(index+1),name:'新學生',score:0,xp:0,theme:'default',photo:'',present:true}:students[index];if(!s)return;editXpTouched=false;photoDraft=s.photo;fillThemeOptions(s);$('#delete-student').hidden=isNew;$('#edit-heading').textContent=isNew?'新增學生':'學生資料';$('#edit-save').textContent=isNew?'加入學生':'儲存資料';$('#edit-name').value=isNew?'':s.name;$('#edit-score').value=s.score;$('#edit-xp').value=s.xp??s.score;$('#edit-present').checked=s.present;$('#edit-photo').value='';previewPhoto();updateXpPreview();initialStudentDraft=studentDraft();studentEditor.showModal();editorForm.scrollTop=0}
 $('#add-student').onclick=()=>openStudentEditor(students.length);
 $('#students').onclick=e=>{let a=e.target.closest('[data-add]'),sub=e.target.closest('[data-sub]'),edit=e.target.closest('[data-edit]');if(sub){deduct([sub.dataset.sub]);return}if(a){add([a.dataset.add]);return}if(edit)openStudentEditor(Number(edit.dataset.edit))};
@@ -443,21 +486,33 @@ function fillThemeOptions(s){
  const l=levelOf(s),selected=skinOf(s)?.id??s.theme??'default';
  $('#edit-theme').value=selected;
  function option(id,label,status,enabled=true){
-  const pool=poolCatalog.has(id),active=selected===id;
+  const pool=poolCatalog.has(id),active=$('#edit-theme').value===id;
   return `<button type="button" class="equip-option" data-equip-draft="${id}" aria-pressed="${active}" ${enabled?'':'disabled'}>
   ${equipMini(s,id,pool?'':label)}${pool?'<strong class="equip-pool-name">'+esc(label)+'</strong>':''}
-  <small>${active?'✓ 已選擇':esc(status)}</small></button>`;
+  <small data-status="${esc(status)}">${active?'✓ 已選擇':esc(status)}</small></button>`;
  }
- const owned=[...poolCatalog.values()].filter(card=>canEquip(s,card));
- const poolOptions=owned.map(card=>option(card.id,card.name,poolRanks[card.rank]+(card.clips?' · 動態':''))).join('');
- const standardOptions=themes.map(([id,name,level])=>option(id,name,level>l.level?'Lv.'+level+' 解鎖':'可裝備',level<=l.level)).join('');
- const skinOptions=skins.map(k=>{
-  const unlocked=canEquip(s,k);
-  return option(k.id,'T'+k.tier+' · '+k.name,unlocked?'點選裝備':skinUnlockLabel(k)+' 解鎖',unlocked||s.theme===k.id);
- }).join('');
- $('#edit-skin-grid').innerHTML=(owned.length?
-  '<h3 class="equip-group-title">已收藏的主題卡</h3>'+poolOptions+'<h3 class="equip-group-title">其他名片</h3>':'')
-  +standardOptions+skinOptions;
+ const owned=(s.poolCards??[]).map(id=>poolCatalog.get(id)).filter(Boolean);
+ const options=[['all','全部名片'],...(owned.length?[['owned','已收藏主題卡'],...[...new Set(owned.map(c=>c.pool))].map(name=>[name,name])]:[]),['base','基本名片'],['beast','神獸'],['mecha','機甲']];
+ seriesFilter.replaceChildren(...options.map(([id,name])=>new Option(name,id)));
+ cardOrder.value='recent';
+ function showCards(){
+  const f=seriesFilter.value;
+  const picks=owned.filter(c=>f==='all'||f==='owned'||c.pool===f);
+  if(cardOrder.value==='recent')picks.reverse();
+  cardOrder.disabled=picks.length<2;
+  const items=picks.map(c=>option(c.id,c.name,c.pool+' · '+poolRanks[c.rank]+(c.clips?' · 動態':'')));
+  if(f==='all'||f==='base') for(const [id,name,level] of themes)items.push(option(id,name,level>l.level?'Lv.'+level+' 解鎖':'可裝備',level<=l.level));
+  for(const k of skins){
+   if(f!=='all'&&f!==(k.series==='mecha'?'mecha':'beast'))continue;
+   const unlocked=canEquip(s,k);
+   items.push(option(k.id,'T'+k.tier+' · '+k.name,unlocked?'點選裝備':skinUnlockLabel(k)+' 解鎖',unlocked||s.theme===k.id));
+  }
+  cardGrid.innerHTML=items.join('');
+  cardGrid.scrollTop=0;
+  cardProgress();
+ }
+ seriesFilter.onchange=cardOrder.onchange=showCards;
+ showCards();
  $('#level-explain').textContent='目前 Lv.'+l.level+' · 點選名片卡片預覽，再按「儲存資料」裝備。';
 }
 $('#edit-skin-grid').onclick=e=>{
@@ -465,7 +520,7 @@ $('#edit-skin-grid').onclick=e=>{
  if(!b||b.disabled)return;
  const id=b.dataset.equipDraft,name=poolCatalog.get(id)?.name??skins.find(k=>k.id===id)?.name??themes.find(t=>t[0]===id)?.[1];
  $('#edit-theme').value=id;
- $$('#edit-skin-grid [data-equip-draft]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ $$('#edit-skin-grid [data-equip-draft]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const label=x.querySelector('[data-status]');label.textContent=x===b?'✓ 已選擇':label.dataset.status});
  $('#level-explain').textContent='已選擇「'+name+'」，按「儲存資料」裝備。';
 };
 let motionOn=true;try{motionOn=localStorage.getItem('star-motion-v2')!=='off'}catch{}
@@ -591,7 +646,7 @@ function rememberEquippedMecha(s){
 }
 function renderWardrobe(){const sel=$('#skin-student'),old=sel.value;sel.innerHTML=students.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');if(!students.length){$('#skin-progress').textContent='新增學生後即可收藏名片。';$('#skin-grid').innerHTML='';return}sel.value=students.some(s=>s.id===old)?old:students[0].id;const s=students.find(s=>s.id===sel.value)||students[0],l=levelOf(s),unlocked=skins.filter(k=>canEquip(s,k)).length,nextSkin=skins.filter(k=>!k.bigStarCost&&!canEquip(s,k)).sort((a,b)=>skinUnlockXp(a)-skinUnlockXp(b))[0];$('#skin-progress').textContent=s.name+' · Lv.'+l.level+' · 已解鎖 '+unlocked+' / '+skins.length+' 款 · '+('再 '+(l.next-l.xp)+' 經驗升級')+(nextSkin?' · 下一款：'+skinUnlockLabel(nextSkin)+' '+nextSkin.name:'');$('#skin-grid').innerHTML=skins.filter(k=>skinFilter==='all'||String(k.tier)===skinFilter).map(k=>'<article class="skin-tile '+(s.theme===k.id?'equipped':'')+'" data-tier="'+k.tier+'"><div class="skin-swatch" style="'+skinStyle({theme:k.id})+'">'+artMarkup(k)+'<span class="skin-tier">T'+k.tier+'</span><span class="skin-swatch-name">'+k.name+'</span></div><p class="small">'+(s.theme===k.id?'✓ 使用中':canEquip(s,k)?'已解鎖 · 免費換裝':skinUnlockLabel(k)+' · '+skinUnlockXp(k)+' 經驗解鎖')+'</p><button data-skin-preview="'+k.id+'">試看'+(k.tier<2?'特效':'名片')+'</button></article>').join('')}
 $('#skin-student').onchange=renderWardrobe;
-$('#skin-filters').onclick=e=>{const b=e.target.closest('[data-tier]');if(!b)return;skinFilter=b.dataset.tier;$$('#skin-filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderWardrobe()};
+$('#skin-filters').onclick=e=>{const b=e.target.closest('[data-tier]');if(!b)return;skinFilter=b.dataset.tier;$$('#skin-filters button').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const label=x.querySelector('[data-status]');label.textContent=x===b?'✓ 已選擇':label.dataset.status});renderWardrobe()};
 $('#skin-grid').onclick=e=>{const b=e.target.closest('[data-skin-preview]');if(b)openSkin(b.dataset.skinPreview)};
 function openSkin(id){const k=skins.find(x=>x.id===id),s=students.find(x=>x.id===$('#skin-student').value);if(!k||!s)return;previewSkinId=id;$('#skin-title').textContent='T'+k.tier+' · '+k.name;$('#skin-detail').textContent=k.tier===2?'幾何圖紋、專屬配色與頭像框。':k.tier===1?k.desc+'。':k.desc+'。專屬原畫、常駐特效、加分演出及轉盤光環。';$('#skin-stage').innerHTML='<article id="skin-preview-card" class="card'+skinClass({...s,theme:id})+'" style="'+skinStyle({theme:id})+'">'+skinLayer({...s,theme:id})+'<div class="student-top">'+avatar(s)+'<strong class="student-name">'+esc(s.name)+'</strong></div><div class="preview-score">★ '+s.score+'</div><div class="preview-copy">效果預覽 · 不會改動分數</div>'+skinLabel({theme:id})+'</article>';$('#skin-equip').disabled=!loaded||conflict||!canEquip(s,k)||s.theme===id;$('#skin-equip').textContent=s.theme===id?'已套用':canEquip(s,k)?'免費套用':skinUnlockLabel(k)+' 解鎖';$('#skin-notice').textContent='目前 Lv.'+levelOf(s).level+' · 此款需 '+skinUnlockXp(k)+' 經驗（'+skinUnlockLabel(k)+'）。換裝不扣星星。';$('#skin-dialog').showModal()}
 const effectNames={fire:'烈焰噴流與餘燼',ice:'冰晶碎片與冷光環',rainbow:'七色光粒與星芒',gold:'金色光束與光塵',storm:'閃電折線與電光',orbit:'環軌星塵',spark:'星光'};
